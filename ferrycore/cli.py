@@ -33,6 +33,7 @@ from ferrycore.fontpatch import patch_game_font
 from ferrycore.patchpack import export_patch_pack
 from ferrycore.glossary import BUILTIN_GLOSSARY, DEFAULT_GLOSSARY_EN_URL, DEFAULT_GLOSSARY_ZH_URL, fetch_glossary, load_user_glossary
 from ferrycore.localize import localize_game, localize_settings
+from ferrycore.verify_note import STATUSES, describe_note, find_note, load_notes, remove_note, set_note
 from ferrycore.models import LangFile, mod_status_label
 from ferrycore.packio import load_pack_reverted, load_pack_sources, load_uninstalled_ai, merge_pack_translations, merged_sources, migrate_legacy_pack, write_pack, yield_to_community
 from ferrycore.scan import _promote_disabled_packs, build_mod_status, entries_with_baseline, find_instance_dirs, load_pack_patchouli, missing_ftb_entries, missing_patchouli_entries, resolve_instance_path, scan_inputs, skip_ignored_entries, translated_ftb_components, translated_patchouli_files, ftb_source_map
@@ -361,6 +362,55 @@ def command_localize(args: argparse.Namespace) -> int:
         for message in result.errors[:10]:
             print(f"  批次失败：{message}", file=sys.stderr)
     return 0 if result.ok else 1
+
+
+def command_verify_note(args: argparse.Namespace) -> int:
+    """登记用户自己进游戏看过的实机结论。
+
+    刻意不叫「验证」：摆渡没有自动实机验证能力，这里存的每一条都是用户
+    口述，报告里会原样标明「人工标注，非自动验证」。
+    """
+    if args.list:
+        notes = load_notes()
+        if not notes:
+            print("还没有任何实机确认标注。")
+            return 0
+        print(f"共 {len(notes)} 条用户实机确认（全部为人工标注，非自动验证）：")
+        for i, item in enumerate(notes, 1):
+            print(f"  {i}. {describe_note(item)}")
+            if item.note:
+                print(f"     备注：{item.note}")
+        return 0
+
+    root = Path(args.game)
+    if args.remove:
+        ok = remove_note(root)
+        print("已移除标注。" if ok else "没有找到该目录的标注。")
+        return 0 if ok else 1
+
+    # 改一条已有标注时，用户往往只想改备注或状态。没显式给的字段一律继承，
+    # 否则 --alias / --label / --engine 会被空值顶掉，下次就匹配不到了。
+    existing = find_note(root)
+    if args.status is None and existing is None:
+        print(
+            "首次登记请指定 --status（ok / partial / extract_only / unknown / broken），或用 --list 查看。",
+            file=sys.stderr,
+        )
+        return 2
+
+    rec = set_note(
+        root,
+        args.status or (existing.status if existing else ""),
+        label=args.label if args.label is not None else (existing.label if existing else ""),
+        note=args.note if args.note is not None else (existing.note if existing else ""),
+        engine=args.engine if args.engine is not None else (existing.engine if existing else ""),
+        aliases=list(args.alias) if args.alias else (list(existing.aliases) if existing else []),
+    )
+    print(f"已登记：{describe_note(rec)}")
+    print("这是人工标注，不是自动实机验证；报告会原样标明来源。")
+    if rec.aliases:
+        print(f"  保留 {len(rec.aliases)} 条别名路径：" + "、".join(rec.aliases))
+    return 0
 
 
 def command_revert(args: argparse.Namespace) -> int:
@@ -850,7 +900,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     batch.add_argument("batch_action", choices=["list", "prepare", "submit", "status", "collect", "cancel"], help="要执行的 Batch 操作")
     batch.add_argument("job_id", nargs="?", default=None, help="本地任务 ID（submit/status/collect/cancel 需要）")
-    batch.add_argument("--preset", choices=list(BATCH_PRESETS.keys()), default=None, help="国内/国际 Batch 平台预设（dashscope/bigmodel/siliconflow/qianfan/openai/anthropic/gemini）")
+    batch.add_argument("--preset", choices=list(BATCH_PRESETS.keys()), default=None, help="国内/国际 Batch 平台预设（dashscope/bigmodel/siliconflow/qianfan/xai/openai/anthropic/gemini）")
     batch.add_argument("--engine", choices=["openai", "anthropic", "gemini"], default=None, help="Batch 协议类型")
     batch.add_argument("--base-url", default=None, help="覆盖接口地址")
     batch.add_argument("--batch-endpoint", default=None, help="覆盖 Batch endpoint 路径（智谱为 /v4/chat/completions）")
@@ -865,4 +915,24 @@ def build_parser() -> argparse.ArgumentParser:
     batch.add_argument("--submit", action="store_true", help="prepare 后直接提交到云端（默认仅 0 费用生成预览 JSONL）")
     batch.add_argument("--out", default=None, help="collect 时顺便导出完整译文 JSON 的路径")
     batch.set_defaults(func=command_batch)
+
+    verify_note = sub.add_parser(
+        "verify-note",
+        help="登记用户自己进游戏确认过的实机结论（人工标注，非自动验证）",
+    )
+    verify_note.add_argument("game", nargs="?", default=".", help="游戏目录")
+    verify_note.add_argument(
+        "--status", choices=STATUSES, default=None,
+        help="ok=成功 / partial=部分成功 / extract_only=只提取 / unknown=不清楚 / broken=启动失败/闪退",
+    )
+    verify_note.add_argument("--label", default=None, help="游戏别名，便于列表里认出来")
+    verify_note.add_argument("--note", default=None, help="备注，例如「菜单还是英文」")
+    verify_note.add_argument("--engine", default=None, help="引擎名，仅作标注")
+    verify_note.add_argument(
+        "--alias", action="append", default=[],
+        help="额外路径（可重复），下探后的游戏根 / 副本目录也能命中",
+    )
+    verify_note.add_argument("--list", action="store_true", help="列出全部标注")
+    verify_note.add_argument("--remove", action="store_true", help="移除该目录的标注")
+    verify_note.set_defaults(func=command_verify_note)
     return parser

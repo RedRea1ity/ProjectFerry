@@ -1,8 +1,43 @@
 # 摆渡计划 · ProjectFerry
 
-> 人无语言则茫然无依，故为摆渡。
+> 人无语言则茫然无依，故为摆渡。  
+> *Where words fail, we ferry.*
 
-**[「渡口通信」发布页](https://redrea1ity.github.io/ProjectFerry/)** · 
+**[「渡口通信」Release Page](https://redrea1ity.github.io/ProjectFerry/)** · [English Overview](#english-overview) · [中文正文（原汁原味版）](#作者真正的人话省流碎碎念)
+
+---
+
+## English Overview
+
+**ProjectFerry** is an open-source, Windows-first AI-assisted localization workbench written in Python (`3.11+` stdlib-first architecture, `ferrycore/` + `ferrygame/`). It combines binary/asset extraction, strict control-code protection, translation memory, and multi-provider LLM batching into a single desktop GUI (`ProjectFerry.pyw`) and CLI.
+
+### Key Capabilities
+
+- **Universal Game Localization (35 registered adapters in `ferrycore/adapters/`)**:
+  - **PC & Indie Engines**: Unity (`.NET` `Assembly-CSharp.dll` & IL2CPP `global-metadata.dat`), Unreal Engine 4/5 (`.locres`), Godot 3/4 (`.pck` / `.tscn`), GameMaker, Kirikiri 2/Z (`.xp3`), Ren'Py (`.rpa`), RPG Maker 2000/2003/XP/VX/Ace/MV/MZ, TyranoBuilder / Electron (`app.asar`), Adventure Game Studio (`.tra`), LÖVE (`.love`), HSP, Flash (`.swf`), Narrative formats (Ink / Yarn / Twine / Dialogic), Leaf LVNS3, and raw multi-encoding binary fallback (`rawbin` + Thingy `.tbl`).
+  - **Retro & Handheld Consoles / Mobile**: NEC PC-98 (`.hdi`/`.fdi`/`.nhd` with built-in bitmap font patching), PS1 / PS2 / Saturn (ISO/BIN/CHD sector repacking + EDC/ECC), N64 (CIC CRC recalculation), PSP (`.iso`/`.cso`), PS Vita (`.vpk` / `rePatch`), Nintendo DS (`.nds`), Android (`.apk` `strings.xml` / `resources.arsc` / `classes.dex`), iOS (`.ipa`), Symbian (`.sis`/`.sisx`/`.qm`), BlackBerry (`.cod`/`.jad`/`.bar`), and J2ME (`.jar`/`.class`).
+  - **Zero-Token Extract & Repack Loop**: Export clean bilingual `ferry_tl.json` / `ferry_tl.tsv` tables for manual or external translation and repack back into the original executable/ROM/archive format.
+- **Minecraft Modpack Localization (`ferrycore/`)**:
+  - Scans `mods/` jars, Patchouli books, and FTB Quests; prioritizes human/community translations (CFPA baseline) and automatically yields/removes overlapping AI entries once community translations arrive.
+  - Extracts hardcoded UI/tooltip strings from JVM `.class` constant pools and exports mappings for a zero-Mixin Forge companion bridge (`bridge/`).
+- **LLM Engine, Token Optimization & Batch API**:
+  - **Built-in Provider Presets**: **xAI (Grok)** (`https://api.x.ai/v1`, `grok-4.7` / `grok-3-mini`), OpenAI, Anthropic, Gemini, DeepSeek, DashScope, SiliconFlow, BigModel, Qianfan, local OpenAI-compatible servers (Ollama / LM Studio), plus free MyMemory / DeepL Free.
+  - **Reliability & Cost Controls**: Placeholder & glossary term masking, short-ID wire compression, SQLite Translation Memory (`ferrycore/tm.py`), multi-model concurrent pool, async **Batch API** (`--preset xai` / `openai` / `anthropic` / `gemini` etc.), and Windows DPAPI local API key encryption (`ferrycore/secrets.py`).
+
+### Quick Start (From Source)
+
+```bash
+# Launch desktop workbench (requires Python 3.11+ with tkinter)
+py -3 ProjectFerry.pyw
+
+# Run automated unit tests (21 suites configured in .github/workflows/tests.yml)
+python -m unittest -v test_adapter_contract test_batch_api test_gui_p0
+```
+
+> **Note:** Desktop binaries are built via GitHub Actions (`.github/workflows/release.yml`) and distributed under the [MIT License](LICENSE).
+
+---
+
 ## 作者真正的人话省流×碎碎念√
 
 本质是个非科班人员做的ai项目。

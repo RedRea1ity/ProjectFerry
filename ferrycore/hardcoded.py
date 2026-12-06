@@ -93,7 +93,7 @@ def _looks_like_ui_text(text: str, min_len: int = 14, min_words: int = 3, max_le
     return True
 
 
-def detect_hardcoded_texts(mods_dir: Path, threshold: int = 5, candidate_min_len: int = 4, candidate_min_words: int = 2, candidate_max_len: int = 400) -> list[tuple[str, int, list[str]]]:
+def detect_hardcoded_texts(mods_dir: Path, threshold: int = 5, candidate_min_len: int = 4, candidate_min_words: int = 2, candidate_max_len: int = 400, *, control=None) -> list[tuple[str, int, list[str]]]:
     """扫描 mods 目录，找出疑似含硬编码文本（无法通过资源包汉化）的模组。
 
     返回 [(jar 名, 疑似条数, 样例)]，按条数降序。
@@ -102,6 +102,8 @@ def detect_hardcoded_texts(mods_dir: Path, threshold: int = 5, candidate_min_len
     if not mods_dir.is_dir():
         return results
     for jar in sorted(mods_dir.rglob("*.jar")):
+        if control is not None:
+            control.checkpoint()
         if is_excluded_mod(jar.stem.lower()):
             continue
         try:
@@ -117,6 +119,8 @@ def detect_hardcoded_texts(mods_dir: Path, threshold: int = 5, candidate_min_len
         try:
             with zipfile.ZipFile(jar) as zf:
                 for name in zf.namelist():
+                    if control is not None:
+                        control.checkpoint()
                     if not name.endswith(".class"):
                         continue
                     try:
@@ -369,6 +373,8 @@ def detect_hardcoded_mods(mods_dir: Path) -> dict[str, int]:
         try:
             with zipfile.ZipFile(jar) as zf:
                 for name in zf.namelist():
+                    if control is not None:
+                        control.checkpoint()
                     if not name.endswith(".class"):
                         continue
                     data = zf.read(name)

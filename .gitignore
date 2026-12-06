@@ -12,6 +12,8 @@ ferry_locks.json
 ferry_ui.json
 ferry_whitelist.json
 ferry_localize_history.json
+# 用户口述的实机确认：含本机游戏路径，属于个人标注，只留在本机
+ferry_verify_notes.json
 localize_jobs/
 game_projects/
 user_glossary.json

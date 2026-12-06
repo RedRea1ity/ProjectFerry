@@ -31,6 +31,15 @@ from .fontcheck import FontScanResult, scan_fonts
 from .localize_job import load_job, touch_progress
 from .localized import LocalizedRecord, describe, find_localized, remember
 from .text import format_usage
+from .verify_note import (
+    STATUS_BROKEN,
+    STATUS_EXTRACT_ONLY,
+    STATUS_OK,
+    STATUS_PARTIAL,
+    STATUS_UNKNOWN,
+    VerifyNote,
+    find_note,
+)
 
 # 非 MC 游戏不需要资源包格式。给个中立值只是为了让版本探测别抛错 ——
 # 一个没有 version json 的目录会让 `resolve_pack_format` 直接 raise。
@@ -97,6 +106,8 @@ class LocalizeResult:
     conflicts: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     verify: VerifyReport | None = None
+    # 用户口述的实机结论（人工标注，不是自动验证）；None = 还没说过
+    verify_note: VerifyNote | None = None
     existing: list[LocalizedRecord] = field(default_factory=list)
     usage: dict[str, dict[str, int]] = field(default_factory=dict)
 
@@ -142,8 +153,79 @@ class LocalizeResult:
         if usage_text:
             lines.append("用量与省流统计：")
             lines.extend(usage_text.splitlines())
+        if self.probe.engine not in ("", "unknown") and (self.entries or self.applied):
+            lines.extend(self._verification_lines())
         lines.extend(self.notes)
         return "\n".join(lines)
+
+    def _verification_lines(self) -> list[str]:
+        """把「能读能写」「人进游戏看过」「机器自动验证」三层分开说清楚。
+
+        从 probe 到 apply 全是静态链路：文件能解析、字节能写回、副本能生成，
+        都不等于游戏/模拟器里那条文字显示正确。字形、换行、按键提示、控制符
+        只有人进游戏能确认，代码不许替用户答「已验证」。
+
+        三种证据的措辞互不冒充：``verify.ran`` 是机器跑过，``verify_note``
+        是用户口述（必须写「人工标注，非自动验证」），两者都没有就是未知。
+        """
+        # 机器证据优先：真跑过验证时，人工标注不覆盖它
+        if self.verify is not None and self.verify.ran:
+            head = "自动验证：已执行，通过" if self.verify.ok else "自动验证：已执行，未通过"
+            lines = [head]
+            if self.verify.evidence:
+                lines.append(f"  证据：{self.verify.evidence}")
+            return lines
+
+        note = self.verify_note
+        if note is not None and note.status == STATUS_EXTRACT_ONLY:
+            lines = [
+                "未汉化完成：该目录只做过文本提取，尚未进入回写流程（用户口述）。",
+                "  本次报告不代表汉化结果，也不构成实机验证。",
+            ]
+            if note.note:
+                lines.append(f"  用户备注：{note.note}")
+            return lines
+
+        if note is not None and note.status == STATUS_BROKEN:
+            # 「启动就闪退」和「能玩但翻了一部分」是两回事，不能混成 partial
+            lines = [
+                "实机验证：未通过 —— 用户实测启动失败（闪退），当前产物不可用"
+                "（人工标注，非自动验证）。",
+                "  ⚠ 游戏没进到能看文字的阶段，中文显示好不好根本无从评估。",
+                "  摆渡没有自动实机验证能力；这条结论来自用户自己启动过。",
+            ]
+            if note.note:
+                lines.append(f"  用户备注：{note.note}")
+            lines.append(f"  标注时间：{note.reported_at or '未记录'}")
+            return lines
+
+        if note is not None and note.status in (STATUS_OK, STATUS_PARTIAL):
+            lines = [
+                f"实机验证：{note.headline()} —— 人工标注，非自动验证。",
+                "  摆渡没有自动实机验证能力；这条结论来自用户自己进游戏看过。",
+            ]
+            if note.status == STATUS_PARTIAL:
+                # 用户可能已经在模拟器/游戏里核对过，别写成「还需进游戏核对」
+                lines.append("  仍有未成功部分；摆渡无法自动定位缺口范围，具体缺口需人工核对。")
+            if note.note:
+                lines.append(f"  用户备注：{note.note}")
+            lines.append(f"  标注时间：{note.reported_at or '未记录'}")
+            return lines
+
+        lines = [
+            "⚠ 实机验证：未进行 —— 本报告只证明能读、能写、产物能生成，"
+            "不证明游戏里中文显示正确（字形 / 换行 / 按键提示 / 控制符）。",
+        ]
+        if note is not None and note.status == STATUS_UNKNOWN:
+            lines.append("  用户曾标注「暂时不清楚」，尚未进游戏确认。")
+        if self.existing:
+            engines = sorted({r.engine for r in self.existing if r.engine})
+            tail = f"（{', '.join(engines)}）" if engines else ""
+            lines.append(
+                f"  该目录已有 {len(self.existing)} 处汉化产物{tail}，"
+                "但摆渡没有自动实机验证记录，仍需进游戏亲自看一眼。"
+            )
+        return lines
 
     def _font_lines(self) -> list[str]:
         if self.probe.unicode_engine:
@@ -187,6 +269,7 @@ def localize_game(
     root = Path(root).resolve()
     result = LocalizeResult(probe=ProbeReport(root=root))
     result.existing = find_localized(root)
+    result.verify_note = find_note(root)
     # 字库体检最先跑：它不依赖引擎识别，认不出引擎时同样是有效信息 ——
     # 「翻不动」和「看不了」是两件事，用户需要分开知道。
     result.font = scan_fonts(root)
@@ -204,7 +287,16 @@ def localize_game(
         if found is None:
             result.notes.append("认不出这个游戏的引擎；不猜，就此停手。")
             return result
-        root = Path(resolved_root).resolve()
+        resolved_root = Path(resolved_root).resolve()
+        if resolved_root != root:
+            # 下探到了真正的游戏目录：字库和已有产物都必须按新目录重扫，
+            # 而且要把「换了目标」明说出来，不能偷偷换。
+            result.notes.append(f"已自动定位到游戏目录：{resolved_root}")
+            result.font = scan_fonts(resolved_root)
+            result.existing = find_localized(resolved_root)
+            # 标注可能记在外层目录，也可能记在下探后的游戏根，两处都查
+            result.verify_note = find_note(root) or find_note(resolved_root)
+        root = resolved_root
         adapter = found
     result.adapter = adapter.name
 

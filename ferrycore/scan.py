@@ -347,11 +347,24 @@ def localizer_installed(mods_dir: Path) -> bool:
     return False
 
 
-def scan_inputs(mods_dir: Path, resourcepacks_dir: Path | None, instance: Path | None = None) -> ScanResult:
+def scan_inputs(
+    mods_dir: Path,
+    resourcepacks_dir: Path | None,
+    instance: Path | None = None,
+    *,
+    control=None,
+    progress=None,
+) -> ScanResult:
     result = ScanResult()
     if not mods_dir.is_dir():
         raise FileNotFoundError(f"模组目录不存在: {mods_dir}")
-    for jar in sorted(mods_dir.rglob("*.jar")):
+    jars = sorted(mods_dir.rglob("*.jar"))
+    total_jars = len(jars)
+    for idx, jar in enumerate(jars, 1):
+        if control is not None:
+            control.checkpoint()
+        if progress is not None:
+            progress(idx, total_jars, jar.name)
         try:
             files = language_files_in_zip(jar)
             patchouli = patchouli_files_in_zip(jar)
@@ -382,6 +395,8 @@ def scan_inputs(mods_dir: Path, resourcepacks_dir: Path | None, instance: Path |
         result.ftb_localizer_installed = localizer_installed(mods_dir)
     if kubejs.is_dir():
         for lang in sorted(kubejs.glob("*/lang/*")): 
+            if control is not None:
+                control.checkpoint()
             match = re.fullmatch(r"(en_us|zh_cn)\.(json|lang)", lang.name, re.IGNORECASE)
             if not lang.is_file() or not match:
                 continue
@@ -410,6 +425,8 @@ def scan_inputs(mods_dir: Path, resourcepacks_dir: Path | None, instance: Path |
     if resourcepacks_dir and resourcepacks_dir.is_dir():
         enabled = enabled_resource_packs(instance or resourcepacks_dir.parent)
         for pack in sorted(resourcepacks_dir.iterdir()):
+            if control is not None:
+                control.checkpoint()
             try:
                 if pack.is_file() and pack.suffix.lower() in {".zip", ".jar"}:
                     files = language_files_in_zip(pack)

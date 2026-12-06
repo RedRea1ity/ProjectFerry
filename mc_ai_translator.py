@@ -31,12 +31,12 @@ import sys
 from ferrycore import secrets as secretbox
 from ferrycore import adapters as engine_adapters
 from ferrycore.adapters import scan_hints
-from ferrycore.base import AI_MARKER, COMMUNITY_NOTICE, CONFIG_FILE, FTB_SOURCES_MARKER, LOCKS_FILE, LOG, LOG_FILE, PROGRESS_FILE, REVERT_MARKER, SOURCES_MARKER, USER_GLOSSARY_FILE, _RedactSecrets, app_dir, atomic_write_text, configure_logging, explain_error, redact_secrets
+from ferrycore.base import AI_MARKER, COMMUNITY_NOTICE, CONFIG_FILE, FTB_SOURCES_MARKER, LOCKS_FILE, LOG, LOG_FILE, PROGRESS_FILE, REVERT_MARKER, SOURCES_MARKER, USER_GLOSSARY_FILE, ScanCancelled, ScanControl, _RedactSecrets, app_dir, atomic_write_text, configure_logging, explain_error, redact_secrets
 from ferrycore.batch_api import BATCH_JOBS_DIRNAME, BATCH_PRESETS, BATCH_PROVIDERS, BatchJob, batch_jobs_dir, cancel_batch_job, collect_batch_results, list_batch_jobs, load_batch_job, poll_batch_job, prepare_batch_job, resolve_batch_endpoint, submit_batch_job
 from ferrycore.bridge import COLLECTED_MODID, COLLECTED_NAME, FERRYBRIDGE_EXTERNAL_NAME, LITERALBRIDGE_PAGE, _COLLECTED_BUCKET_HEADER, build_bridge_groups, build_bridge_mapping, build_ferrybridge_external, build_literalbridge_export, collected_entries, load_ferrybridge_external, merge_bridge_lang, parse_collected_file, write_ferrybridge_external
 from ferrycore.cli import build_parser, command_bridge_collect, command_config, command_detect, command_glossary, command_scan, command_translate, include_modids_from_args, instance_dirs_from_args, only_modids_from_args
 from ferrycore.community import CFPA_PACK_TTL, CFPA_PACK_URL, CFPA_RELEASE_PAGE, community_corpus, community_pack_path, community_pack_translations, download_human_pack, ensure_community_pack, fetch_community_baseline, human_pack_destination
-from ferrycore.config import DEFAULT_CONFIG, SECRET_KEY_RE, THEME_MODES, config_secret_risk, detect_system_theme, is_git_ignored, load_config, load_progress, public_config, remove_progress_modids, resolve_theme_mode, save_config, save_progress, update_progress
+from ferrycore.config import BUILTIN_PROFILES, DEFAULT_CONFIG, SECRET_KEY_RE, THEME_MODES, config_secret_risk, detect_system_theme, is_git_ignored, load_config, load_progress, public_config, remove_progress_modids, resolve_theme_mode, save_config, save_progress, update_progress
 from ferrycore.deps import DEFAULT_TOOLS_DIR, Dependency, DepStatus, REGISTRY as DEPENDENCIES, install as install_dependency, resolve as resolve_dependencies
 from ferrycore.diagnose import DIAGNOSE_DIRNAME, DIAGNOSE_PREFIX, build_diagnostic_report, write_diagnostic_report
 from ferrycore.engine import CLOUD_ENGINES, ENGINES_WITH_KEY, TruncatedResponseError, _resolve_engine_fields, _translate_anthropic, _translate_batch_with_retry, _translate_deepl, _translate_gemini, _translate_mymemory, _translate_openai, reference_examples, resolve_translate_settings, translate_batch, translate_entries, validate_engine_network

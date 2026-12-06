@@ -138,14 +138,40 @@ class UndoLog:
 
     def will_add(self, rel_path: str) -> None:
         """我要新建这个文件。撤销时删掉它。"""
-        self._append(Action(kind="added", path=_norm(rel_path)))
+        rel = _norm(rel_path)
+        for action in self.actions:
+            if action.kind == "added" and action.path == rel:
+                return
+        self._append(Action(kind="added", path=rel))
 
     def will_modify(self, rel_path: str) -> None:
-        """我要改这个文件。**立刻**备份原内容并落盘，改到一半崩了也能还原。"""
+        """我要改这个文件。**立刻**备份原内容并落盘，改到一半崩了也能还原。
+
+        二次/多次原地汉化同一文件时：
+        - 若原记录已是 ``added``（比如首次从归档抽出的文件），保持 ``added`` 不转备份；
+        - 若原记录已是 ``modified`` 且备份仍与原始 ``digest`` 一致，直接复用原版备份，
+          绝不拿前一次的译文覆盖最初的原版备份，也不追加会破坏 revert 校验的重复 action。
+        """
         rel = _norm(rel_path)
         source = self.root / rel
         if not source.exists():
             raise FileNotFoundError(f"要改的文件不存在：{rel}")
+
+        for action in self.actions:
+            if action.path == rel and action.kind == "added":
+                self.save()
+                return
+
+        for action in self.actions:
+            if action.path == rel and action.kind == "modified":
+                existing_backup = self.root / action.backup if action.backup else (self.root / BACKUP_DIR / rel)
+                if existing_backup.exists() and (
+                    not action.digest or file_digest(existing_backup) == action.digest
+                ):
+                    self.save()
+                    return
+                raise OSError(f"原有备份缺失或校验不符，拒绝二次覆盖：{rel}")
+
         backup_rel = f"{BACKUP_DIR}/{rel}"
         backup_abs = self.root / backup_rel
         backup_abs.parent.mkdir(parents=True, exist_ok=True)
@@ -166,12 +192,13 @@ class UndoLog:
 
     def did_write(self, rel_path: str) -> None:
         """记下我写完之后的内容 md5，供 revert 判断文件是否被用户动过。"""
-        target = self.root / _norm(rel_path)
+        rel = _norm(rel_path)
+        target = self.root / rel
         if not target.exists():
             return
         digest = file_digest(target)
-        for action in self.actions:
-            if action.path == _norm(rel_path) and action.kind in ("added", "modified"):
+        for action in reversed(self.actions):
+            if action.path == rel and action.kind in ("added", "modified"):
                 action.written = digest
                 action.digest = digest if action.kind == "added" else action.digest
                 return

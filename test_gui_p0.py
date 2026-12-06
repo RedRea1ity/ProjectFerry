@@ -184,6 +184,53 @@ class GuiP0Tests(unittest.TestCase):
         self.assertEqual(ctrl["url_var"].get(), "https://dashscope.aliyuncs.com/compatible-mode/v1")
         self.assertEqual(ctrl["endpoint_var"].get(), "/v1/chat/completions")
 
+        ctrl["preset_var"].set(core.BATCH_PRESETS["xai"]["label"])
+        ctrl["on_preset_changed"]()
+        self.assertEqual(ctrl["url_var"].get(), "https://api.x.ai/v1")
+        self.assertEqual(ctrl["model_var"].get(), "grok-3-mini")
+        self.assertEqual(ctrl["endpoint_var"].get(), "/v1/chat/completions")
+
+    def test_builtin_interface_profiles_include_xai_grok(self):
+        app = self.window
+        prev = {
+            "category": app.category_var.get(),
+            "provider": app.provider_var.get(),
+            "profile": app.profile_var.get(),
+            "key": app.api_key_var.get(),
+            "url": app.url_var.get(),
+            "model": app.model_var.get(),
+        }
+        try:
+            values = list(app.profile_combo.cget("values"))
+            self.assertIn("xAI · Grok 4.7（旗舰）", values)
+            self.assertIn("xAI · Grok 3 Mini（高性价比）", values)
+
+            app.profile_var.set("xAI · Grok 4.7（旗舰）")
+            app._profile_selected()
+            self.assertEqual(app.url_var.get(), "https://api.x.ai/v1")
+            self.assertEqual(app.model_var.get(), "grok-4.7")
+
+            app.api_key_var.set("xai-temp-key")
+            app.profile_var.set("xAI · Grok 3 Mini（高性价比）")
+            app._profile_selected()
+            self.assertEqual(app.url_var.get(), "https://api.x.ai/v1")
+            self.assertEqual(app.model_var.get(), "grok-3-mini")
+            self.assertEqual(app.api_key_var.get(), "xai-temp-key")
+
+            app.profile_var.set("OpenAI · GPT-4o mini")
+            app._profile_selected()
+            self.assertEqual(app.url_var.get(), "https://api.openai.com/v1")
+            self.assertEqual(app.api_key_var.get(), "")
+        finally:
+            app.category_var.set(prev["category"])
+            app.provider_var.set(prev["provider"])
+            app.profile_var.set(prev["profile"])
+            app.api_key_var.set(prev["key"])
+            app.url_var.set(prev["url"])
+            app.model_var.set(prev["model"])
+            app._update_input_state()
+            app._update_settings_summary()
+
     def test_drag_and_drop_routes_game_and_mc_instance(self):
         from ferrycore.win_dnd import classify_dropped_path
 
@@ -290,6 +337,40 @@ class GuiP0Tests(unittest.TestCase):
             self.assertEqual(res_rpg, rpg_dir)
             self.assertIsNotNone(adp_rpg)
             self.assertEqual(adp_rpg.name, "rpgmaker")
+
+    def test_nested_wrapper_directory_resolves_to_real_game_root(self):
+        from ferrycore.adapters import resolve_game_target
+
+        with tempfile.TemporaryDirectory() as tmp:
+            wrapper = Path(tmp) / "下载解压出来的外层"
+            wrapper.mkdir()
+            game = wrapper / "MyRpgMv"
+            (game / "www" / "data").mkdir(parents=True)
+            (game / "www" / "data" / "System.json").write_text(
+                '{"gameTitle": "Nested Quest", "terms": {"basic": ["Level"]}}',
+                encoding="utf-8",
+            )
+            resolved, adapter = resolve_game_target(wrapper)
+            self.assertEqual(resolved, game)
+            self.assertIsNotNone(adapter)
+            self.assertEqual(adapter.name, "rpgmaker")
+
+    def test_collection_directory_is_never_misidentified(self):
+        from ferrycore.adapters import resolve_game_target
+
+        with tempfile.TemporaryDirectory() as tmp:
+            collection = Path(tmp) / "合集"
+            for name in ("GameA", "GameB"):
+                data = collection / name / "www" / "data"
+                data.mkdir(parents=True)
+                (data / "System.json").write_text(
+                    '{"gameTitle": "%s", "terms": {"basic": ["Level"]}}' % name,
+                    encoding="utf-8",
+                )
+            resolved, adapter = resolve_game_target(collection)
+            self.assertEqual(resolved, collection)
+            if adapter is not None:
+                self.assertFalse(adapter.probe(resolved).readable)
 
     def test_history_remove_and_clear_buttons_never_delete_disk_files(self):
         from ferrycore import localized as ferrylocalized
@@ -434,6 +515,82 @@ class GuiP0Tests(unittest.TestCase):
         with patch.object(index, "open_output") as opened:
             index._open()
             opened.assert_called_once_with(Path("b.cn"))
+
+    def test_scan_pause_resume_and_stop_controls_on_both_pages(self):
+        app = self.window
+
+        def clear_queue():
+            while not app.result_queue.empty():
+                try:
+                    app.result_queue.get_nowait()
+                except Exception:
+                    break
+
+        prev_mode = app._active_mode
+        try:
+            clear_queue()
+            # 1) 游戏汉化页：探测中可暂停/继续，点「停止」可取消正在进行的探测
+            app._switch_mode("game", persist=False)
+            ctrl_loc = core.ScanControl()
+            app._loc_probing = True
+            app._loc_scan_gen += 1
+            gen_loc = app._loc_scan_gen
+            app._loc_scan_control = ctrl_loc
+            app._loc_set_busy(True, pausable=True)
+            self.assertEqual(str(app._loc_pause_button.cget("state")), "normal")
+            self.assertEqual(str(app._loc_stop_button.cget("state")), "normal")
+
+            app._loc_toggle_scan_pause()
+            self.assertTrue(ctrl_loc.paused)
+            self.assertEqual(app._loc_pause_button.cget("text"), "继续扫描")
+
+            app._loc_toggle_scan_pause()
+            self.assertFalse(ctrl_loc.paused)
+            self.assertEqual(app._loc_pause_button.cget("text"), "暂停扫描")
+
+            app._loc_stop()
+            self.assertTrue(ctrl_loc.cancelled)
+            app.result_queue.put(("loc_scan_cancelled", (gen_loc, "probe")))
+            app._drain_queue_once()
+            self.assertFalse(app._loc_probing)
+            self.assertEqual(str(app._loc_pause_button.cget("state")), "disabled")
+            self.assertEqual(app._loc_status_var.get(), "扫描已停止")
+
+            # 2) MC 模组页：扫描中可暂停/继续与停止
+            app._switch_mode("mc", persist=False)
+            ctrl_mc = core.ScanControl()
+            app.scanning = True
+            app._mc_scan_gen += 1
+            gen_mc = app._mc_scan_gen
+            app._mc_scan_control = ctrl_mc
+            app._set_mc_scan_ui(True)
+            self.assertEqual(str(app.pause_scan_button.cget("state")), "normal")
+            self.assertEqual(str(app.stop_scan_button.cget("state")), "normal")
+
+            app._toggle_mc_scan_pause()
+            self.assertTrue(ctrl_mc.paused)
+            self.assertEqual(app.pause_scan_button.cget("text"), "继续扫描")
+
+            app._toggle_mc_scan_pause()
+            self.assertFalse(ctrl_mc.paused)
+            self.assertEqual(app.pause_scan_button.cget("text"), "暂停扫描")
+
+            app._stop_mc_scan()
+            self.assertTrue(ctrl_mc.cancelled)
+            app.result_queue.put(("scan_cancelled", gen_mc))
+            app._drain_queue_once()
+            self.assertFalse(app.scanning)
+            self.assertEqual(str(app.pause_scan_button.cget("state")), "disabled")
+            self.assertEqual(str(app.stop_scan_button.cget("state")), "disabled")
+            self.assertEqual(app.status_var.get(), "扫描已停止。")
+        finally:
+            app._loc_probing = False
+            app._loc_scan_control = None
+            app._loc_set_busy(False)
+            app.scanning = False
+            app._mc_scan_control = None
+            app._set_mc_scan_ui(False)
+            app._switch_mode(prev_mode, persist=False)
 
 
 if __name__ == "__main__":

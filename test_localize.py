@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import shutil
 import tempfile
 import unittest
@@ -327,6 +328,13 @@ class TyranoAdapterTests(unittest.TestCase):
 
 
 class LocalizeFlowTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        env_patch = patch.dict(os.environ, {"FERRY_APP_DIR": tmp.name})
+        env_patch.start()
+        self.addCleanup(env_patch.stop)
+
     def test_unknown_game_stops_before_doing_anything(self):
         with tempfile.TemporaryDirectory() as tmp:
             empty = Path(tmp) / "empty"
@@ -506,6 +514,76 @@ class UndoLogTests(unittest.TestCase):
             self.assertIn("预演", report.notes[-1])
             self.assertEqual(target.read_text(encoding="utf-8"), "new")
             self.assertTrue((root / ".ferry-undo.json").exists())
+
+    def test_second_will_modify_preserves_original_backup_and_reverts_cleanly(self):
+        """二次原地汉化不能拿第一轮译文盖掉原版备份，且 revert 必须完整回到最初原版。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "eve" / "sn1.txt"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b"ORIG_CONTENT")
+
+            log1 = self._log(root)
+            log1.will_modify("eve/sn1.txt")
+            target.write_bytes(b"TL_ROUND_1")
+            log1.did_write("eve/sn1.txt")
+            log1.finish()
+
+            log2 = adapters.UndoLog.open(root, engine="test")
+            log2.will_modify("eve/sn1.txt")
+            self.assertEqual((root / ".ferry-backup" / "eve" / "sn1.txt").read_bytes(), b"ORIG_CONTENT")
+            target.write_bytes(b"TL_ROUND_2")
+            log2.did_write("eve/sn1.txt")
+            log2.finish()
+
+            report = adapters.revert_game(root)
+            self.assertTrue(report.ok, report.failed)
+            self.assertEqual(report.failed, [])
+            self.assertEqual(report.restored, 1)
+            self.assertEqual(target.read_bytes(), b"ORIG_CONTENT")
+
+    def test_will_modify_on_previously_added_file_keeps_it_deletable_on_revert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "game" / "script.rpy"
+            target.parent.mkdir(parents=True)
+
+            log1 = self._log(root)
+            log1.will_add("game/script.rpy")
+            target.write_bytes(b"EXTRACTED_1")
+            log1.did_write("game/script.rpy")
+            log1.finish()
+
+            log2 = adapters.UndoLog.open(root, engine="test")
+            log2.will_modify("game/script.rpy")
+            target.write_bytes(b"EDITED_2")
+            log2.did_write("game/script.rpy")
+            log2.finish()
+
+            report = adapters.revert_game(root)
+            self.assertTrue(report.ok, report.failed)
+            self.assertEqual(report.failed, [])
+            self.assertFalse(target.exists())
+
+    def test_second_will_modify_refuses_corrupted_backup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "a.txt"
+            target.write_bytes(b"ORIG")
+
+            log1 = self._log(root)
+            log1.will_modify("a.txt")
+            target.write_bytes(b"TL1")
+            log1.did_write("a.txt")
+            log1.finish()
+
+            backup = root / ".ferry-backup" / "a.txt"
+            backup.write_bytes(b"CORRUPTED")
+
+            log2 = adapters.UndoLog.open(root, engine="test")
+            with self.assertRaises(OSError):
+                log2.will_modify("a.txt")
+            self.assertEqual(backup.read_bytes(), b"CORRUPTED")
 
     def test_apply_leaves_a_record_that_revert_can_use(self):
         """Tyrano 产出的副本必须能被 revert 删掉 —— 契约闭环。"""
@@ -828,6 +906,271 @@ class RpgMakerAdapterTests(unittest.TestCase):
             root = Path(tmp)
             (root / "readme.txt").write_text("hello", encoding="utf-8")
             self.assertFalse(adapters.RpgMakerAdapter().probe(root).readable)
+
+
+class VerificationStatusTests(unittest.TestCase):
+    """报告必须把「能读能写」和「进游戏真的显示中文」分开说清楚。"""
+
+    def _result(self):
+        from ferrycore.adapters.base import ProbeReport
+        from ferrycore.localize import LocalizeResult
+
+        probe = ProbeReport(engine="rpgmaker", readable=True, writable=True, unit_count=10)
+        return LocalizeResult(probe=probe, entries=10)
+
+    def test_summary_never_claims_verified_without_a_real_run(self):
+        text = self._result().summary()
+        self.assertIn("实机验证：未进行", text)
+        self.assertNotIn("自动验证：已执行", text)
+
+    def test_existing_artifacts_are_not_treated_as_verification(self):
+        from ferrycore.localized import LocalizedRecord
+
+        result = self._result()
+        result.existing = [LocalizedRecord(
+            root="D:/games/demo",
+            play_path="D:/games/demo.cn",
+            mode="copy",
+            engine="rpgmaker",
+            created="2026-11-19T13:46:31",
+        )]
+        text = result.summary()
+        self.assertIn("已有 1 处汉化产物（rpgmaker）", text)
+        self.assertIn("实机验证：未进行", text)
+
+    def test_auto_verify_run_is_reported_as_such(self):
+        from ferrycore.adapters.base import VerifyReport
+
+        result = self._result()
+        result.verify = VerifyReport(ok=True, ran=True, evidence="DOM 读到中文")
+        text = result.summary()
+        self.assertIn("自动验证：已执行，通过", text)
+        self.assertNotIn("实机验证：未进行", text)
+
+    def test_unrecognized_engine_does_not_emit_verification_line(self):
+        from ferrycore.localize import LocalizeResult
+
+        self.assertNotIn("实机验证", LocalizeResult().summary())
+
+
+class BlindSpotAdapterTests(unittest.TestCase):
+    """补静态体检里零测试命中的适配器：至少证明 probe → collect → apply 闭环。"""
+
+    def test_wolfrpg_roundtrip_keeps_file_length(self):
+        from ferrycore.adapters.vn_engines import WolfRpgAdapter
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / "Data" / "BasicData"
+            data.mkdir(parents=True)
+            path = data / "test.dat"
+            blob = b"Start Game\x00Options\x00"
+            path.write_bytes(blob)
+
+            adapter = WolfRpgAdapter()
+            probe = adapter.probe(root)
+            self.assertTrue(probe.readable)
+            self.assertTrue(probe.writable)
+            self.assertEqual(probe.unit_count, 2)
+
+            entries = adapter.collect(root)
+            self.assertEqual([e.english for e in entries], ["Start Game", "Options"])
+            translations = {
+                e.key: {"Start Game": "开始游戏", "Options": "选项"}[e.english]
+                for e in entries
+            }
+            applied = adapter.apply(root, translations)
+            self.assertTrue(applied.ok)
+            self.assertEqual(applied.applied, 2)
+
+            after = path.read_bytes()
+            self.assertEqual(len(after), len(blob), "定长原位回写不能改变文件长度")
+            self.assertIn("开始游戏".encode("gbk"), after)
+            self.assertIn("选项".encode("gbk"), after)
+            # 定长槽位结构完好：两个 NUL 分隔符仍在同一位置，槽位可按 GBK 读回
+            self.assertEqual(after[10], 0)
+            self.assertEqual(after[18], 0)
+            self.assertIn("开始游戏", after[:10].decode("gbk"))
+            self.assertIn("选项", after[11:18].decode("gbk"))
+
+    def test_wolfrpg_encrypted_wolf_archive_is_not_claimed(self):
+        from ferrycore.adapters.vn_engines import WolfRpgAdapter
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data.wolf").write_bytes(b"DXArchive dummy payload")
+            probe = WolfRpgAdapter().probe(root)
+            self.assertFalse(probe.readable)
+            self.assertFalse(probe.writable)
+            self.assertEqual(probe.container, "wolf (encrypted)")
+            self.assertTrue(any("解包" in n for n in probe.notes))
+
+    def test_artemis_ast_roundtrip_preserves_non_translatable_lines(self):
+        from ferrycore.adapters.vn_engines import ArtemisAdapter, parse_ast_lines
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = root / "script.ast"
+            script.write_text(
+                'msg("Hello, world.", "Speaker")\n'
+                '-- comment\n'
+                'text = "The quick brown fox jumps."\n',
+                encoding="utf-8-sig",
+            )
+
+            adapter = ArtemisAdapter()
+            probe = adapter.probe(root)
+            self.assertTrue(probe.readable)
+            self.assertTrue(probe.writable)
+            self.assertEqual(probe.unit_count, 2)
+
+            entries = adapter.collect(root)
+            translations = {
+                e.key: {
+                    "Hello, world.": "你好，世界。",
+                    "The quick brown fox jumps.": "敏捷的棕狐跳了过去。",
+                }[e.english]
+                for e in entries
+            }
+            applied = adapter.apply(root, translations)
+            self.assertTrue(applied.ok)
+            self.assertEqual(applied.applied, 2)
+
+            text = script.read_text(encoding="utf-8-sig")
+            self.assertIn("你好，世界。", text)
+            self.assertIn("敏捷的棕狐跳了过去。", text)
+            self.assertIn("-- comment", text)
+            self.assertIn('"Speaker"', text, "非可译字符串不该被改动")
+            self.assertEqual(len(parse_ast_lines(text)), 2, "写回后剧本仍能被解析")
+
+    def test_ps1_ps2_share_parent_implementation_not_empty_shells(self):
+        from ferrycore.adapters.playstation import Ps1Adapter, Ps2Adapter, _PsDiscAdapter
+
+        for cls, name, platform in (
+            (Ps1Adapter, "ps1", "PlayStation 1"),
+            (Ps2Adapter, "ps2", "PlayStation 2"),
+        ):
+            self.assertTrue(issubclass(cls, _PsDiscAdapter))
+            self.assertEqual(cls.name, name)
+            self.assertEqual(cls.display_platform, platform)
+            self.assertTrue(hasattr(cls, "probe"))
+            self.assertTrue(hasattr(cls, "collect"))
+            self.assertTrue(hasattr(cls, "apply"))
+
+
+class StateIsolationTests(unittest.TestCase):
+    """状态目录隔离守卫：测试期间不允许污染本机用户记录。"""
+
+    def test_app_dir_env_override_isolates_history_and_jobs(self):
+        from ferrycore import localize_job, localized
+
+        with tempfile.TemporaryDirectory() as tmp:
+            app_root = Path(tmp) / "isolated_app"
+            game_root = Path(tmp) / "dummy_game"
+            game_root.mkdir(parents=True)
+            with patch.dict(os.environ, {"FERRY_APP_DIR": str(app_root)}):
+                localized.remember(
+                    localized.LocalizedRecord(
+                        root=str(game_root),
+                        play_path=str(game_root),
+                        mode="in_place",
+                        engine="renpy",
+                        label="dummy_game",
+                    )
+                )
+                localize_job.touch_progress(game_root, adapter="renpy", status="done", entries=1, translated=1)
+                self.assertTrue((app_root / localized.HISTORY_NAME).is_file())
+                self.assertIsNotNone(localize_job.load_job(game_root))
+
+
+class ScanControlTests(unittest.TestCase):
+    """扫描暂停/继续与停止协作控制点测试。"""
+
+    def test_pause_resume_and_cancel_wakes_paused_thread(self):
+        import threading
+        from ferrycore.base import ScanCancelled, ScanControl
+
+        ctrl = ScanControl()
+        ctrl.pause()
+        self.assertTrue(ctrl.paused)
+
+        entered = threading.Event()
+        finished = threading.Event()
+
+        def worker():
+            entered.set()
+            ctrl.checkpoint()
+            finished.set()
+
+        t = threading.Thread(target=worker, daemon=True)
+        t.start()
+        self.assertTrue(entered.wait(timeout=1.0))
+        self.assertFalse(finished.wait(timeout=0.08))
+        ctrl.resume()
+        self.assertTrue(finished.wait(timeout=1.0))
+        t.join(timeout=1.0)
+
+        # 暂停状态下直接 cancel 必须立即唤醒并抛 ScanCancelled，绝不死锁
+        ctrl2 = ScanControl()
+        ctrl2.pause()
+        got_cancel = threading.Event()
+
+        def worker2():
+            try:
+                ctrl2.checkpoint()
+            except ScanCancelled:
+                got_cancel.set()
+
+        t2 = threading.Thread(target=worker2, daemon=True)
+        t2.start()
+        self.assertFalse(got_cancel.wait(timeout=0.05))
+        ctrl2.cancel()
+        self.assertTrue(got_cancel.wait(timeout=1.0))
+        t2.join(timeout=1.0)
+
+    def test_detect_and_resolve_respect_scan_control(self):
+        from ferrycore.base import ScanCancelled, ScanControl
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "empty"
+            root.mkdir()
+            ctrl = ScanControl()
+            ctrl.cancel()
+            with self.assertRaises(ScanCancelled):
+                adapters.detect(root, control=ctrl)
+            with self.assertRaises(ScanCancelled):
+                adapters.resolve_game_target(root, control=ctrl)
+
+    def test_mc_scan_inputs_and_hardcoded_respect_scan_control(self):
+        from ferrycore.base import ScanCancelled, ScanControl
+        from ferrycore.hardcoded import detect_hardcoded_texts
+        from ferrycore.scan import scan_inputs
+
+        with tempfile.TemporaryDirectory() as tmp:
+            inst = Path(tmp) / "inst"
+            mods = inst / "mods"
+            mods.mkdir(parents=True)
+            jar = mods / "demo.jar"
+            with zipfile.ZipFile(jar, "w") as zf:
+                zf.writestr("assets/demo/lang/en_us.json", '{"item.demo.a": "Apple"}')
+
+            seen_progress: list[tuple[int, int, str]] = []
+            ctrl = ScanControl()
+            res = scan_inputs(
+                mods,
+                None,
+                inst,
+                control=ctrl,
+                progress=lambda d, t, n: seen_progress.append((d, t, n)),
+            )
+            self.assertEqual(len(res.english), 1)
+            self.assertEqual(seen_progress, [(1, 1, "demo.jar")])
+
+            ctrl.cancel()
+            with self.assertRaises(ScanCancelled):
+                scan_inputs(mods, None, inst, control=ctrl)
+            with self.assertRaises(ScanCancelled):
+                detect_hardcoded_texts(mods, control=ctrl)
 
 
 if __name__ == "__main__":

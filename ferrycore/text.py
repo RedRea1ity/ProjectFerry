@@ -15,9 +15,12 @@ from .models import Entry
 
 PLACEHOLDER_RE = re.compile(
     r"%%"
+    r"|%[A-Za-z_][A-Za-z0-9_]*%"
     r"|%(?:\([A-Za-z_][A-Za-z0-9_]*\))?(?:\d+\$)?[-+#0]*(?:\d+)?(?:\.\d+)?(?:[hlLzjt])?[a-zA-Z]"
     r"|\$\{[^}]+\}|\{\d+\}|\{[A-Za-z_][A-Za-z0-9_.-]*\}"
     r"|§[0-9a-fk-orx]|\$\([^\s)]*\)"
+    r"|[\x01-\x08\x0b\x0c\x0e-\x1f]+"
+    r"|\[/?(?:wave|shake|tornado|rainbow|pulse|fade|color|bgcolor|fgcolor|font|font_size|outline_size|outline_color|center|right|left|fill|indent|url|img|hint)\b[^\]\n]*\]"
     r"|</?(?:color|sprite|size|style|align|alpha|cspace|font|indent|line-height|line-indent|link|margin|mark|mspace|noparse|pos|rotate|space|voffset|width|b|i|u|s|sup|sub|br)\b[^>\n]*>",
     re.IGNORECASE,
 )

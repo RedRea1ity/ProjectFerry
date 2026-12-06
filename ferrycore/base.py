@@ -11,6 +11,7 @@ import re
 import struct
 import sys
 import tempfile
+import threading
 import traceback
 import zipfile
 import zlib
@@ -38,7 +39,13 @@ COMMUNITY_NOTICE = "COMMUNITY_ATTRIBUTION.txt"
 
 
 def app_dir() -> Path:
-    """可写数据目录：源码运行时是脚本目录；打包成 exe 后是 exe 所在目录。"""
+    """可写数据目录：源码运行时是脚本目录；打包成 exe 后是 exe 所在目录。
+
+    设置环境变量 ``FERRY_APP_DIR`` 可将状态目录重定向到隔离路径（测试或便携模式使用）。
+    """
+    override = os.environ.get("FERRY_APP_DIR", "").strip()
+    if override:
+        return Path(override).expanduser().resolve()
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent
     # 本文件在 <仓库>/ferrycore/ 下；数据目录仍是仓库根（与拆包前一致）。
@@ -219,3 +226,43 @@ def atomic_write_text(path: Path, text: str) -> None:
 
 # 导入即生效：把脱敏过滤器挂到文件日志上。
 configure_logging()
+
+
+class ScanCancelled(Exception):
+    """用户主动取消扫描时抛出的协作式中断异常。"""
+
+
+class ScanControl:
+    """扫描协程/线程控制柄：支持安全的「暂停 / 继续」与「停止」协作检查点。"""
+
+    def __init__(self) -> None:
+        self._cancel = threading.Event()
+        self._resume = threading.Event()
+        self._resume.set()
+
+    @property
+    def paused(self) -> bool:
+        return not self._resume.is_set() and not self._cancel.is_set()
+
+    @property
+    def cancelled(self) -> bool:
+        return self._cancel.is_set()
+
+    def pause(self) -> None:
+        if not self._cancel.is_set():
+            self._resume.clear()
+
+    def resume(self) -> None:
+        self._resume.set()
+
+    def cancel(self) -> None:
+        self._cancel.set()
+        self._resume.set()
+
+    def checkpoint(self) -> None:
+        if self._cancel.is_set():
+            raise ScanCancelled("扫描已停止")
+        if not self._resume.is_set():
+            self._resume.wait()
+            if self._cancel.is_set():
+                raise ScanCancelled("扫描已停止")

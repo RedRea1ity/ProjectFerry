@@ -89,6 +89,54 @@ DEFAULT_CONFIG = {
     "localize_output_dir": "",
 }
 
+BUILTIN_PROFILES: dict[str, dict[str, str]] = {
+    "xAI · Grok 4.7（旗舰）": {
+        "provider": "openai",
+        "base_url": "https://api.x.ai/v1",
+        "model": "grok-4.7",
+    },
+    "xAI · Grok 3 Mini（高性价比）": {
+        "provider": "openai",
+        "base_url": "https://api.x.ai/v1",
+        "model": "grok-3-mini",
+    },
+    "OpenAI · GPT-4o mini": {
+        "provider": "openai",
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-4o-mini",
+    },
+    "DeepSeek · deepseek-chat": {
+        "provider": "openai",
+        "base_url": "https://api.deepseek.com/v1",
+        "model": "deepseek-chat",
+    },
+    "阿里云百炼 · qwen-plus": {
+        "provider": "openai",
+        "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "model": "qwen-plus",
+    },
+    "硅基流动 · DeepSeek-V3": {
+        "provider": "openai",
+        "base_url": "https://api.siliconflow.cn/v1",
+        "model": "deepseek-ai/DeepSeek-V3",
+    },
+    "智谱 · glm-4-flash": {
+        "provider": "openai",
+        "base_url": "https://open.bigmodel.cn/api/paas/v4",
+        "model": "glm-4-flash",
+    },
+    "Anthropic · Claude Haiku": {
+        "provider": "anthropic",
+        "base_url": "https://api.anthropic.com",
+        "model": "claude-3-5-haiku-latest",
+    },
+    "Gemini · 2.5 Flash": {
+        "provider": "gemini",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta",
+        "model": "gemini-2.5-flash",
+    },
+}
+
 
 def load_config(path: Path = CONFIG_FILE, *, migrate: bool = True) -> dict[str, Any]:
     config = dict(DEFAULT_CONFIG)

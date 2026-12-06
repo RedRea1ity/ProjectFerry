@@ -531,6 +531,7 @@ class GameMakerAdapter(Adapter):
                 engine="GameMaker Studio",
                 readable=bool(strg),
                 writable=bool(strg),
+                verifiable=bool(strg),
                 unit_count=units,
                 container="data.win",
                 text_format="STRG",
@@ -633,12 +634,19 @@ class GameMakerAdapter(Adapter):
 
     # ---- 写回 ----
 
-    def apply(self, root: Path, translations: dict[str, str]) -> ApplyReport:
+    def apply(self, root: Path, translations: dict[str, str], out: Path | None = None) -> ApplyReport:
         root = Path(root)
         table = find_language_table(root)
-        if table is not None:
-            return self._apply_table(root, table, translations)
-        return self._apply_data_win(root, translations)
+        report = (
+            self._apply_table(root, table, translations)
+            if table is not None
+            else self._apply_data_win(root, translations)
+        )
+        if out is not None:
+            report.notes.append(
+                "GameMaker 支持原地汉化，没收 --out；要保留原样请先自己备份整个目录。"
+            )
+        return report
 
     def _apply_table(
         self, root: Path, table: LanguageTable, translations: dict[str, str]
@@ -801,6 +809,11 @@ class GameMakerAdapter(Adapter):
         return VerifyReport(
             ok=ok,
             ran=True,
+            evidence=(
+                f"data.win 结构回读通过（{len(chunks)} chunk，仅结构自检，非实机画面验证）"
+                if ok
+                else "data.win 结构回读未通过"
+            ),
             notes=[
                 f"chunk 仍可遍历：{len(chunks)} 个",
                 f"FORM 声明长度{'与实际一致' if declared + 8 == len(blob) else '与实际不符'}",

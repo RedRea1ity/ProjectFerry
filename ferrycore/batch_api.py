@@ -87,6 +87,14 @@ BATCH_PRESETS: dict[str, dict[str, str]] = {
         "endpoint": "/v1/chat/completions",
         "note": "支持 DeepSeek / ERNIE 批量推理，兼容 OpenAI Files + Batch 协议",
     },
+    "xai": {
+        "label": "xAI (Grok) 官方（5折）",
+        "provider": "openai",
+        "base_url": "https://api.x.ai/v1",
+        "model": "grok-3-mini",
+        "endpoint": "/v1/chat/completions",
+        "note": "xAI Grok API，兼容 OpenAI Files + Batch 协议，支持 grok-4.7 / grok-3-mini 等",
+    },
     "openai": {
         "label": "OpenAI 官方（5折）",
         "provider": "openai",
@@ -402,7 +410,7 @@ def prepare_batch_job(
     provider = preset["provider"] if preset else raw_provider
     if provider not in BATCH_PROVIDERS:
         raise ValueError(
-            "Batch API 支持 OpenAI 兼容平台（阿里云百炼 / 智谱 BigModel / 硅基流动 / 百度千帆 / OpenAI）"
+            "Batch API 支持 OpenAI 兼容平台（xAI Grok / 阿里云百炼 / 智谱 BigModel / 硅基流动 / 百度千帆 / OpenAI）"
             f"以及 Anthropic / Gemini，当前引擎：{raw_provider or '未设置'}"
         )
     base_url = str(settings.get("base_url") or (preset["base_url"] if preset else ""))

@@ -316,6 +316,13 @@ class WolfRpgAdapter(Adapter):
             except OSError:
                 continue
             units.extend(scan_binary_strings(blob, rel_path=rel))
+        # WOLF RPG 的 .dat/.mps 是 ANSI/Shift-JIS 系二进制，纯 ASCII 台词也会被
+        # 通用扫描器标成 utf-8。不纠正的话中文译文按 UTF-8 编码回写，
+        # 一个 10 字节槽位连「开始游戏」(12 字节) 都放不下 —— probe 说可写，
+        # apply 却整条跳过，正是契约最忌的「翻了白翻」。
+        for u in units:
+            if (u.encoding or "").lower().replace("-", "").replace("_", "") in ("utf8", "ascii"):
+                u.encoding = "gbk"
         return units
 
     def probe(self, root: Path) -> ProbeReport:

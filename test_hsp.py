@@ -157,6 +157,32 @@ class RewriteTests(unittest.TestCase):
         self.assertTrue(any("不符" in c for c in conflicts))
         self.assertEqual(out, SCRIPT)
 
+    def test_utf8_script_is_not_misdecoded_as_cp932_and_writes_utf8(self):
+        """UTF-8 剧本里能被 cp932 误解成汉字的字节（如「設定を開く」「新しいゲーム」）不能乱码，且写回保持 UTF-8。"""
+        utf8_bom_script = (
+            "\ufeff// 注释\r\n"
+            "mes,0,設定を開く\r\n"
+            "mes,1,新しいゲーム\r\n"
+            "mes,2,欢迎来到世界\r\n"
+        ).encode("utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "utf8_script.txt"
+            path.write_bytes(utf8_bom_script)
+            self.assertTrue(ferryhsp._looks_like_script(path))
+            units = ferryhsp._read_units(path)
+            texts = [u.text for u in units]
+            self.assertEqual(texts, ["設定を開く", "新しいゲーム", "欢迎来到世界"])
+
+            wanted = {(2, 2): ("設定を開く", "打开设置")}
+            out, applied, conflicts = ferryhsp._rewrite(utf8_bom_script, wanted)
+            self.assertEqual(applied, 1)
+            self.assertEqual(conflicts, [])
+            self.assertTrue(out.startswith(b"\xef\xbb\xbf"))
+            decoded = out.decode("utf-8-sig")
+            self.assertIn("mes,0,打开设置", decoded)
+            self.assertIn("mes,1,新しいゲーム", decoded)
+            self.assertIn("mes,2,欢迎来到世界", decoded)
+
 
 class ProbeTests(unittest.TestCase):
     def test_non_hsp_folder_is_not_claimed(self):

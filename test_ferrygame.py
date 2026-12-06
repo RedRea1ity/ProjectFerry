@@ -653,6 +653,210 @@ class MainstreamEngineAdapterTests(unittest.TestCase):
             self.assertTrue(rev.ok)
             self.assertEqual(pck_path.read_bytes(), pck_blob)
 
+    def test_smaz_decompress_codebook_and_verbatim(self):
+        from ferrycore.adapters.godot import smaz_decompress
+
+        # 72="The", 0=" ", 1="the", 254='X' (单字节直出), 255+len(2-1=1)+'YZ' (直出串)
+        compressed = bytes([72, 0, 254, ord("X"), 0, 1, 255, 1, ord("Y"), ord("Z")])
+        self.assertEqual(smaz_decompress(compressed), b"The X theYZ")
+
+    def test_godot_embedded_pck_exe_and_optimized_translation_roundtrip(self):
+        import hashlib
+        from ferrycore.adapters import detect, resolve_game_target
+        from ferrycore.adapters.godot import (
+            locate_embedded_pck,
+            parse_optimized_translation,
+            parse_pck_file,
+        )
+
+        def build_rsrc_opt_translation(locale: str, items: list[tuple[int, bytes, int]]) -> bytes:
+            """构造 Godot 4.2 RSRC v5 OptimizedTranslation；items=[(key_hash, payload, uncomp_sz)]。"""
+            def ustr(s: str) -> bytes:
+                b = s.encode("utf-8") + b"\x00"
+                return struct.pack("<I", len(b)) + b
+
+            # 组装 strings & bucket_table & hash_table
+            str_buf = bytearray()
+            bucket_vals = [len(items), 1]
+            for kh, payload, usz in items:
+                ofs = len(str_buf)
+                str_buf.extend(payload)
+                bucket_vals.extend([kh, ofs, len(payload), usz])
+            hash_vals = [0, -1]
+
+            str_tbl = [b"OptimizedTranslation", b"locale", b"hash_table", b"bucket_table", b"strings"]
+            hdr = bytearray(b"RSRC")
+            hdr.extend(struct.pack("<IIIII", 0, 0, 4, 2, 5))
+            hdr.extend(ustr("OptimizedTranslation"))
+            importmd_pos = len(hdr)
+            hdr.extend(struct.pack("<Q", 0))  # 稍后回填尾部 importmd 偏移
+            hdr.extend(struct.pack("<IQ", 2, 123456789))  # flags=2 (UIDS), uid
+            hdr.extend(b"\x00" * (11 * 4))
+            hdr.extend(struct.pack("<I", len(str_tbl)))
+            for s in str_tbl:
+                hdr.extend(struct.pack("<I", len(s) + 1) + s + b"\x00")
+            hdr.extend(struct.pack("<I", 0))  # ext_count
+            hdr.extend(struct.pack("<I", 1))  # int_count
+            hdr.extend(ustr("local://0"))
+            int_ofs_pos = len(hdr)
+            hdr.extend(struct.pack("<Q", 0))
+
+            int_start = len(hdr)
+            struct.pack_into("<Q", hdr, int_ofs_pos, int_start)
+            hdr.extend(ustr("OptimizedTranslation"))
+            hdr.extend(struct.pack("<I", 4))  # 4 个属性
+
+            # 0: locale (VARIANT_STRING = 5)
+            hdr.extend(struct.pack("<II", 1, 5))
+            hdr.extend(ustr(locale))
+            # 1: hash_table (VARIANT_PACKED_INT32_ARRAY = 32)
+            hdr.extend(struct.pack("<II", 2, 32))
+            hdr.extend(struct.pack("<I", len(hash_vals)) + struct.pack(f"<{len(hash_vals)}i", *hash_vals))
+            # 2: bucket_table (VARIANT_PACKED_INT32_ARRAY = 32)
+            hdr.extend(struct.pack("<II", 3, 32))
+            hdr.extend(struct.pack("<I", len(bucket_vals)) + struct.pack(f"<{len(bucket_vals)}i", *bucket_vals))
+            # 3: strings (VARIANT_PACKED_BYTE_ARRAY = 31, 含 4 字节对齐填充)
+            hdr.extend(struct.pack("<II", 4, 31))
+            hdr.extend(struct.pack("<I", len(str_buf)) + bytes(str_buf))
+            pad = (4 - (len(str_buf) % 4)) % 4
+            hdr.extend(b"\x00" * pad)
+
+            importmd_ofs = len(hdr)
+            struct.pack_into("<Q", hdr, importmd_pos, importmd_ofs)
+            hdr.extend(b"IMMD_TAIL")
+            return bytes(hdr)
+
+        # 用 Smaz 压缩 "[wave]Hello world\x00" -> "[wave]"(255,5,"[wave]") + "Hello"(255,4,"Hello") + " "(0) + "w"(65) + "or"(42) + "ld\0"(22,24,254,0)
+        smaz_hello = bytes([255, 5]) + b"[wave]" + bytes([255, 4]) + b"Hello" + bytes([0, 65, 42, 22, 24, 254, 0])
+        plain_quit = b"Quit Game\x00"
+        tr_en = build_rsrc_opt_translation(
+            "en",
+            [
+                (101, smaz_hello, len(b"[wave]Hello world\x00")),
+                (202, plain_quit, len(plain_quit)),
+            ],
+        )
+        tr_ja = build_rsrc_opt_translation(
+            "ja",
+            [(101, "こんにちは世界".encode("utf-8"), len("こんにちは世界".encode("utf-8")))],
+        )
+        tr_es = build_rsrc_opt_translation(
+            "es",
+            [(101, b"Hola mundo", len(b"Hola mundo"))],
+        )
+
+        files = {
+            "res://Localization/Game.en.translation": tr_en,
+            "res://Localization/Game.ja.translation": tr_ja,
+            "res://Localization/Game.es.translation": tr_es,
+        }
+
+        # 拼成与 Psychopomp.exe 完全一致的 Embed PCK v2（pack_flags=0x0, file_base=pck_off+data_start）
+        pe_prefix = b"MZ" + b"\x90" * 510
+        pck_off = len(pe_prefix)
+        entries_meta: list[tuple[bytes, int, int, bytes]] = []
+        data_blobs: list[bytes] = []
+        cur_rel = 0
+        for p_str, raw in files.items():
+            pb = p_str.encode("utf-8")
+            pad_len = (len(pb) + 4) & ~3
+            pb = pb.ljust(pad_len, b"\x00")
+            entries_meta.append((pb, cur_rel, len(raw), hashlib.md5(raw).digest()))
+            data_blobs.append(raw)
+            cur_rel += len(raw)
+
+        idx_buf = bytearray(struct.pack("<I", len(entries_meta)))
+        for pb, rofs, sz, md5 in entries_meta:
+            idx_buf.extend(struct.pack("<I", len(pb)) + pb)
+            idx_buf.extend(struct.pack("<QQ", rofs, sz) + md5 + struct.pack("<I", 0))
+
+        header_len = 32 + 64
+        data_start_in_pck = (header_len + len(idx_buf) + 15) & ~15
+        file_base_abs = pck_off + data_start_in_pck
+        pck_head = (
+            b"GDPC"
+            + struct.pack("<IIII", 2, 4, 2, 1)
+            + struct.pack("<IQ", 0, file_base_abs)
+            + (b"\x00" * 64)
+        )
+        pck_body = (
+            pck_head
+            + bytes(idx_buf)
+            + (b"\x00" * (data_start_in_pck - header_len - len(idx_buf)))
+            + b"".join(data_blobs)
+        )
+        exe_blob = pe_prefix + pck_body + struct.pack("<Q4s", len(pck_body), b"GDPC")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            exe_path = root / "PsychopompDemo.exe"
+            exe_path.write_bytes(exe_blob)
+
+            loc = locate_embedded_pck(exe_path)
+            self.assertEqual(loc, (pck_off, len(pck_body)))
+
+            # 拖入目录 & 拖入单个 .exe 都能精准认成 godot
+            adapter = detect(root)
+            self.assertIsNotNone(adapter)
+            self.assertEqual(adapter.name, "godot")
+            res_target, res_adp = resolve_game_target(exe_path)
+            self.assertEqual(res_target, exe_path)
+            self.assertEqual(res_adp.name, "godot")
+
+            probe = adapter.probe(root)
+            self.assertTrue(probe.readable)
+            self.assertTrue(probe.writable)
+            self.assertEqual(probe.container, "exe (embedded pck)")
+            self.assertEqual(probe.text_format, ".translation")
+            self.assertEqual(probe.unit_count, 2)
+
+            units = adapter.collect(root)
+            self.assertEqual([u.english for u in units], ["[wave]Hello world", "Quit Game"])
+            self.assertFalse(any(u.english.endswith("\x00") for u in units))
+
+            from ferrycore.text import mask_placeholders
+
+            masked, ph_map = mask_placeholders(units[0].english)
+            self.assertIn("[wave]", ph_map.values())
+            self.assertNotIn("[wave]", masked)
+
+            ap = adapter.apply(
+                root,
+                {
+                    units[0].key: "[wave]你好，世界！（比原文更长的中文译文）",
+                    units[1].key: "退出游戏",
+                },
+            )
+            self.assertTrue(ap.ok)
+            self.assertEqual(ap.applied, 2)
+
+            # 校验重建后的 Embed PCK 结构、PE 前缀、尾标记、NUL 保留与译文回读
+            new_exe = exe_path.read_bytes()
+            self.assertEqual(new_exe[:pck_off], pe_prefix)
+            self.assertIsNotNone(locate_embedded_pck(exe_path))
+            arc_after = parse_pck_file(exe_path)
+            self.assertTrue(arc_after.is_embedded)
+            ent_map = {e.path: e for e in arc_after.entries}
+
+            en_ent = ent_map["res://Localization/Game.en.translation"]
+            en_parsed = parse_optimized_translation(new_exe[en_ent.offset : en_ent.offset + en_ent.size])
+            self.assertIsNotNone(en_parsed)
+            self.assertEqual(
+                [e.text for e in en_parsed.entries],
+                ["[wave]你好，世界！（比原文更长的中文译文）", "退出游戏"],
+            )
+            self.assertTrue(all(e.has_nul and e.raw_bytes.endswith(b"\x00") for e in en_parsed.entries))
+            # importmd 偏移应同步平移且尾部仍完好
+            self.assertTrue(new_exe[en_ent.offset : en_ent.offset + en_ent.size].endswith(b"IMMD_TAIL"))
+
+            # 未被选中的 ja / es 语种包原样未动
+            ja_ent = ent_map["res://Localization/Game.ja.translation"]
+            self.assertEqual(new_exe[ja_ent.offset : ja_ent.offset + ja_ent.size], tr_ja)
+
+            rev = revert_game(root)
+            self.assertTrue(rev.ok, rev.failed)
+            self.assertEqual(exe_path.read_bytes(), exe_blob)
+
     def test_unity_streaming_assets_and_dotnet_us_to_xunity(self):
         from ferrycore.adapters import detect
 
@@ -762,6 +966,41 @@ class MainstreamEngineAdapterTests(unittest.TestCase):
             rev = revert_game(root)
             self.assertTrue(rev.ok)
             self.assertEqual(po_path.read_text(encoding="utf-8"), po_content)
+
+    def test_i18n_table_csv_preserves_bom_and_crlf(self):
+        from ferrycore.adapters import detect
+
+        csv_bom_crlf = b"\xef\xbb\xbfkey,en\r\nui.start,Start Game\r\n"
+        csv_nobom_lf = b"key,en\nui.quit,Quit Game\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            loc_dir = root / "locales"
+            loc_dir.mkdir()
+            p_crlf = loc_dir / "menu.csv"
+            p_lf = loc_dir / "quit.csv"
+            p_crlf.write_bytes(csv_bom_crlf)
+            p_lf.write_bytes(csv_nobom_lf)
+
+            adapter = detect(root)
+            self.assertIsNotNone(adapter)
+            entries = adapter.collect(root)
+            tr = {
+                e.key: ("开始游戏" if e.english == "Start Game" else "退出游戏")
+                for e in entries
+            }
+            ap = adapter.apply(root, tr)
+            self.assertTrue(ap.ok)
+            self.assertEqual(ap.applied, 2)
+
+            out_crlf = p_crlf.read_bytes()
+            self.assertTrue(out_crlf.startswith(b"\xef\xbb\xbf"))
+            self.assertIn(b"\r\n", out_crlf)
+            self.assertIn("开始游戏".encode("utf-8"), out_crlf)
+
+            out_lf = p_lf.read_bytes()
+            self.assertFalse(out_lf.startswith(b"\xef\xbb\xbf"))
+            self.assertNotIn(b"\r\n", out_lf)
+            self.assertIn("退出游戏".encode("utf-8"), out_lf)
 
 
 def _build_minimal_dex(strings: list[str]) -> bytes:
@@ -1697,6 +1936,302 @@ class RetroMobileFlashAndSelfTranslateTests(unittest.TestCase):
             self.assertTrue(revert_game(root).ok)
             self.assertFalse(ap.out_path.exists())
 
+    def test_flash_mdm_zinc_exe_define_sprite_bytecode_safety_and_cjk_fonts(self):
+        import zlib
+        from ferrycore.adapters import detect
+        from ferrycore.adapters.flash import (
+            MDM_ZINC_OVERLAY_MAGIC,
+            MDM_ZINC_SWF_XOR_BASE,
+            _decode_swf_rect,
+            _encode_swf_rect,
+            _encode_swf_tag,
+            _iter_swf_tags,
+            _parse_define_edit_text_layout,
+            _parse_define_font23_info,
+            extract_swf_strings,
+            locate_mdm_zinc_swf,
+            mdm_zinc_xor,
+            unpack_swf,
+        )
+
+        for r in [(0, 0, 0, 0), (-40, 3605, -40, 274), (-40, 11069, -40, 544), (1290, 4155, -60, 424)]:
+            enc_r = _encode_swf_rect(*r)
+            xmin, xmax, ymin, ymax, end_pos = _decode_swf_rect(enc_r, 0)
+            self.assertEqual((xmin, xmax, ymin, ymax, end_pos), (*r, len(enc_r)))
+
+        def _push_pool(idx: int) -> bytes:
+            return b"\x96\x02\x00\x08" + bytes([idx])
+
+        def _push_int(val: int) -> bytes:
+            return b"\x96\x05\x00\x07" + struct.pack("<i", val)
+
+        def _build_as2_pool_action(pool: list[str], ops: bytes) -> bytes:
+            pbody = bytearray(struct.pack("<H", len(pool)))
+            for s in pool:
+                pbody.extend(s.encode("utf-8") + b"\x00")
+            return b"\x88" + struct.pack("<H", len(pbody)) + bytes(pbody) + ops + b"\x00"
+
+        # 1) 顶层 DoAction：混合代码标识符、枚举比较、下划线成就数组与真实显示文本
+        top_pool = [
+            "Sound",                   # 0: NewObject 类名（绝不能翻）
+            "AUTO",                    # 1: Equals2 枚举比较（绝不能翻）
+            "qqua",                    # 2: GetVariable 变量名
+            "st1",                     # 3: InitArray 后的 SetVariable 变量名
+            "Brimstone",               # 4: 纯数据物品名（应抽出）
+            "Tears Up",                # 5: 纯数据属性提示（应抽出）
+            "+2 hearts",               # 6: 纯数据提示（应抽出）
+            "50% off",                 # 7: 纯数据提示（应抽出）
+            "acnam",                   # 8: 成就数组变量名
+            "The_Monster_Manual",      # 9: 成就 ID
+            "Golden_God",              # 10: 成就 ID
+            "Killed_Mom",              # 11: 成就 ID
+            "The_Wafer",               # 12: 成就 ID
+            "Steven",                  # 13: 同时落在成就表中的单词（必须保护）
+            "BossIntro",               # 14: FrameLabel（绝不能翻）
+            "tex",                     # 15: DefineEditText 变量名
+            "FlashAchievements.exe ",  # 16: .exe 资源路径（绝不能翻）
+        ]
+        top_ops = (
+            _push_int(0) + _push_pool(0) + b"\x40"  # new Sound()
+            + _push_pool(2) + b"\x1c" + _push_pool(1) + b"\x49" + b"\x17"  # qqua == "AUTO"
+            # st1 = ["Brimstone", "Tears Up", "+2 hearts", "50% off", "BossIntro", "tex", "FlashAchievements.exe "]
+            + _push_pool(3)
+            + _push_pool(4) + _push_pool(5) + _push_pool(6) + _push_pool(7)
+            + _push_pool(14) + _push_pool(15) + _push_pool(16)
+            + _push_int(7) + b"\x42" + b"\x1d"
+            # acnam = ["The_Monster_Manual", "Golden_God", "Killed_Mom", "The_Wafer", "Steven"]
+            + _push_pool(8)
+            + _push_pool(9) + _push_pool(10) + _push_pool(11) + _push_pool(12) + _push_pool(13)
+            + _push_int(5) + b"\x42" + b"\x1d"
+        )
+        top_do_action = _encode_swf_tag(12, _build_as2_pool_action(top_pool, top_ops))
+
+        # 2) DefineSprite (Tag 39) 内嵌 DoAction：含 ExportAssets 音效前缀与真正显示文本
+        spr_pool = [
+            "secret room find.mp",  # 0: 音效截断扩展名 + ExportAssets 前缀（绝不能翻）
+            "bloodbank spawn",      # 1: ExportAssets 前缀（绝不能翻）
+            "satan stomp ",         # 2: ExportAssets 前缀（绝不能翻）
+            "The Polaroid",         # 3: 真实饰品名（应抽出）
+            "Basement 1",           # 4: 真实层名（应抽出）
+            "You will die alone",   # 5: 真实占卜台词（应抽出）
+            "arr",                  # 6: 变量名
+        ]
+        spr_ops = (
+            _push_pool(6)
+            + _push_pool(0) + _push_pool(1) + _push_pool(2)
+            + _push_pool(3) + _push_pool(4) + _push_pool(5)
+            + _push_int(6) + b"\x42" + b"\x1d"
+        )
+        spr_do_action = _encode_swf_tag(12, _build_as2_pool_action(spr_pool, spr_ops))
+        define_sprite = _encode_swf_tag(39, struct.pack("<HH", 6765, 1) + spr_do_action + struct.pack("<H", 0))
+
+        # 3) ExportAssets (Tag 56) & FrameLabel (Tag 43)
+        export_body = (
+            struct.pack("<H", 3)
+            + struct.pack("<H", 1) + b"secret room find.mp3\x00"
+            + struct.pack("<H", 2) + b"bloodbank spawn0.wav\x00"
+            + struct.pack("<H", 3) + b"satan stomp 1.mp3\x00"
+        )
+        export_tag = _encode_swf_tag(56, export_body)
+        frame_label_tag = _encode_swf_tag(43, b"BossIntro\x00")
+
+        # 4) DefineFont3 (Tag 75, 仅含 3 个西文字形 A/B/C，附紧凑 0.90em FontLayout) + DefineFontName (Tag 88)
+        fname = b"Upheaval TT BRK\x00"
+        # flags=0x84 (FontFlagsHasLayout=1, WideCodes=1, WideOffsets=0), lang=1 (Latin), ng=3
+        # OffsetTable: 3 offsets + 1 CodeTableOffset = 4 * 2 = 8 bytes; GlyphShapes = 3 bytes (empty 1B each)
+        offsets = struct.pack("<HHHH", 8, 9, 10, 11)
+        glyphs = b"\x00\x00\x00"
+        codes = struct.pack("<HHH", ord("A"), ord("B"), ord("C"))
+        layout_metrics = struct.pack("<hhh", 15360, 3080, -2040)  # (15360 + 3080) / 20480 = 0.90em
+        font3_body = struct.pack("<HBBB", 601, 0x84, 1, len(fname)) + fname + struct.pack("<H", 3) + offsets + glyphs + codes + layout_metrics
+        font3_tag = _encode_swf_tag(75, font3_body)
+        font_name_tag = _encode_swf_tag(88, struct.pack("<H", 601) + b"Upheaval TT BRK\x00Copyright Test\x00")
+
+        # 5) 三个 DefineEditText (Tag 37)：数字占位框 795（模拟 chaps 占位 '0'）+ 非 HTML 框 1438 + 紧凑高 HTML 框 6833，均启用 UseOutlines=1 且绑定 font_id=601
+        # char_id(2) + RECT + f1(0x81: HasText|HasFont) + f2(0x01 or 0x03: UseOutlines [| HTML])
+        # + FontID(2) + FontHeight(2) + VarName\0 + InitialText\0
+        jpeg_tables_tag = _encode_swf_tag(8, b"\xff\xd8\xff\xd9")  # JPEGTables 无 CharacterID，不得推高 device_font_id
+        edit_counter_body = (
+            struct.pack("<H", 795) + b"\x00" + bytes([0x81, 0x03])
+            + struct.pack("<HH", 601, 360)
+            + b'coins\x00<p><font face="Upheaval TT BRK">99</font></p>\x00'
+        )
+        edit1_body = (
+            struct.pack("<H", 1438) + b"\x00" + bytes([0x81, 0x01])
+            + struct.pack("<HH", 601, 560) + b"tex\x00Blood of the Martyr\x00"
+        )
+        edit2_body = (
+            struct.pack("<H", 6833) + _encode_swf_rect(1290, 4155, -40, 364) + bytes([0x81, 0x03])
+            + struct.pack("<HH", 601, 360)
+            + b'tex2\x00<p><font face="Upheaval TT BRK" size="18">Range up!</font></p>\x00'
+        )
+        edit_counter_tag = _encode_swf_tag(37, edit_counter_body)
+        edit1_tag = _encode_swf_tag(37, edit1_body)
+        edit2_tag = _encode_swf_tag(37, edit2_body)
+
+        # 组装 CWS SWF
+        swf_body = (
+            b"\x00" + struct.pack("<HH", 30 << 8, 1)
+            + jpeg_tables_tag + export_tag + frame_label_tag + font3_tag + font_name_tag
+            + edit_counter_tag + edit1_tag + edit2_tag + top_do_action + define_sprite
+            + struct.pack("<H", 0)
+        )
+        swf_blob = b"CWS\x08" + struct.pack("<I", 8 + len(swf_body)) + zlib.compress(swf_body, level=6)
+
+        # 构造最小合法 PE 壳 + MDM Zinc Overlay（含尾随 DLL/启动图数据）
+        pe_off = 0x80
+        dos = bytearray(pe_off)
+        dos[0:2] = b"MZ"
+        struct.pack_into("<I", dos, 0x3C, pe_off)
+        coff = b"PE\x00\x00" + struct.pack("<HHIIIHH", 0x014C, 1, 0, 0, 0, 0, 0x0102)
+        sec_hdr = b".text\x00\x00\x00" + struct.pack("<IIIIIIHHI", 0x100, 0x1000, 0x100, 0x200, 0, 0, 0, 0, 0)
+        pe_img = bytearray(0x300)
+        pe_img[0:pe_off] = dos
+        pe_img[pe_off : pe_off + len(coff)] = coff
+        pe_img[pe_off + len(coff) : pe_off + len(coff) + 40] = sec_hdr
+        overlay_head = MDM_ZINC_OVERLAY_MAGIC + (b"\x00" * 0x40)
+        enc_swf = mdm_zinc_xor(swf_blob, (len(swf_blob) + MDM_ZINC_SWF_XOR_BASE) & 0xFF)
+        trailer = b"TRAILER_DLL_AND_SPLASH_PAYLOAD_0123456789"
+        zinc_exe = bytes(pe_img) + overlay_head + struct.pack("<I", len(enc_swf)) + enc_swf + trailer
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            exe_path = root / "Isaac.exe"
+            exe_path.write_bytes(zinc_exe)
+
+            adapter = detect(root)
+            self.assertIsNotNone(adapter)
+            self.assertEqual(adapter.name, "flash")
+            pr = adapter.probe(root)
+            self.assertTrue(pr.readable and pr.writable and pr.verifiable)
+            self.assertEqual(pr.container, "mdm-zinc-exe")
+
+            entries = adapter.collect(root)
+            texts = [e.english for e in entries]
+            self.assertEqual(
+                set(texts),
+                {"Brimstone", "Tears Up", "+2 hearts", "50% off", "The Polaroid", "Basement 1", "You will die alone"},
+            )
+            for forbidden in (
+                "Sound", "AUTO", "st1", "acnam", "Steven", "The_Monster_Manual",
+                "BossIntro", "tex", "FlashAchievements.exe ",
+                "secret room find.mp", "bloodbank spawn", "satan stomp ",
+            ):
+                self.assertNotIn(forbidden, texts)
+
+            tr_map = {
+                "Brimstone": "硫磺火",
+                "Tears Up": "射速提升",
+                "+2 hearts": "生命值+2",
+                "50% off": "半价优惠",
+                "The Polaroid": "宝丽来照片",
+                "Basement 1": "地下室 第一层",
+                "You will die alone": "你将孤独终老（超长任意长度 UTF-8 译文测试）",
+            }
+            ap = adapter.apply(root, tr_map)
+            self.assertTrue(ap.ok)
+            self.assertEqual(ap.applied, 7)
+            self.assertTrue(ap.out_path.name.endswith(".cn.exe"))
+
+            vr = adapter.verify(root)
+            self.assertTrue(vr.ok and vr.ran)
+            self.assertTrue(any("edit_latin_outline=0" in ev for ev in vr.evidence))
+
+            # 验证 MDM Zinc 容器结构、动态新长度密钥流与尾随数据逐字节无损
+            out_bytes = ap.out_path.read_bytes()
+            span = locate_mdm_zinc_swf(out_bytes)
+            self.assertIsNotNone(span)
+            len_off, new_plen = span
+            self.assertEqual(out_bytes[len_off + 4 + new_plen :], trailer)
+            dec_swf = mdm_zinc_xor(
+                out_bytes[len_off + 4 : len_off + 4 + new_plen],
+                (new_plen + MDM_ZINC_SWF_XOR_BASE) & 0xFF,
+            )
+            _m, _v, uncomp = unpack_swf(dec_swf)
+
+            # 验证原嵌入字体 #601 / Tag 88 完好未改，新增设备字体 #6834 位于首个修改的 Tag 37 之前，三个动态框（含数字占位框 #795）全部切到设备字体
+            seen_tags = list(_iter_swf_tags(uncomp))
+            dev_font_idx = None
+            first_patched_edit_idx = None
+            seen_font_ids: list[int] = []
+            seen_edit_ids: set[int] = set()
+            for t_idx, tt, body in seen_tags:
+                if tt == 75:
+                    fid, fn, _has_cjk, ng, line_em = _parse_define_font23_info(body, tt)
+                    self.assertEqual(fid, 601)
+                    self.assertEqual(fn, "Upheaval TT BRK")
+                    self.assertEqual(body[3], 1)  # 原 Latin LanguageCode 不变
+                    self.assertGreater(ng, 0)
+                    self.assertAlmostEqual(line_em, 0.90, places=2)
+                    nlen = body[4]
+                    self.assertEqual(struct.unpack_from("<H", body, 7 + nlen)[0], 8)
+                    seen_font_ids.append(fid)
+                elif tt == 48:
+                    fid, fn, _has_cjk, ng, _lem = _parse_define_font23_info(body, tt)
+                    self.assertEqual(fid, 6834)
+                    self.assertEqual(fn, "SimHei")
+                    self.assertEqual(ng, 0)
+                    dev_font_idx = t_idx
+                    seen_font_ids.append(fid)
+                elif tt == 88:
+                    self.assertTrue(body[2:].startswith(b"Upheaval TT BRK\x00"))
+                elif tt == 37:
+                    einfo = _parse_define_edit_text_layout(body)
+                    cid = einfo["char_id"]
+                    seen_edit_ids.add(cid)
+                    if first_patched_edit_idx is None:
+                        first_patched_edit_idx = t_idx
+                    self.assertFalse(einfo["use_outlines"])
+                    self.assertEqual(einfo["font_id"], 6834)
+                    if einfo["is_html"]:
+                        self.assertIn('face="SimHei"', einfo["init_text"])
+                    if cid == 6833:
+                        self.assertEqual(einfo["font_height"], 324)
+                        self.assertIn('size="16"', einfo["init_text"])
+                        _xmin, _xmax, ymin, ymax = einfo["rect"]
+                        self.assertGreaterEqual(ymax - ymin, 324 + 120)
+            self.assertEqual(seen_edit_ids, {795, 1438, 6833})
+            self.assertIn(6834, seen_font_ids)
+            self.assertIsNotNone(dev_font_idx)
+            self.assertIsNotNone(first_patched_edit_idx)
+            self.assertLess(dev_font_idx, first_patched_edit_idx)
+
+            after_strs = [t for _, t in extract_swf_strings(dec_swf)]
+            for zh in tr_map.values():
+                self.assertIn(zh, after_strs)
+
+            self.assertTrue(revert_game(root).ok)
+            self.assertFalse(ap.out_path.exists())
+
+    def test_flash_zws_lzma_swf_roundtrip(self):
+        from ferrycore.adapters import detect
+        from ferrycore.adapters.flash import extract_swf_strings, pack_swf, unpack_swf
+
+        cws = _build_minimal_cws_swf_as2(["_root", "Welcome to the Dungeon!", "Continue"])
+        _m, ver, uncomp = unpack_swf(cws)
+        zws = pack_swf(b"ZWS", 15, uncomp)
+        self.assertTrue(zws.startswith(b"ZWS\x0f"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "game.swf").write_bytes(zws)
+
+            adapter = detect(root)
+            self.assertIsNotNone(adapter)
+            self.assertEqual(adapter.name, "flash")
+            texts = [e.english for e in adapter.collect(root)]
+            self.assertEqual(texts, ["Welcome to the Dungeon!", "Continue"])
+
+            ap = adapter.apply(root, {"Welcome to the Dungeon!": "欢迎来到地下城！", "Continue": "继续游戏"})
+            self.assertTrue(ap.ok and ap.applied == 2)
+            out_swf = ap.out_path.read_bytes()
+            self.assertTrue(out_swf.startswith(b"ZWS\x0f"))
+            self.assertEqual([t for _, t in extract_swf_strings(out_swf)], ["欢迎来到地下城！", "继续游戏"])
+            vr = adapter.verify(root)
+            self.assertTrue(vr.ok and vr.ran)
+            self.assertTrue(revert_game(root).ok)
+            self.assertFalse(ap.out_path.exists())
+
     def test_retro_win31_director_tongnou_and_win16_ne(self):
         from ferrycore.adapters import detect
 
@@ -1901,6 +2436,84 @@ class RetroMobileFlashAndSelfTranslateTests(unittest.TestCase):
             with zipfile.ZipFile(ap2.out_path, "r") as zout:
                 self.assertIn('qsTr("踏入暗影领域")', zout.read("app/native/assets/main.qml").decode("utf-8"))
             self.assertTrue(revert_game(root2).ok)
+
+    def test_multi_qm_blocks_and_files_do_not_overwrite_each_other(self):
+        import struct
+        import zipfile
+        import zlib
+        from ferrycore.adapters import detect
+        from ferrycore.adapters.symbian import (
+            QT_QM_MAGIC,
+            SYMBIAN_9_SIS_UID1,
+            extract_sisx_compressed_blocks,
+            parse_qt_qm,
+        )
+
+        def make_qm(src: str) -> bytes:
+            src_b = src.encode("utf-8") + b"\x00"
+            rec = (
+                b"\x06" + struct.pack(">I", len(src_b)) + src_b
+                + b"\x03" + struct.pack(">I", 0)
+                + b"\x01"
+            )
+            return QT_QM_MAGIC + b"\x69" + struct.pack(">I", len(rec)) + rec
+
+        # 1) Symbian .sisx 多压缩块含多个 .qm（BLK0#QM:0 与 BLK1#QM:0）
+        qm0 = make_qm("Start Game")
+        qm1 = make_qm("Quit Game")
+        chunks = []
+        for qm in (qm0, qm1):
+            comp = zlib.compress(qm, 6)
+            chunk = (
+                struct.pack("<HI", 0x0018, 12 + len(comp))
+                + struct.pack("<IQ", 1, len(qm))
+                + comp
+            )
+            while len(chunk) % 4:
+                chunk += b"\x00"
+            chunks.append(chunk)
+        sisx_blob = struct.pack("<IIII", SYMBIAN_9_SIS_UID1, 0, 0, 0) + b"".join(chunks)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "MultiQm.sisx").write_bytes(sisx_blob)
+            adapter = detect(root)
+            entries = adapter.collect(root)
+            self.assertEqual(len(entries), 2)
+            ap = adapter.apply(
+                root,
+                {
+                    entries[0].key: "开始游戏",
+                    entries[1].key: "退出游戏",
+                },
+            )
+            self.assertTrue(ap.ok)
+            out_blocks = extract_sisx_compressed_blocks(ap.out_path.read_bytes())
+            self.assertEqual(parse_qt_qm(out_blocks[0].decompressed)[0].translation, "开始游戏")
+            self.assertEqual(parse_qt_qm(out_blocks[1].decompressed)[0].translation, "退出游戏")
+
+        # 2) BlackBerry .bar 多 .qm 文件（a.qm#QM:0 与 b.qm#QM:0）
+        with tempfile.TemporaryDirectory() as tmp2:
+            root2 = Path(tmp2)
+            bar_path = root2 / "MultiQm.bar"
+            with zipfile.ZipFile(bar_path, "w") as zf:
+                zf.writestr("META-INF/MANIFEST.MF", "Package-Name: com.example.qm\nEntry-Point-Type: Qnx/Elf\n")
+                zf.writestr("app/native/i18n/a.qm", qm0)
+                zf.writestr("app/native/i18n/b.qm", qm1)
+            adapter2 = detect(root2)
+            entries2 = adapter2.collect(root2)
+            by_rel = {e.rel_path: e for e in entries2}
+            ap2 = adapter2.apply(
+                root2,
+                {
+                    by_rel["app/native/i18n/a.qm"].key: "开始游戏",
+                    by_rel["app/native/i18n/b.qm"].key: "退出游戏",
+                },
+            )
+            self.assertTrue(ap2.ok)
+            with zipfile.ZipFile(ap2.out_path, "r") as zout:
+                self.assertEqual(parse_qt_qm(zout.read("app/native/i18n/a.qm"))[0].translation, "开始游戏")
+                self.assertEqual(parse_qt_qm(zout.read("app/native/i18n/b.qm"))[0].translation, "退出游戏")
 
 
 if __name__ == "__main__":

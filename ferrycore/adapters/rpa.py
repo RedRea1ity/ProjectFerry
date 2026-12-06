@@ -10,14 +10,71 @@ Ren'Py 加载顺序：`game/` 散装文件优先于 archive。所以汉化策略
 
 from __future__ import annotations
 
+import io
 import pickle
 import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
+_MAX_INDEX_BYTES = 256 * 1024 * 1024  # 防止恶意 zip 炸弹撑爆内存
+
 
 class RpaError(ValueError):
     pass
+
+
+def _safe_codecs_encode(obj: object, encoding: object = "latin1") -> bytes:
+    if not isinstance(obj, str) or not isinstance(encoding, str):
+        raise pickle.UnpicklingError("RPA 索引包含非法编码调用")
+    if encoding.lower().replace("_", "-") not in ("latin1", "latin-1", "ascii", "utf-8", "utf8"):
+        raise pickle.UnpicklingError(f"RPA 索引不允许的编码：{encoding}")
+    return obj.encode(encoding)
+
+
+def _safe_bytes(*args: object) -> bytes:
+    if not args:
+        return b""
+    if len(args) == 1 and isinstance(args[0], (bytes, bytearray)):
+        return bytes(args[0])
+    if len(args) == 2 and isinstance(args[0], str) and isinstance(args[1], str):
+        return _safe_codecs_encode(args[0], args[1])
+    raise pickle.UnpicklingError("RPA 索引包含非法 bytes 构造")
+
+
+class _RpaUnpickler(pickle.Unpickler):
+    """受限反序列化器：仅允许 RPA 索引需要的纯数据与 Python2/3 字节桩，阻断任意代码执行。"""
+
+    def find_class(self, module: str, name: str):
+        if (module, name) in (("_codecs", "encode"), ("codecs", "encode")):
+            return _safe_codecs_encode
+        if (module, name) in (("__builtin__", "bytes"), ("builtins", "bytes")):
+            return _safe_bytes
+        raise pickle.UnpicklingError(f"RPA 索引包含被禁止的对象引用：{module}.{name}")
+
+
+def _safe_unpickle(data: bytes) -> object:
+    return _RpaUnpickler(io.BytesIO(data)).load()
+
+
+def _safe_extract_target(dest: Path, member_name: str) -> Path:
+    if "\x00" in member_name:
+        raise RpaError(f"归档条目路径含非法空字节：{member_name!r}")
+    normalized = member_name.replace("\\", "/")
+    if normalized.startswith("/"):
+        raise RpaError(f"归档条目不允许绝对路径：{member_name!r}")
+    parts = [p for p in normalized.split("/") if p and p != "."]
+    if not parts or any(p == ".." or ":" in p for p in parts):
+        raise RpaError(f"归档条目试图跳出目标目录：{member_name!r}")
+    target = dest.joinpath(*parts)
+    dest_resolved = dest.resolve()
+    target_resolved = target.resolve()
+    try:
+        target_resolved.relative_to(dest_resolved)
+    except ValueError as exc:
+        raise RpaError(f"归档条目路径越界：{member_name!r}") from exc
+    if target_resolved == dest_resolved:
+        raise RpaError(f"归档条目指向目标目录本身：{member_name!r}")
+    return target
 
 
 @dataclass(frozen=True)
@@ -73,8 +130,7 @@ class RpaArchive:
         dest.mkdir(parents=True, exist_ok=True)
         written: list[Path] = []
         for name in self.scripts():
-            rel = Path(*name.replace("\\", "/").split("/"))
-            target = dest / rel
+            target = _safe_extract_target(dest, name)
             if target.is_file() and target.stat().st_size > 0:
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -111,7 +167,13 @@ def open_archive(path: Path) -> RpaArchive:
 
         fh.seek(index_off)
         try:
-            raw_index = pickle.loads(zlib.decompress(fh.read()))
+            decomp = zlib.decompressobj()
+            raw_bytes = decomp.decompress(fh.read(), _MAX_INDEX_BYTES)
+            if decomp.unconsumed_tail:
+                raise RpaError(f"索引解压体积超出安全上限：{path.name}")
+            raw_index = _safe_unpickle(raw_bytes)
+        except RpaError:
+            raise
         except Exception as exc:  # noqa: BLE001 — pickle/zlib 错误种类多
             raise RpaError(f"索引损坏：{path.name}（{exc}）") from exc
 

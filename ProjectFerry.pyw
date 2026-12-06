@@ -342,6 +342,8 @@ class FerryApp(tk_root_base(tk)):
         self.fetching_literalbridge = False
         self.checking_update = False
         self.cancel_event = threading.Event()
+        self._mc_scan_control: core.ScanControl | None = None
+        self._mc_scan_gen = 0
         # 非 MC 游戏（外挂模组）那一窗口的状态；窗口没开时 _loc_win 为 None。
         self._loc_win: tk.Toplevel | None = None
         self._loc_root: Path | None = None
@@ -349,7 +351,10 @@ class FerryApp(tk_root_base(tk)):
         self._loc_out_dir: Path | None = None
         self._loc_play_path: Path | None = None
         self._localizing = False
+        self._loc_probing = False
         self._loc_cancel = threading.Event()
+        self._loc_scan_control: core.ScanControl | None = None
+        self._loc_scan_gen = 0
         self._tx_phase: tuple[int, int, str] | None = None
         self._tx_stats: dict | None = None
         self._progress_value = 0.0
@@ -639,10 +644,18 @@ class FerryApp(tk_root_base(tk)):
         self.instance_combo.grid(row=0, column=0, sticky="ew")
         self.instance_combo.bind("<<ComboboxSelected>>", self._instance_selected)
         self.scan_button = make_action_button(inst_row, "扫描", self.start_scan, ACCENT, bg=CARD)
-        self._themed_buttons.append((self.scan_button, "card"))
+        self.pause_scan_button = make_action_button(inst_row, "暂停扫描", self._toggle_mc_scan_pause, AMBER, bg=CARD, state="disabled")
+        self.stop_scan_button = make_action_button(inst_row, "停止扫描", self._stop_mc_scan, RED, bg=CARD, state="disabled")
+        self._themed_buttons.extend([
+            (self.scan_button, "card"),
+            (self.pause_scan_button, "card"),
+            (self.stop_scan_button, "card"),
+        ])
         self.scan_button.grid(row=0, column=1, padx=(8, 0))
-        ttk.Button(inst_row, text="浏览…", command=self.choose_path).grid(row=0, column=2, padx=(6, 0))
-        ttk.Button(inst_row, text="刷新", command=self.refresh_instances).grid(row=0, column=3, padx=(6, 0))
+        self.pause_scan_button.grid(row=0, column=2, padx=(6, 0))
+        self.stop_scan_button.grid(row=0, column=3, padx=(6, 0))
+        ttk.Button(inst_row, text="浏览…", command=self.choose_path).grid(row=0, column=4, padx=(6, 0))
+        ttk.Button(inst_row, text="刷新", command=self.refresh_instances).grid(row=0, column=5, padx=(6, 0))
 
         # 下拉框只显示实例名，下面一行实时显示完整路径，避免选错实例。
         path_row = ttk.Frame(instance_box, style="Card.TFrame")
@@ -874,7 +887,7 @@ class FerryApp(tk_root_base(tk)):
         ).grid(row=6, column=1, sticky="w", padx=(0, 10), pady=(8, 2))
         ttk.Label(
             self.grid_frame,
-            text="对 DeepSeek / Qwen3 / GLM / 豆包 / Gemini 2.5 / OpenAI 推理系列生效；关闭可大幅省输出 Token 并提速，但文学剧情润色可能略降，建议自行对比。",
+            text="对 Grok / DeepSeek / Qwen3 / GLM / 豆包 / Gemini 2.5 / OpenAI 推理系列生效；关闭可大幅省输出 Token 并提速，但文学剧情润色可能略降，建议自行对比。",
             style="Muted.TLabel",
             wraplength=540,
         ).grid(row=7, column=1, sticky="w", padx=(0, 10), pady=(0, 6))
@@ -1315,6 +1328,10 @@ class FerryApp(tk_root_base(tk)):
 
     def _on_close(self) -> None:
         self._close_localize()
+        if self._mc_scan_control is not None:
+            self._mc_scan_control.cancel()
+        if self._loc_scan_control is not None:
+            self._loc_scan_control.cancel()
         if self.translating:
             self.cancel_event.set()
         self._closing = True
@@ -1524,23 +1541,42 @@ class FerryApp(tk_root_base(tk)):
         self._update_input_state()
         self._update_settings_summary()
 
+    def _all_profiles(self) -> dict[str, dict]:
+        """合并内置接口预设与用户自定义预设（同名以用户保存为准）。"""
+        merged: dict[str, dict] = {k: dict(v) for k, v in core.BUILTIN_PROFILES.items()}
+        user_profiles = self.config.get("custom_profiles", {})
+        if isinstance(user_profiles, dict):
+            for k, v in user_profiles.items():
+                if isinstance(v, dict):
+                    merged[k] = dict(v)
+        return merged
+
     def _refresh_profiles(self) -> None:
-        profiles = self.config.get("custom_profiles", {})
-        self.profile_combo.configure(values=list(profiles.keys()))
-        if not profiles:
+        profiles = self._all_profiles()
+        names = list(profiles.keys())
+        self.profile_combo.configure(values=names)
+        if self.profile_var.get() not in profiles:
             self.profile_var.set("")
 
     def _profile_selected(self, _event: object = None) -> None:
         name = self.profile_var.get()
-        profile = self.config.get("custom_profiles", {}).get(name)
+        user_profiles = self.config.get("custom_profiles", {}) or {}
+        profile = self._all_profiles().get(name)
         if not profile:
             return
         provider = profile.get("provider", "openai")
         if provider in CUSTOM_ENGINES:
             self.provider_var.set(CUSTOM_ENGINES[provider])
         self.category_var.set(CUSTOM_CATEGORY_LABEL)
-        self.api_key_var.set(profile.get("api_key", ""))
-        self.url_var.set(profile.get("base_url", ""))
+        is_user_profile = name in user_profiles
+        new_url = profile.get("base_url", "")
+        cur_host = self.url_var.get().strip().split("//")[-1].split("/")[0].lower()
+        new_host = str(new_url).strip().split("//")[-1].split("/")[0].lower()
+        if is_user_profile or profile.get("api_key"):
+            self.api_key_var.set(profile.get("api_key", ""))
+        elif cur_host and cur_host != new_host:
+            self.api_key_var.set("")
+        self.url_var.set(new_url)
         self.model_var.set(profile.get("model", ""))
         self._last_engine = self._current_engine()
         self.api_key_entry.configure(state="normal")
@@ -1573,7 +1609,10 @@ class FerryApp(tk_root_base(tk)):
         name = self.profile_var.get().strip()
         profiles = dict(self.config.get("custom_profiles", {}))
         if not name or name not in profiles:
-            messagebox.showinfo("删除预设", "请先在「预设」下拉框里选中要删除的预设。")
+            if name in core.BUILTIN_PROFILES:
+                messagebox.showinfo("删除预设", "内置预设不可删除，仅可删除自己保存的预设。")
+            else:
+                messagebox.showinfo("删除预设", "请先在「预设」下拉框里选中要删除的预设。")
             return
         if not messagebox.askyesno("删除预设", f"确定删除预设「{name}」吗？此操作不可撤销。"):
             return
@@ -1823,7 +1862,14 @@ class FerryApp(tk_root_base(tk)):
         self._loc_run_button.pack(side="left", padx=(8, 0))
         self._loc_stop_button = make_action_button(tools, "停止", self._loc_stop, RED, state="disabled")
         self._loc_stop_button.pack(side="right")
-        self._themed_buttons.extend([(self._loc_probe_button, "bg"), (self._loc_run_button, "bg"), (self._loc_stop_button, "bg")])
+        self._loc_pause_button = make_action_button(tools, "暂停扫描", self._loc_toggle_scan_pause, AMBER, state="disabled")
+        self._loc_pause_button.pack(side="right", padx=(0, 6))
+        self._themed_buttons.extend([
+            (self._loc_probe_button, "bg"),
+            (self._loc_run_button, "bg"),
+            (self._loc_pause_button, "bg"),
+            (self._loc_stop_button, "bg"),
+        ])
         self._loc_status_var = tk.StringVar(value="等待检测")
         ttk.Label(parent, textvariable=self._loc_status_var, foreground=MUTED, font=FONT_SMALL, wraplength=620).pack(anchor="w")
 
@@ -1923,7 +1969,7 @@ class FerryApp(tk_root_base(tk)):
         return opts
 
     def _loc_start_analyze(self) -> None:
-        if not self._loc_alive() or self._localizing:
+        if not self._loc_alive() or self._localizing or self._loc_probing:
             return
         raw = self._loc_path_var.get().strip().strip('"')
         if not raw or not Path(raw).exists():
@@ -2133,7 +2179,7 @@ class FerryApp(tk_root_base(tk)):
             self._loc_progress.configure(mode="determinate", maximum=100, value=100 if fill_done else 0)
 
     def _loc_open_tl_file(self) -> None:
-        if not self._loc_alive() or self._localizing:
+        if not self._loc_alive() or self._localizing or self._loc_probing:
             return
         raw = self._loc_path_var.get().strip().strip('"')
         if not raw or not Path(raw).exists():
@@ -2141,7 +2187,11 @@ class FerryApp(tk_root_base(tk)):
             return
         root = Path(raw)
         self._localizing = True
-        self._loc_set_busy(True)
+        self._loc_scan_gen += 1
+        gen = self._loc_scan_gen
+        ctrl = core.ScanControl()
+        self._loc_scan_control = ctrl
+        self._loc_set_busy(True, pausable=True)
         self._loc_progress_busy(True)
         self._loc_status_var.set("正在解包并提取游戏文本……")
         self._loc_write([
@@ -2150,15 +2200,30 @@ class FerryApp(tk_root_base(tk)):
             ("dim", "大体积镜像（如 .chd / .iso / .pak）首次解包可能需要数秒，请稍候。"),
         ])
         opts = self._loc_adapter_options()
-        threading.Thread(target=self._loc_extract_worker, args=(root, opts), daemon=True).start()
+        threading.Thread(target=self._loc_extract_worker, args=(root, opts, gen, ctrl), daemon=True).start()
 
-    def _loc_extract_worker(self, root: Path, opts: dict | None = None) -> None:
+    def _loc_extract_worker(
+        self,
+        root: Path,
+        opts: dict | None = None,
+        gen: int = 0,
+        ctrl: core.ScanControl | None = None,
+    ) -> None:
+        def _on_step(done: int, total: int, name: str) -> None:
+            if ctrl is not None and ctrl.paused:
+                return
+            self.result_queue.put(("loc_scan_status", (gen, f"正在检测引擎 ({done}/{total})：{name}……")))
+
         try:
             from ferrygame.pipeline import scan_game
             from ferrygame.project import export_tsv, load as load_tl
 
             adapter_opts = dict(opts or {})
-            root, detected = core.engine_adapters.resolve_game_target(root, **adapter_opts)
+            root, detected = core.engine_adapters.resolve_game_target(
+                root, control=ctrl, progress=_on_step, **adapter_opts
+            )
+            if ctrl is not None:
+                ctrl.checkpoint()
             proj = load_tl(root)
             need_rescan = (
                 proj is None
@@ -2168,17 +2233,21 @@ class FerryApp(tk_root_base(tk)):
             )
             probe_summary = ""
             if need_rescan:
-                proj, probe = scan_game(root, adapter=detected, save=True)
+                proj, probe = scan_game(root, adapter=detected, adapter_options=adapter_opts, save=True)
                 probe_summary = probe.summary()
                 if proj.path is None or not proj.units:
-                    self.result_queue.put(("loc_extract_done", (None, None, None, probe_summary)))
+                    self.result_queue.put(("loc_extract_done", (None, None, None, probe_summary, gen)))
                     return
+            if ctrl is not None:
+                ctrl.checkpoint()
             tsv_path = export_tsv(proj)
             out_dir = tsv_path.parent if tsv_path.is_file() else (proj.path.parent if proj.path else root)
-            self.result_queue.put(("loc_extract_done", (proj, tsv_path, out_dir, probe_summary)))
+            self.result_queue.put(("loc_extract_done", (proj, tsv_path, out_dir, probe_summary, gen)))
+        except core.ScanCancelled:
+            self.result_queue.put(("loc_scan_cancelled", (gen, "extract")))
         except Exception as exc:
             core.LOG.exception("localize: extract_worker failed")
-            self.result_queue.put(("loc_extract_error", core.explain_error(exc, stage="提取游戏文本")))
+            self.result_queue.put(("loc_extract_error", (gen, core.explain_error(exc, stage="提取游戏文本"))))
 
     def _loc_import_external_tl(self) -> None:
         raw = self._loc_path_var.get().strip().strip('"')
@@ -2310,11 +2379,16 @@ class FerryApp(tk_root_base(tk)):
         except tk.TclError:
             pass
 
-    def _loc_set_busy(self, busy: bool) -> None:
+    def _loc_set_busy(self, busy: bool, *, pausable: bool = False) -> None:
         if not self._loc_alive():
             return
         self._loc_probe_button.configure(state="disabled" if busy else "normal")
         self._loc_stop_button.configure(state="normal" if busy else "disabled")
+        if hasattr(self, "_loc_pause_button"):
+            self._loc_pause_button.configure(
+                state="normal" if (busy and pausable) else "disabled",
+                text="暂停扫描",
+            )
         if hasattr(self, "_loc_edit_tl_button"):
             self._loc_edit_tl_button.configure(state="disabled" if busy else "normal")
         if busy:
@@ -2333,7 +2407,7 @@ class FerryApp(tk_root_base(tk)):
         widget.configure(state="disabled")
 
     def _loc_start_probe(self) -> None:
-        if not self._loc_alive() or self._localizing:
+        if not self._loc_alive() or self._localizing or self._loc_probing:
             return
         raw = self._loc_path_var.get().strip().strip('"')
         if not raw:
@@ -2348,6 +2422,11 @@ class FerryApp(tk_root_base(tk)):
         self._loc_out_dir = None
         self._loc_play_path = None
         self._remember_localize_dir(root)
+        self._loc_probing = True
+        self._loc_scan_gen += 1
+        gen = self._loc_scan_gen
+        ctrl = core.ScanControl()
+        self._loc_scan_control = ctrl
         if self._loc_alive():
             self._loc_open_button.configure(state="disabled")
             self._loc_progress_busy(True)
@@ -2357,14 +2436,46 @@ class FerryApp(tk_root_base(tk)):
             else:
                 self._loc_status_var.set("正在体检……")
                 self._loc_write([("dim", "正在看这个游戏的目录结构，稍等。")])
-        self._loc_set_busy(True)
+        self._loc_set_busy(True, pausable=True)
         opts = self._loc_adapter_options()
-        threading.Thread(target=self._loc_probe_worker, args=(root, opts), daemon=True).start()
+        threading.Thread(target=self._loc_probe_worker, args=(root, opts, gen, ctrl), daemon=True).start()
 
-    def _loc_probe_worker(self, root: Path, opts: dict | None = None) -> None:
+    def _loc_toggle_scan_pause(self) -> None:
+        ctrl = self._loc_scan_control
+        if ctrl is None or ctrl.cancelled:
+            return
+        if ctrl.paused:
+            ctrl.resume()
+            if self._loc_alive():
+                self._loc_pause_button.configure(text="暂停扫描")
+                self._loc_progress_busy(True)
+                self._loc_status_var.set("已继续扫描……")
+        else:
+            ctrl.pause()
+            if self._loc_alive():
+                self._loc_pause_button.configure(text="继续扫描")
+                self._loc_progress.stop()
+                self._loc_status_var.set("扫描已暂停（可点「继续扫描」或「停止」）")
+
+    def _loc_probe_worker(
+        self,
+        root: Path,
+        opts: dict | None = None,
+        gen: int = 0,
+        ctrl: core.ScanControl | None = None,
+    ) -> None:
+        def _on_step(done: int, total: int, name: str) -> None:
+            if ctrl is not None and ctrl.paused:
+                return
+            self.result_queue.put(("loc_scan_status", (gen, f"正在检测引擎 ({done}/{total})：{name}……")))
+
         try:
             adapter_opts = dict(opts or {})
-            root, adapter = core.engine_adapters.resolve_game_target(root, **adapter_opts)
+            root, adapter = core.engine_adapters.resolve_game_target(
+                root, control=ctrl, progress=_on_step, **adapter_opts
+            )
+            if ctrl is not None:
+                ctrl.checkpoint()
             existing_lines = core.existing_localize_lines(root)
             try:
                 from ferrygame.worldbook import load as load_wb
@@ -2375,10 +2486,16 @@ class FerryApp(tk_root_base(tk)):
             except Exception:
                 pass
             if adapter is None:
+                if ctrl is not None:
+                    ctrl.checkpoint()
                 hints = core.scan_hints(root)
-                self.result_queue.put(("loc_probe", (root, None, "", hints, existing_lines)))
+                self.result_queue.put(("loc_probe", (root, None, "", hints, existing_lines, gen)))
                 return
+            if ctrl is not None:
+                ctrl.checkpoint()
             report = adapter.probe(root)
+            if ctrl is not None:
+                ctrl.checkpoint()
             try:
                 from ferrygame.pipeline import scan_game
 
@@ -2390,10 +2507,12 @@ class FerryApp(tk_root_base(tk)):
                     ]
             except Exception:
                 pass
-            self.result_queue.put(("loc_probe", (root, report, adapter.name, [], existing_lines)))
+            self.result_queue.put(("loc_probe", (root, report, adapter.name, [], existing_lines, gen)))
+        except core.ScanCancelled:
+            self.result_queue.put(("loc_scan_cancelled", (gen, "probe")))
         except Exception as exc:
             core.LOG.exception("localize: probe failed")
-            self.result_queue.put(("loc_error", ("probe", core.explain_error(exc, stage="游戏体检"))))
+            self.result_queue.put(("loc_error", ("probe", core.explain_error(exc, stage="游戏体检"), gen)))
 
     def _loc_probe_lines(self, report, adapter_name: str, existing_lines: list[str] | None = None) -> list[tuple[str, str]]:
         lines: list[tuple[str, str]] = [("head", f"引擎：{report.engine}（适配器 {adapter_name}）")]
@@ -2479,7 +2598,7 @@ class FerryApp(tk_root_base(tk)):
         return lines
 
     def _loc_start(self) -> None:
-        if not self._loc_alive() or self._localizing:
+        if not self._loc_alive() or self._localizing or self._loc_probing:
             return
         probe = self._loc_probe
         root = self._loc_root
@@ -2515,7 +2634,23 @@ class FerryApp(tk_root_base(tk)):
         threading.Thread(target=self._loc_worker, args=(root, settings, adapter_opts), daemon=True).start()
 
     def _loc_stop(self) -> None:
+        if self._loc_probing and self._loc_scan_control is not None:
+            self._loc_scan_control.cancel()
+            if self._loc_alive():
+                if hasattr(self, "_loc_pause_button"):
+                    self._loc_pause_button.configure(state="disabled", text="暂停扫描")
+                self._loc_stop_button.configure(state="disabled")
+                self._loc_status_var.set("正在停止扫描……")
+            return
         if not self._localizing:
+            return
+        if self._loc_scan_control is not None:
+            self._loc_scan_control.cancel()
+            if self._loc_alive():
+                if hasattr(self, "_loc_pause_button"):
+                    self._loc_pause_button.configure(state="disabled", text="暂停扫描")
+                self._loc_stop_button.configure(state="disabled")
+                self._loc_status_var.set("正在停止扫描……")
             return
         self._loc_cancel.set()
         if self._loc_alive():
@@ -3999,9 +4134,9 @@ class FerryApp(tk_root_base(tk)):
         self._pool_slot_dialog(self, dict(pool[index]), apply_slot)
 
     def _add_pool_from_profile(self, parent: tk.Toplevel, pool: list, refresh) -> None:
-        profiles = self.config.get("custom_profiles", {}) or {}
+        profiles = self._all_profiles()
         if not profiles:
-            messagebox.showinfo("提示", "还没有保存的自定义接口预设。\n请先在主界面填好 API Key / Base URL / 模型，点“保存预设”。")
+            messagebox.showinfo("提示", "还没有可用的接口预设。\n请先在主界面填好 API Key / Base URL / 模型，点“保存预设”。")
             return
         win = tk.Toplevel(parent)
         win.title("从预设添加模型")
@@ -4149,6 +4284,35 @@ class FerryApp(tk_root_base(tk)):
     def open_project(self) -> None:
         os.startfile(str(Path(__file__).parent))
 
+    def _set_mc_scan_ui(self, active: bool) -> None:
+        self.scan_button.configure(state="disabled" if active else "normal")
+        self.pause_scan_button.configure(
+            state="normal" if active else "disabled",
+            text="暂停扫描",
+        )
+        self.stop_scan_button.configure(state="normal" if active else "disabled")
+
+    def _toggle_mc_scan_pause(self) -> None:
+        ctrl = self._mc_scan_control
+        if not self.scanning or ctrl is None or ctrl.cancelled:
+            return
+        if ctrl.paused:
+            ctrl.resume()
+            self.pause_scan_button.configure(text="暂停扫描")
+            self.status_var.set("已继续扫描实例……")
+        else:
+            ctrl.pause()
+            self.pause_scan_button.configure(text="继续扫描")
+            self.status_var.set("扫描已暂停（可点「继续扫描」或「停止扫描」）")
+
+    def _stop_mc_scan(self) -> None:
+        if not self.scanning or self._mc_scan_control is None:
+            return
+        self._mc_scan_control.cancel()
+        self.pause_scan_button.configure(state="disabled", text="暂停扫描")
+        self.stop_scan_button.configure(state="disabled")
+        self.status_var.set("正在停止扫描……")
+
     def start_scan(self) -> None:
         if self.scanning or self.managing_pack or self.translating:
             return
@@ -4157,7 +4321,14 @@ class FerryApp(tk_root_base(tk)):
             self.refresh_instances()
             return
         self._hide_coverage_tip()
+        if self._mc_scan_control is not None:
+            self._mc_scan_control.cancel()
+        self._mc_scan_gen += 1
+        gen = self._mc_scan_gen
+        ctrl = core.ScanControl()
+        self._mc_scan_control = ctrl
         self.scanning = True
+        self._set_mc_scan_ui(True)
         self.status_var.set("正在扫描实例中的模组语言文件……")
         for item in self.tree.get_children():
             self.tree.delete(item)
@@ -4172,9 +4343,27 @@ class FerryApp(tk_root_base(tk)):
         self.all_rows = []
         self._render_rows()
         # 路径在主线程读好再传进工作线程，避免工作线程访问 Tk 变量。
-        threading.Thread(target=self._scan_worker, args=(self.fill_var.get(), self.refine_var.get(), self.path_var.get().strip(), self.hardcoded_var.get()), daemon=True).start()
+        threading.Thread(
+            target=self._scan_worker,
+            args=(self.fill_var.get(), self.refine_var.get(), self.path_var.get().strip(), self.hardcoded_var.get(), gen, ctrl),
+            daemon=True,
+        ).start()
 
-    def _scan_worker(self, fill_community: bool, refine_community: bool, manual: str, translate_hardcoded: bool = True) -> None:
+    def _scan_worker(
+        self,
+        fill_community: bool,
+        refine_community: bool,
+        manual: str,
+        translate_hardcoded: bool = True,
+        gen: int = 0,
+        ctrl: core.ScanControl | None = None,
+    ) -> None:
+        def _on_scan_progress(done: int, total: int, name: str) -> None:
+            if ctrl is not None and ctrl.paused:
+                return
+            if done == 1 or done == total or done % 5 == 0:
+                self.result_queue.put(("scan_progress", (gen, f"正在扫描模组 ({done}/{total})：{name}")))
+
         try:
             # 只扫当前实例；未指定时也只取自动发现的第一个，绝不整盘全扫。
             if manual:
@@ -4196,9 +4385,17 @@ class FerryApp(tk_root_base(tk)):
             uninstalled: dict[str, set[str]] = {}
             yield_reports: list[tuple[str, core.YieldReport]] = []
             for instance in instances:
+                if ctrl is not None:
+                    ctrl.checkpoint()
                 mods = instance / "mods"
                 packs = instance / "resourcepacks"
-                scan = core.scan_inputs(mods, packs if packs.is_dir() else None, instance)
+                scan = core.scan_inputs(
+                    mods,
+                    packs if packs.is_dir() else None,
+                    instance,
+                    control=ctrl,
+                    progress=_on_scan_progress,
+                )
                 output_dir = Path(self.config.get("output_dir") or packs)
                 pack_name = self.config.get("pack_name") or core.DEFAULT_CONFIG["pack_name"]
                 pack = output_dir / pack_name
@@ -4208,7 +4405,13 @@ class FerryApp(tk_root_base(tk)):
                 except ValueError:
                     legacy = False
                 if legacy and core.migrate_legacy_pack(pack, core.pack_format_for_version(version)):
-                    scan = core.scan_inputs(mods, packs if packs.is_dir() else None, instance)
+                    scan = core.scan_inputs(
+                        mods,
+                        packs if packs.is_dir() else None,
+                        instance,
+                        control=ctrl,
+                        progress=_on_scan_progress,
+                    )
                 core_report = core.yield_to_community(scan, pack)
                 if core_report:
                     yield_reports.append((str(instance), core_report))
@@ -4261,15 +4464,21 @@ class FerryApp(tk_root_base(tk)):
             # 先把列表发出去（秒出），再做最慢的硬编码检测，完成后单独补标记。
             self.result_queue.put(("rows", (rows, translatable_targets, failed_modids, hardcoded_findings, scan_cache, uninstalled, yield_reports)))
             for instance_path, mods_dir in pending_detection:
+                if ctrl is not None:
+                    ctrl.checkpoint()
                 self.result_queue.put(("status", f"后台检测硬编码文本：{Path(instance_path).name}……"))
                 try:
-                    found = core.detect_hardcoded_texts(mods_dir)
+                    found = core.detect_hardcoded_texts(mods_dir, control=ctrl)
+                except core.ScanCancelled:
+                    raise
                 except Exception:
                     found = []
                 self._hardcoded_cache[instance_path] = found
                 scan = scan_cache.get(instance_path)
                 namespaces = sorted(core.hardcoded_modids(scan, found)) if scan else []
                 self.result_queue.put(("hardcoded", (instance_path, namespaces, found)))
+        except core.ScanCancelled:
+            self.result_queue.put(("scan_cancelled", gen))
         except Exception as exc:
             self.result_queue.put(("error", ("scan", f"扫描失败：{core.redact_secrets(str(exc))}")))
 
@@ -4989,6 +5198,20 @@ class FerryApp(tk_root_base(tk)):
         if kind == "status":
             # 扫描过程中的进度提示；绝不能在这里重置 scanning，否则可重复触发并发扫描。
             self.status_var.set(str(payload))
+        elif kind == "scan_progress":
+            gen, msg = payload
+            if gen == self._mc_scan_gen and self.scanning and not (self._mc_scan_control and self._mc_scan_control.paused):
+                self.status_var.set(str(msg))
+        elif kind == "scan_cancelled":
+            gen = payload
+            if gen == self._mc_scan_gen:
+                was_scanning = self.scanning
+                self.scanning = False
+                self._mc_scan_control = None
+                self._set_mc_scan_ui(False)
+                if was_scanning:
+                    self._render_rows()
+                    self.status_var.set("扫描已停止。")
         elif kind == "instances":
             if self.scanning or self.translating:
                 core.LOG.debug("Ignored stale instance-discovery result while busy")
@@ -5006,6 +5229,8 @@ class FerryApp(tk_root_base(tk)):
             self._after_collected(payload)
         elif kind == "rows":
             self.scanning = False
+            self._mc_scan_control = None
+            self._set_mc_scan_ui(False)
             rows, translatable_targets, failed_modids, hardcoded, scan_cache, uninstalled, yield_reports = payload
             self.yield_reports = {instance: report for instance, report in (yield_reports or [])}
             self.translatable_targets = translatable_targets
@@ -5058,6 +5283,8 @@ class FerryApp(tk_root_base(tk)):
             self.status_var.set(summary)
         elif kind == "empty":
             self.scanning = False
+            self._mc_scan_control = None
+            self._set_mc_scan_ui(False)
             self.status_var.set(str(payload))
         elif kind == "hardcoded":
             instance_path, namespaces, findings = payload
@@ -5212,11 +5439,35 @@ class FerryApp(tk_root_base(tk)):
             self._apply_update_swap(payload)
         elif kind == "update_failed":
             self.status_var.set(f"更新下载失败：{payload}。可到发布页手动下载。")
+        elif kind == "loc_scan_status":
+            gen, msg = payload
+            if not self._loc_alive() or gen != self._loc_scan_gen:
+                return
+            if not (self._loc_scan_control and self._loc_scan_control.paused):
+                self._loc_status_var.set(str(msg))
+        elif kind == "loc_scan_cancelled":
+            gen, stage = payload
+            if gen != self._loc_scan_gen:
+                return
+            self._loc_probing = False
+            self._localizing = False
+            self._loc_scan_control = None
+            if not self._loc_alive():
+                return
+            self._loc_progress_busy(False, fill_done=False)
+            self._loc_set_busy(False)
+            self._loc_status_var.set("扫描已停止")
+            label = "文本提取" if stage == "extract" else "游戏体检扫描"
+            self._loc_write([("warn", f"已停止{label}；可随时重新点击检测或提取。")])
         elif kind == "loc_probe":
+            if len(payload) >= 6 and payload[5] != self._loc_scan_gen:
+                return
+            self._loc_probing = False
+            self._loc_scan_control = None
             if not self._loc_alive():
                 return
             if len(payload) >= 5:
-                root, report, adapter_name, hints, existing_lines = payload
+                root, report, adapter_name, hints, existing_lines = payload[:5]
             else:
                 root, report, adapter_name, hints = payload
                 existing_lines = []
@@ -5281,10 +5532,13 @@ class FerryApp(tk_root_base(tk)):
                 except OSError:
                     pass
         elif kind == "loc_extract_done":
+            if len(payload) >= 5 and payload[4] != self._loc_scan_gen:
+                return
             self._localizing = False
+            self._loc_scan_control = None
             if not self._loc_alive():
                 return
-            proj, tsv_path, out_dir, probe_summary = payload
+            proj, tsv_path, out_dir, probe_summary = payload[:4]
             self._loc_set_busy(False)
             if proj is None or tsv_path is None:
                 self._loc_progress_busy(False, fill_done=False)
@@ -5305,13 +5559,19 @@ class FerryApp(tk_root_base(tk)):
                 self._loc_open_button.configure(state="normal", text="打开导出目录")
                 self._loc_status_var.set(f"已提取文本 → {tsv_path}")
         elif kind == "loc_extract_error":
+            err_msg = payload
+            if isinstance(payload, tuple) and len(payload) == 2:
+                gen, err_msg = payload
+                if gen != self._loc_scan_gen:
+                    return
             self._localizing = False
+            self._loc_scan_control = None
             if self._loc_alive():
                 self._loc_progress_busy(False, fill_done=False)
                 self._loc_set_busy(False)
                 self._loc_status_var.set("提取文本失败")
-                self._loc_write([("bad", "提取文本失败"), ("", str(payload))])
-            messagebox.showerror("提取文本", str(payload), parent=self)
+                self._loc_write([("bad", "提取文本失败"), ("", str(err_msg))])
+            messagebox.showerror("提取文本", str(err_msg), parent=self)
         elif kind == "loc_dep_progress":
             if self._loc_alive():
                 dep_name, done, total = payload
@@ -5344,7 +5604,11 @@ class FerryApp(tk_root_base(tk)):
             if self._active_mode == "home":
                 self._home_page.refresh(core.load_localize_history())
         elif kind == "loc_error":
+            if isinstance(payload, tuple) and len(payload) >= 3 and payload[2] != self._loc_scan_gen:
+                return
             self._localizing = False
+            self._loc_probing = False
+            self._loc_scan_control = None
             if self._loc_alive():
                 self._loc_set_busy(False)
                 self._loc_status_var.set("出错了")
@@ -5367,6 +5631,8 @@ class FerryApp(tk_root_base(tk)):
                 self.lookup_button.configure(state="normal")
             elif source == "scan":
                 self.scanning = False
+                self._mc_scan_control = None
+                self._set_mc_scan_ui(False)
             self.status_var.set("出错了，详情见弹窗。")
             messagebox.showerror("摆渡计划错误", core.redact_secrets(str(message)))
         else:

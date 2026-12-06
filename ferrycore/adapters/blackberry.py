@@ -334,8 +334,11 @@ class BlackBerryAdapter(Adapter):
                     low = rel.lower()
                     raw = zf.read(rel)
                     if low.endswith(".qm"):
-                        qm_map = {k.split("#", 1)[-1]: v for k, v in translations.items()}
-                        qm_map.update(translations)
+                        prefix = f"{rel}#"
+                        qm_map = {k: v for k, v in translations.items() if "#" not in k}
+                        for k, v in translations.items():
+                            if k.startswith(prefix):
+                                qm_map[k[len(prefix) :]] = v
                         new_qm, c = rebuild_qt_qm(raw, qm_map)
                         if c > 0:
                             modified[rel] = new_qm

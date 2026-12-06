@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
 import zipfile
@@ -239,7 +240,7 @@ class LocalizeGateTests(unittest.TestCase):
         from ferrycore.localize import localize_game
 
         with tempfile.TemporaryDirectory() as tmp:
-            with patch.object(deps, "REGISTRY", status_registry):
+            with patch.dict(os.environ, {"FERRY_APP_DIR": tmp}), patch.object(deps, "REGISTRY", status_registry):
                 return localize_game(Path(tmp), adapter=self._adapter(needs, collected))
 
     def test_missing_dependency_blocks_before_collect(self):
@@ -280,6 +281,18 @@ class LocalizeGateTests(unittest.TestCase):
             # writable=False 仍然会被 ready 拦住，但那是另一回事了
             self.assertEqual(result.entries, 0)
             self.assertFalse(any("缺依赖" in line for line in result.summary().splitlines()))
+
+    def test_extract_blocks_zip_slip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            target = base / "nested" / "tool"
+            zpath = base / "evil.zip"
+            with zipfile.ZipFile(zpath, "w") as zf:
+                zf.writestr("safe.txt", b"ok")
+                zf.writestr("../../escape.txt", b"evil")
+            with self.assertRaises(RuntimeError):
+                deps._extract(zpath, target)
+            self.assertFalse((base / "escape.txt").exists())
 
 
 if __name__ == "__main__":

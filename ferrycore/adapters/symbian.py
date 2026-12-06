@@ -620,8 +620,11 @@ class SymbianAdapter(Adapter):
                     rel_blk = f"{sis.name}::BLK{blk.index}"
                     if QT_QM_MAGIC in blk.decompressed:
                         qm_off = blk.decompressed.find(QT_QM_MAGIC)
-                        qm_map = {k.split("#", 1)[-1]: v for k, v in translations.items()}
-                        qm_map.update(translations)
+                        prefix = f"{rel_blk}#"
+                        qm_map = {k: v for k, v in translations.items() if "#" not in k}
+                        for k, v in translations.items():
+                            if k.startswith(prefix):
+                                qm_map[k[len(prefix) :]] = v
                         new_qm, c = rebuild_qt_qm(blk.decompressed[qm_off:], qm_map)
                         if c > 0:
                             patched_blks[blk.index] = blk.decompressed[:qm_off] + new_qm

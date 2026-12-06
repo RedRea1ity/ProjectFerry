@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ..base import ScanCancelled
 from .ags import AgsAdapter, inspect_ags_archive, parse_tra, rebuild_tra
 from .base import Adapter, ApplyReport, ProbeReport, VerifyReport
 from .blackberry import BlackBerryAdapter, is_blackberry_bar, is_blackberry_cod
@@ -46,7 +47,13 @@ from .container import (
     unique_output,
 )
 from .gamemaker import GameMakerAdapter
-from .godot import GodotAdapter
+from .godot import (
+    GodotAdapter,
+    locate_embedded_pck,
+    parse_optimized_translation,
+    parse_pck_file,
+    rebuild_optimized_translation,
+)
 from .hints import scan_hints
 from .hsp import HspAdapter
 from .i18n_table import I18nTableAdapter
@@ -281,6 +288,55 @@ def _match_dir_launcher_target(exe_path: Path, options: dict) -> tuple[Path, Ada
     return None
 
 
+_SKIP_DESCENT_DIRS = {
+    ".ferry-backup", ".git", "__pycache__", "node_modules",
+    "saves", "save", "cache", "logs", "crash-reports",
+}
+
+
+def _descend_to_game_root(
+    root: Path, options: dict, max_depth: int = 3, *, control=None, progress=None
+) -> tuple[Path, Adapter | None]:
+    """外层包装目录的保守下探：只有「当前层认不出 + 恰好一个子目录」才往里走一层。
+
+    合集目录（多个子目录）绝不下探 —— 拖一个游戏合集进来却随便认领其中一个，
+    比老实说「认不出」更糟。至多 3 层，防止深层目录把体检拖死。
+    """
+    current = Path(root)
+    seen: set[Path] = set()
+    for _ in range(max_depth):
+        if control is not None:
+            control.checkpoint()
+        if current in seen or not current.is_dir():
+            break
+        seen.add(current)
+        try:
+            children = sorted(
+                p for p in current.iterdir()
+                if p.is_dir()
+                and not p.name.startswith(".")
+                and p.name.lower() not in _SKIP_DESCENT_DIRS
+            )
+        except OSError:
+            break
+        if len(children) != 1:
+            break
+        child = children[0]
+        found = detect(child, control=control, progress=progress, **options)
+        if found is not None:
+            if control is not None:
+                control.checkpoint()
+            try:
+                if found.probe(child).readable:
+                    return child, found
+            except ScanCancelled:
+                raise
+            except Exception:
+                pass
+        current = child
+    return root, None
+
+
 def resolve_game_target(root: Path, **options) -> tuple[Path, Adapter | None]:
     """精准识别目标路径（单文件或目录），返回 `(resolved_root, adapter)`。
 
@@ -289,18 +345,43 @@ def resolve_game_target(root: Path, **options) -> tuple[Path, Adapter | None]:
       才检查其父目录是否为对应的多文件目录型引擎（RPG Maker / Ren'Py / Unity 等）；
     - 最后再对精确文件尝试 `rawbin` 兜底。
     """
+    control = options.pop("control", None)
+    on_step = options.pop("progress", None)
     target = Path(root)
     if not target.is_file():
-        return target, detect(target, **options)
+        found = detect(target, control=control, progress=on_step, **options)
+        if found is not None:
+            if control is not None:
+                control.checkpoint()
+            try:
+                if found.probe(target).readable:
+                    return target, found
+            except ScanCancelled:
+                raise
+            except Exception:
+                pass
+        # 认不出（或只拿到诊断结论）时，尝试剥掉一层外层包装目录。
+        # 合集目录有多个子目录，_descend_to_game_root 会直接放弃，不会认错。
+        resolved, descended = _descend_to_game_root(
+            target, options, control=control, progress=on_step
+        )
+        if descended is not None:
+            return resolved, descended
+        return target, found
 
     ordered = sorted(_ensure_extra_adapters(), key=lambda c: c.priority)
     rawbin_cls: type[Adapter] | None = None
     diagnosed: Adapter | None = None
+    total = len(ordered)
 
-    for cls in ordered:
+    for idx, cls in enumerate(ordered, 1):
         if cls.name == "rawbin":
             rawbin_cls = cls
             continue
+        if control is not None:
+            control.checkpoint()
+        if on_step is not None:
+            on_step(idx, total, cls.name)
         adapter = _build(cls, options)
         try:
             report = adapter.probe(target)
@@ -308,6 +389,8 @@ def resolve_game_target(root: Path, **options) -> tuple[Path, Adapter | None]:
                 return target, adapter
             if diagnosed is None and (report.needs or report.container):
                 diagnosed = adapter
+        except ScanCancelled:
+            raise
         except Exception:
             continue
 
@@ -315,15 +398,23 @@ def resolve_game_target(root: Path, **options) -> tuple[Path, Adapter | None]:
         return target, diagnosed
 
     if target.suffix.lower() == ".exe":
+        if control is not None:
+            control.checkpoint()
         launcher_match = _match_dir_launcher_target(target, options)
         if launcher_match is not None:
             return launcher_match
 
     if rawbin_cls is not None:
+        if control is not None:
+            control.checkpoint()
+        if on_step is not None:
+            on_step(total, total, rawbin_cls.name)
         adapter = _build(rawbin_cls, options)
         try:
             if adapter.probe(target).readable:
                 return target, adapter
+        except ScanCancelled:
+            raise
         except Exception:
             pass
 
@@ -336,10 +427,18 @@ def detect(root: Path, **options) -> Adapter | None:
     若某个具体引擎适配器明确识别出容器/依赖（如加密 UE `.pak` 缺少 `repak` 或 AES 密钥），
     优先返回该适配器以展示精准诊断，避免被最后的裸二进制兜底误吞。
     """
+    control = options.pop("control", None)
+    on_step = options.pop("progress", None)
+    ordered = sorted(_ensure_extra_adapters(), key=lambda c: c.priority)
+    total = len(ordered)
     diagnosed: Adapter | None = None
-    for cls in sorted(_ensure_extra_adapters(), key=lambda c: c.priority):
+    for idx, cls in enumerate(ordered, 1):
         if cls.name == "rawbin" and diagnosed is not None:
             return diagnosed
+        if control is not None:
+            control.checkpoint()
+        if on_step is not None:
+            on_step(idx, total, cls.name)
         adapter = _build(cls, options)
         try:
             report = adapter.probe(Path(root))
@@ -347,6 +446,8 @@ def detect(root: Path, **options) -> Adapter | None:
                 return adapter
             if diagnosed is None and (report.needs or report.container):
                 diagnosed = adapter
+        except ScanCancelled:
+            raise
         except Exception:
             # 单个适配器炸了不该拖垮整轮探测
             continue

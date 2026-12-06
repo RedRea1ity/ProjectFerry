@@ -150,6 +150,8 @@ def _apply_openai_thinking_control(
         payload["reasoning_effort"] = "minimal"
     elif name.startswith(("o1", "o3", "o4")):
         payload["reasoning_effort"] = "low"
+    elif name.startswith(("grok-3-mini", "grok-4")) or ("x.ai" in host and "reason" in name):
+        payload["reasoning_effort"] = "low"
     elif name.startswith(("gemini-2.5", "gemini-3")):
         payload["reasoning_effort"] = "none"
     elif (

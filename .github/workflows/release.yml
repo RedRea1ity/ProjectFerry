@@ -25,8 +25,10 @@ jobs:
           python-version: "3.12"
 
       # 先跑测试再打包：测试不过就不该产出 exe
+      # 清单必须与 tests.yml 保持一致 —— 少列一个，release 就会在「那个测试没跑」
+      # 的状态下把 exe 发出去（test_verify_note 就漏过一次）。
       - name: Run unit tests
-        run: python -m unittest -v test_refine test_spec_p0 test_localize test_ftb_localizer test_fontcheck test_deps test_hsp test_gamemaker test_rpa_renpy test_rpgmaker_ace test_localized_resume test_ferrygame test_ags test_batch_api test_engines_and_theme test_p1_p2 test_playstation test_retro_console test_token_optimizations test_leaf_lvns
+        run: python -m unittest -v test_adapter_contract test_refine test_spec_p0 test_localize test_ftb_localizer test_fontcheck test_deps test_hsp test_gamemaker test_rpa_renpy test_rpgmaker_ace test_localized_resume test_ferrygame test_ags test_batch_api test_engines_and_theme test_p1_p2 test_playstation test_retro_console test_token_optimizations test_leaf_lvns test_verify_note
 
       - name: Install PyInstaller
         run: pip install pyinstaller

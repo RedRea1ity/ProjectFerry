@@ -9,7 +9,7 @@ import zlib
 from pathlib import Path
 
 from ferrycore import adapters
-from ferrycore.adapters.rpa import open_archive
+from ferrycore.adapters.rpa import RpaError, open_archive
 
 
 def build_rpa3(path: Path, files: dict[str, bytes], key: int = 0x42424242) -> None:
@@ -59,6 +59,69 @@ class RpaArchiveTests(unittest.TestCase):
             self.assertEqual([p.name for p in written], ["b.rpy"])
             self.assertEqual((game / "a.rpy").read_text(encoding="utf-8"), '"kept"\n')
             self.assertEqual((game / "b.rpy").read_bytes(), b'"two"\n')
+
+    def test_protocol2_with_bytes_prefix_opens_cleanly(self):
+        """真实 Ren'Py RPA-3.0 常用 protocol=2 且带非空 bytes 前缀（会触发 _codecs.encode）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            rpa = Path(tmp) / "prefixed.rpa"
+            key = 0x12345678
+            prefix = b'label start:\n'
+            body = b'    "Prefixed script."\n'
+            header = f"RPA-3.0 {0:016x} {key:08x}\n".encode("ascii")
+            blob = bytearray(header)
+            offset = len(blob)
+            blob.extend(body)
+            index_off = len(blob)
+            index = {"script.rpy": [(offset ^ key, (len(prefix) + len(body)) ^ key, prefix)]}
+            blob.extend(zlib.compress(pickle.dumps(index, protocol=2)))
+            blob[: len(header)] = f"RPA-3.0 {index_off:016x} {key:08x}\n".encode("ascii")
+            rpa.write_bytes(bytes(blob))
+
+            arch = open_archive(rpa)
+            self.assertEqual(arch.read("script.rpy"), prefix + body)
+
+    def test_malicious_pickle_rce_is_blocked_on_open_and_probe(self):
+        """恶意 .rpa 里的 pickle __reduce__ 载荷在 open_archive 和 RenpyAdapter.probe 阶段都不得执行。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "MalGame"
+            game = root / "game"
+            game.mkdir(parents=True)
+            (root / "renpy").mkdir()
+            marker = Path(tmp) / "pwned.txt"
+
+            class _Boom:
+                def __reduce__(self):
+                    return (Path.write_text, (marker, "pwned"))
+
+            key = 0x11111111
+            header = f"RPA-3.0 {0:016x} {key:08x}\n".encode("ascii")
+            blob = bytearray(header)
+            index_off = len(blob)
+            blob.extend(zlib.compress(pickle.dumps({"evil": _Boom()}, protocol=2)))
+            blob[: len(header)] = f"RPA-3.0 {index_off:016x} {key:08x}\n".encode("ascii")
+            rpa = game / "archive.rpa"
+            rpa.write_bytes(bytes(blob))
+
+            with self.assertRaises(RpaError):
+                open_archive(rpa)
+            self.assertFalse(marker.exists(), "open_archive 执行了恶意 pickle 载荷")
+
+            # probe 会自动扫描 game/*.rpa，也必须安全拦截而不执行载荷
+            adapters.RenpyAdapter().probe(root)
+            self.assertFalse(marker.exists(), "RenpyAdapter.probe 执行了恶意 pickle 载荷")
+
+    def test_extract_scripts_blocks_zip_slip(self):
+        for bad_name in ("../../escape.rpy", r"..\..\escape_win.rpy", "/abs/escape.rpy", "C:/escape.rpy"):
+            with tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                game = base / "nested" / "game"
+                game.mkdir(parents=True)
+                rpa = game / "evil.rpa"
+                build_rpa3(rpa, {bad_name: b'"evil"\n'})
+                with self.assertRaises(RpaError, msg=f"未拦截路径穿越：{bad_name}"):
+                    open_archive(rpa).extract_scripts(game)
+                self.assertFalse((base / "escape.rpy").exists())
+                self.assertFalse((base / "escape_win.rpy").exists())
 
 
 class RenpyRpaAdapterTests(unittest.TestCase):

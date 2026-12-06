@@ -7,9 +7,9 @@
 
 所以一个适配器只干三件事，把任何游戏压成「扁平 Entry 列表」再摊回去：
 
-    probe(root)                  -> ProbeReport   先回答「值不值得开工」
-    collect(root)                -> list[Entry]   抽出可翻译的文本单元
-    apply(root, translations)    -> ApplyReport   写回并产出副本
+    probe(root)                         -> ProbeReport   先回答「值不值得开工」
+    collect(root)                       -> list[Entry]   抽出可翻译的文本单元
+    apply(root, translations, out=None) -> ApplyReport   写回并产出副本
 
 **probe 里「可写」这一项比「可读」重要。** 取到文本是容易的那一半；
 放不回去等于白翻，而且通常要到翻完三千行才发现。所以 `probe` 必须在

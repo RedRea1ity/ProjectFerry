@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import struct
 import tempfile
 import unittest
@@ -249,7 +250,9 @@ class WorldbookTests(unittest.TestCase):
                 seen_settings.update(settings)
                 return {entries[0].modid: {entries[0].english: "夏洛特走进了白房间。"}}, [], {}
 
-            with patch.object(localize, "translate_entries", side_effect=fake_translate_entries):
+            with patch.dict(os.environ, {"FERRY_APP_DIR": tmp}), patch.object(
+                localize, "translate_entries", side_effect=fake_translate_entries
+            ):
                 res = localize.localize_game(
                     root,
                     settings={"engine": "openai", "model": "test", "api_key": "sk-x", "base_url": "https://x.test/v1"},

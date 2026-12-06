@@ -355,15 +355,17 @@ class I18nTableAdapter(Adapter):
         for entry in entries:
             by_file.setdefault(entry.rel_path, []).append(entry)
 
-        pending: dict[str, str] = {}
+        pending: dict[str, bytes] = {}
         for rel_path, file_entries in by_file.items():
             full_path = base / rel_path
             kind = file_entries[0].kind
 
             if kind == "po":
                 try:
-                    raw = full_path.read_text(encoding="utf-8-sig")
-                except OSError as exc:
+                    raw_bytes = full_path.read_bytes()
+                    had_bom = raw_bytes.startswith(b"\xef\xbb\xbf")
+                    raw = raw_bytes.decode("utf-8-sig")
+                except (OSError, UnicodeDecodeError) as exc:
                     report.conflicts.append(f"{rel_path}: {exc}")
                     continue
                 po_map: dict[str, str] = {}
@@ -376,12 +378,14 @@ class I18nTableAdapter(Adapter):
                 if po_map:
                     new_text, count = apply_po_translations(raw, po_map)
                     if count > 0:
-                        pending[rel_path] = new_text
+                        pending[rel_path] = (b"\xef\xbb\xbf" if had_bom else b"") + new_text.encode("utf-8")
                         report.applied += count
 
             elif kind == "json":
                 try:
-                    payload = json.loads(full_path.read_text(encoding="utf-8-sig"))
+                    raw_bytes = full_path.read_bytes()
+                    had_bom = raw_bytes.startswith(b"\xef\xbb\xbf")
+                    payload = json.loads(raw_bytes.decode("utf-8-sig"))
                 except (OSError, ValueError) as exc:
                     report.conflicts.append(f"{rel_path}: {exc}")
                     continue
@@ -398,14 +402,18 @@ class I18nTableAdapter(Adapter):
                     except (KeyError, IndexError, TypeError, ValueError) as exc:
                         report.conflicts.append(f"{entry.key}: {exc}")
                 if changed:
-                    pending[rel_path] = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+                    new_text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+                    pending[rel_path] = (b"\xef\xbb\xbf" if had_bom else b"") + new_text.encode("utf-8")
 
             elif kind == "csv":
                 try:
-                    raw = full_path.read_text(encoding="utf-8-sig")
-                except OSError as exc:
+                    raw_bytes = full_path.read_bytes()
+                    had_bom = raw_bytes.startswith(b"\xef\xbb\xbf")
+                    raw = raw_bytes.decode("utf-8-sig")
+                except (OSError, UnicodeDecodeError) as exc:
                     report.conflicts.append(f"{rel_path}: {exc}")
                     continue
+                line_term = "\r\n" if "\r\n" in raw else "\n"
                 rows = list(csv.reader(io.StringIO(raw)))
                 changed = False
                 for entry in file_entries:
@@ -421,18 +429,18 @@ class I18nTableAdapter(Adapter):
                         report.applied += 1
                 if changed:
                     buf = io.StringIO()
-                    writer = csv.writer(buf, lineterminator="\n")
+                    writer = csv.writer(buf, lineterminator=line_term)
                     writer.writerows(rows)
-                    pending[rel_path] = buf.getvalue()
+                    pending[rel_path] = (b"\xef\xbb\xbf" if had_bom else b"") + buf.getvalue().encode("utf-8")
 
         if not pending:
             report.notes.append("没有命中任何译文，未修改文件")
             return report
 
         log = UndoLog.open(base, engine=self.name)
-        for rel_path, new_text in pending.items():
+        for rel_path, new_bytes in pending.items():
             log.will_modify(rel_path)
-            (base / rel_path).write_text(new_text, encoding="utf-8")
+            (base / rel_path).write_bytes(new_bytes)
             log.did_write(rel_path)
         log.finish()
 

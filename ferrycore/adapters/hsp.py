@@ -360,6 +360,7 @@ def _looks_like_script(path: Path) -> bool:
         return False
     if not raw:
         return False
+    codec = _detect_file_encoding(raw)
     lines = raw.split(b"\n")[:_SAMPLE_LINES]
     if not lines:
         return False
@@ -369,29 +370,41 @@ def _looks_like_script(path: Path) -> bool:
         body = line.rstrip(b"\r")
         if not body.strip():
             continue
-        if _COMMENT.match(_decode(body)):
+        if _COMMENT.match(_decode(body, codec)):
             continue
         fields = body.split(b",")
         if len(fields) >= 2:
             csv_like += 1
         for field in fields:
-            text = _decode(field)
+            text = _decode(field, codec)
             if text and _is_translatable(text):
                 text_like += 1
                 break
     total = sum(
         1 for line in lines
-        if line.strip() and not _COMMENT.match(_decode(line.rstrip(b"\r")))
+        if line.strip() and not _COMMENT.match(_decode(line.rstrip(b"\r"), codec))
     )
     if not total:
         return False
     return csv_like / total >= _MIN_CSV_RATIO and text_like >= _MIN_TEXT_UNITS
 
 
-def _decode(raw: bytes) -> str:
-    for codec in ("cp932", "utf-8"):
+def _detect_file_encoding(raw: bytes) -> str:
+    """整文件探测编码：UTF-8 优先，避免 UTF-8 日/中文被 cp932 误判成乱码。"""
+    if raw.startswith(b"\xef\xbb\xbf"):
+        return "utf-8-sig"
+    try:
+        raw.decode("utf-8")
+        return "utf-8"
+    except UnicodeDecodeError:
+        return "cp932"
+
+
+def _decode(raw: bytes, codec: str | None = None) -> str:
+    order = (codec, "utf-8" if codec == "cp932" else "cp932") if codec else ("utf-8", "cp932")
+    for enc in order:
         try:
-            return raw.decode(codec)
+            return raw.decode(enc)
         except UnicodeDecodeError:
             continue
     return ""
@@ -414,27 +427,40 @@ def _read_units(path: Path) -> list[_Unit]:
         raw = path.read_bytes()
     except OSError:
         return []
+    codec = _detect_file_encoding(raw)
     out: list[_Unit] = []
     for index, line in enumerate(raw.split(b"\n"), start=1):
         body = line.rstrip(b"\r")
-        if not body.strip() or _COMMENT.match(_decode(body)):
+        if not body.strip() or _COMMENT.match(_decode(body, codec)):
             continue
         for field_no, field in enumerate(body.split(b",")):
-            text = _decode(field)
+            text = _decode(field, codec)
+            if index == 1 and field_no == 0:
+                text = text.lstrip("\ufeff")
             if text and _is_translatable(text):
                 out.append(_Unit(line_no=index, field_no=field_no, text=text.strip()))
     return out
 
 
-def _rewrite(raw: bytes, wanted: dict[tuple[int, int], tuple[str, str]]) -> tuple[bytes, int, list[str]]:
+def _rewrite(
+    raw: bytes,
+    wanted: dict[tuple[int, int], tuple[str, str]],
+    *,
+    source_codec: str | None = None,
+) -> tuple[bytes, int, list[str]]:
     """逐字段替换，**未翻的字段原字节照抄**。
 
     不能整行重新编码：那会把没翻的 SJIS 日文也用 GBK 编一遍，原本能显示的
     日文全变乱码。只动该动的字节，是这条路唯一安全的写法。
 
+    编码分流：源剧本为 UTF-8（或带 BOM）时译文写回 UTF-8；ANSI/SJIS 剧本时
+    译文写回 GBK（Shift-JIS 编不出简体中文，需配合显示层钩子）。
+
     `wanted` 的值是 (原文, 译文)。原文用来核对磁盘上的内容还是不是当初那句 ——
     文件被外部改过、或行号错位时，宁可跳过这一条，也不要把别人的字盖掉。
     """
+    src_codec = source_codec or _detect_file_encoding(raw)
+    write_codec = "utf-8" if src_codec in ("utf-8", "utf-8-sig") else "gbk"
     applied = 0
     conflicts: list[str] = []
     out_lines = []
@@ -451,7 +477,10 @@ def _rewrite(raw: bytes, wanted: dict[tuple[int, int], tuple[str, str]]) -> tupl
             if key not in wanted:
                 continue
             original_expected, translated = wanted[key]
-            current = _decode(field).strip()
+            current = _decode(field, src_codec)
+            if index == 1 and field_no == 0:
+                current = current.lstrip("\ufeff")
+            current = current.strip()
             if current != original_expected:
                 conflicts.append(f"第 {index} 行第 {field_no} 列：内容和记录不符，跳过")
                 continue
@@ -459,13 +488,18 @@ def _rewrite(raw: bytes, wanted: dict[tuple[int, int], tuple[str, str]]) -> tupl
                 conflicts.append(f"第 {index} 行第 {field_no} 列：译文含半角逗号或引号，会破坏 CSV")
                 continue
             try:
-                blob = translated.encode("gbk")
+                blob = translated.encode(write_codec)
             except UnicodeEncodeError as exc:
-                conflicts.append(f"第 {index} 行第 {field_no} 列：译不了 GBK（{exc}）")
+                conflicts.append(f"第 {index} 行第 {field_no} 列：译不了 {write_codec.upper()}（{exc}）")
                 continue
+            bom_prefix = b""
+            rest = field
+            if index == 1 and field_no == 0 and field.startswith(b"\xef\xbb\xbf"):
+                bom_prefix = b"\xef\xbb\xbf"
+                rest = field[3:]
             # 保留字段原有的前导缩进（有的剧本用空格对齐）
-            lead = field[: len(field) - len(field.lstrip(b" \t"))]
-            fields[field_no] = lead + blob
+            lead = rest[: len(rest) - len(rest.lstrip(b" \t"))]
+            fields[field_no] = bom_prefix + lead + blob
             touched = True
             applied += 1
         out_lines.append(b",".join(fields) + tail if touched else line)

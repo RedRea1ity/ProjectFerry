@@ -311,11 +311,10 @@ class TyranoAdapter(Adapter):
     # ---- 验证 ----
 
     def verify(self, root: Path) -> VerifyReport:
-        """起一次 exe，只看它能不能正常启动。
+        """占位桩：当前尚未接入 exe 进程冒烟测试，始终返回 ran=False。
 
-        这不是「文本对不对」，是「exe 有没有被我改坏」——重建 zip 拼回尾部时
-        最容易出的错就是偏移算错，那会让 exe 直接不启动。这条冒烟测试
-        已经能挡住最贵的一类事故。
+        预留给后续针对 zip-in-exe 产物的启动冒烟检查（防止重建尾部 zip 偏移出错
+        导致 exe 无法启动）；接入前请在游戏里手动确认。
         """
         container = self._container(root)
         if container is None or container.kind != "zip-in-exe":

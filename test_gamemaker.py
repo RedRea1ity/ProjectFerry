@@ -6,10 +6,12 @@
 
 from __future__ import annotations
 
+import os
 import struct
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from ferrycore.adapters import GameMakerAdapter
 
@@ -189,6 +191,38 @@ class GameMakerApplyTests(unittest.TestCase):
             strings = adapter._strings_of(root)
             self.assertEqual(strings[2], "Yes")   # 没翻的保持原样
 
+    def test_apply_accepts_three_args_and_out_keyword(self):
+        """生产编排层 localize.py 传 3 参、ferrygame/pipeline.py 传 out=，两者都不能炸 TypeError。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make(Path(tmp) / "game")
+            adapter = GameMakerAdapter()
+            r1 = adapter.apply(root, {"strg#1": "你好，旅人。"}, None)
+            self.assertEqual(r1.applied, 1)
+            r2 = adapter.apply(root, {"strg#2": "是"}, out=Path(tmp) / "ignored_out")
+            self.assertEqual(r2.applied, 1)
+            self.assertTrue(any("--out" in n for n in r2.notes))
+
+    def test_localize_game_end_to_end_and_auto_verify(self):
+        from ferrycore import localize as ferrylocalize
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = make(base / "game")
+            fake = ({"game": {"strg#1": "你好，旅人。", "strg#2": "是"}}, [], {})
+            with patch.dict(os.environ, {"FERRY_APP_DIR": str(base / "app")}), patch.object(
+                ferrylocalize, "translate_entries", return_value=fake
+            ):
+                result = ferrylocalize.localize_game(root, settings={"x": 1})
+            self.assertTrue(result.ok, result.conflicts)
+            self.assertEqual(result.applied, 2)
+            self.assertIsNotNone(result.verify)
+            assert result.verify is not None
+            self.assertTrue(result.verify.ran)
+            self.assertTrue(result.verify.ok)
+            summary = result.summary()
+            self.assertIn("自动验证：已执行，通过", summary)
+            self.assertIn("非实机画面验证", summary)
+
 
 class GameMakerRealSampleTests(unittest.TestCase):
     """真样本只在它存在时跑。CI 上没有，所以必须 skip。"""
@@ -305,6 +339,20 @@ class GameMakerLanguageTableTests(unittest.TestCase):
             self.assertNotEqual((root / "all_text_languages.csv").read_bytes(), original)
             from ferrycore.adapters import revert_game
             revert_game(root)
+            self.assertEqual((root / "all_text_languages.csv").read_bytes(), original)
+
+    def test_double_apply_then_revert_restores_original_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make(Path(tmp))
+            original = (root / "all_text_languages.csv").read_bytes()
+            adapter = GameMakerAdapter()
+            adapter.apply(root, {"Title": "标题"})
+            adapter.apply(root, {"Secret line": "秘密"})
+            from ferrycore.adapters import revert_game
+
+            rep = revert_game(root)
+            self.assertTrue(rep.ok, rep.failed)
+            self.assertEqual(rep.failed, [])
             self.assertEqual((root / "all_text_languages.csv").read_bytes(), original)
 
 

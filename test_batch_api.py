@@ -257,10 +257,27 @@ class BatchApiOpenInterfaceTests(unittest.TestCase):
             dash_line = json.loads(Path(dash_job.jsonl_path).read_text(encoding="utf-8").splitlines()[0])
             self.assertIs(dash_line["body"].get("enable_thinking"), False)
 
-            # 3) 硅基流动 & 百度千帆预设完整性
-            for name in ("siliconflow", "qianfan"):
+            # 3) 硅基流动 & 百度千帆 & xAI (Grok) 预设完整性
+            for name in ("siliconflow", "qianfan", "xai"):
                 self.assertIn(name, batch_api.BATCH_PRESETS)
                 self.assertTrue(batch_api.BATCH_PRESETS[name]["base_url"].startswith("https://"))
+
+            xai_job = batch_api.prepare_batch_job(
+                entries,
+                {
+                    "engine": "xai",
+                    "api_key": "xai-test-key",
+                    "cache_dir": str(cache_dir),
+                    "batch_size": 10,
+                    "glossary": {},
+                    "keep": set(),
+                    "timeout": 30,
+                },
+                bypass_cache=True,
+            )
+            self.assertEqual(xai_job.provider, "openai")
+            self.assertEqual(xai_job.base_url, "https://api.x.ai/v1")
+            self.assertEqual(xai_job.endpoint, "/v1/chat/completions")
 
 
 if __name__ == "__main__":

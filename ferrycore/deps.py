@@ -276,9 +276,30 @@ def _download(url: str, dest: Path, progress=None) -> None:
                 progress(done, total)
 
 
+def _safe_zip_target(target: Path, target_resolved: Path, rel: str) -> Path:
+    if "\x00" in rel:
+        raise RuntimeError(f"压缩包路径含非法空字节：{rel!r}")
+    normalized = rel.replace("\\", "/")
+    if normalized.startswith("/"):
+        raise RuntimeError(f"压缩包路径不允许为绝对路径：{rel!r}")
+    parts = [p for p in normalized.split("/") if p and p != "."]
+    if not parts or any(p == ".." or ":" in p for p in parts):
+        raise RuntimeError(f"压缩包路径试图跳出目标目录：{rel!r}")
+    out = target.joinpath(*parts)
+    out_resolved = out.resolve()
+    try:
+        out_resolved.relative_to(target_resolved)
+    except ValueError as exc:
+        raise RuntimeError(f"压缩包路径越界：{rel!r}") from exc
+    if out_resolved == target_resolved:
+        raise RuntimeError(f"压缩包路径指向目标目录本身：{rel!r}")
+    return out
+
+
 def _extract(archive: Path, target: Path, *, only_files: tuple[str, ...] = ()) -> None:
     """解压到 target。压缩包里通常带一层同名目录，这里把它剥掉。"""
     target.mkdir(parents=True, exist_ok=True)
+    target_resolved = target.resolve()
     wanted = {name.lower() for name in only_files} if only_files else set()
     if archive.suffix.lower() == ".zip" or zipfile.is_zipfile(archive):
         with zipfile.ZipFile(archive) as zf:
@@ -286,15 +307,17 @@ def _extract(archive: Path, target: Path, *, only_files: tuple[str, ...] = ()) -
             prefix = _common_prefix(names)
             for info in zf.infolist():
                 rel = info.filename[len(prefix):] if prefix else info.filename
-                if not rel or rel.endswith("/"):
+                if not rel or rel.endswith("/") or rel.endswith("\\"):
                     continue
                 if wanted:
-                    base_name = Path(rel).name
+                    base_name = Path(rel.replace("\\", "/")).name
+                    if not base_name or base_name in (".", "..") or ":" in base_name:
+                        continue
                     if base_name.lower() not in wanted:
                         continue
-                    out = target / base_name
+                    out = _safe_zip_target(target, target_resolved, base_name)
                 else:
-                    out = target / rel
+                    out = _safe_zip_target(target, target_resolved, rel)
                 out.parent.mkdir(parents=True, exist_ok=True)
                 with zf.open(info) as src, out.open("wb") as dst:
                     shutil.copyfileobj(src, dst)

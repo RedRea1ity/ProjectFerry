@@ -19,6 +19,26 @@ class RgssadError(ValueError):
     pass
 
 
+def _safe_extract_target(dest: Path, dest_resolved: Path, member_name: str) -> Path:
+    if "\x00" in member_name:
+        raise RgssadError(f"归档条目路径含非法空字节：{member_name!r}")
+    normalized = member_name.replace("\\", "/")
+    if normalized.startswith("/"):
+        raise RgssadError(f"归档条目不允许绝对路径：{member_name!r}")
+    parts = [p for p in normalized.split("/") if p and p != "."]
+    if not parts or any(p == ".." or ":" in p for p in parts):
+        raise RgssadError(f"归档条目试图跳出目标目录：{member_name!r}")
+    target = dest.joinpath(*parts)
+    target_resolved = target.resolve()
+    try:
+        target_resolved.relative_to(dest_resolved)
+    except ValueError as exc:
+        raise RgssadError(f"归档条目路径越界：{member_name!r}") from exc
+    if target_resolved == dest_resolved:
+        raise RgssadError(f"归档条目指向目标目录本身：{member_name!r}")
+    return target
+
+
 @dataclass(frozen=True)
 class RgssadEntry:
     name: str  # 分隔符已归一成 /
@@ -152,9 +172,10 @@ class RgssadArchive:
     def extract_all(self, dest: Path) -> int:
         dest = Path(dest)
         dest.mkdir(parents=True, exist_ok=True)
+        dest_resolved = dest.resolve()
         count = 0
         for entry in self.entries:
-            target = dest.joinpath(*entry.name.split("/"))
+            target = _safe_extract_target(dest, dest_resolved, entry.name)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(self.read(entry.name))
             count += 1

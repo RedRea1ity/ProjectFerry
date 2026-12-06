@@ -10,7 +10,7 @@ from pathlib import Path
 
 from ferrycore.adapters import detect
 from ferrycore.adapters.rpgmaker_ace import RpgMakerAceAdapter, set_pointer
-from ferrycore.adapters.rgssad import RgssadArchive
+from ferrycore.adapters.rgssad import RgssadArchive, RgssadError
 from ferrycore.adapters import ruby_marshal as rm
 
 
@@ -264,6 +264,19 @@ class BinaryScriptRoundtripTests(unittest.TestCase):
             cov = check_font(out)
             self.assertEqual(cov.family, "Coder's Crux")
             self.assertEqual(cov.level, "ok")
+
+    def test_rgssad_extract_all_blocks_zip_slip(self):
+        for bad_name in ("../../escape.txt", r"..\..\escape_win.txt", "/abs/escape.txt", "C:/escape.txt"):
+            with tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                dest = base / "nested" / "out"
+                arc_path = base / "evil.rgss3a"
+                arc_path.write_bytes(_pack_v3({bad_name: b"evil"}))
+                arc = RgssadArchive(arc_path)
+                with self.assertRaises(RgssadError, msg=f"未拦截路径穿越：{bad_name}"):
+                    arc.extract_all(dest)
+                self.assertFalse((base / "escape.txt").exists())
+                self.assertFalse((base / "escape_win.txt").exists())
 
 
 if __name__ == "__main__":

@@ -37,6 +37,11 @@ from ..models import Entry
 from .base import Adapter, ApplyReport, ProbeReport
 from .container import unique_output
 from .mobile import collect_entries_from_virtual_files, patch_virtual_files
+from .phyre_font import (
+    collect_needed_cjk_chars,
+    find_phyre_bmfont_pairs,
+    patch_phyre_bmfont_pair,
+)
 from .undo import UNDO_NAME, UndoLog
 
 PSF_MAGIC = b"\x00PSF"
@@ -236,6 +241,124 @@ def compress_cso(iso_blob: bytes, block_size: int = ISO_SECTOR_SIZE) -> bytes:
 
 
 # ============================================================================
+# 多语种 UTF-16LE 二进制词表解析器（Abstraction / PhyreEngine，如 PSV《火线迈阿密》）
+# ============================================================================
+
+_LOC_TABLE_SENTINEL = b"\xef\xbe\xad\xde"
+
+
+@dataclass
+class Utf16LocSection:
+    name: str
+    lang_id: int
+    rows: list[tuple[int, str]]
+
+
+@dataclass
+class Utf16LocTable:
+    n_entries: int
+    sections: list[Utf16LocSection]
+    primary_index: int = 0
+
+
+def parse_utf16_loc_table(raw: bytes) -> Utf16LocTable | None:
+    """解析 `hotline_localization.bin` 风格的 UTF-16LE 多语种词表（每语种段以 `0xDEADBEEF` 结尾）。"""
+    if len(raw) < 24 or not raw.endswith(_LOC_TABLE_SENTINEL):
+        return None
+    n_entries, n_langs = struct.unpack_from("<II", raw, 0)
+    if not (1 <= n_entries <= 200_000 and 1 <= n_langs <= 64):
+        return None
+
+    pos = 8
+    headers: list[tuple[str, int]] = []
+    for _ in range(n_langs):
+        if pos + 4 > len(raw):
+            return None
+        name_len = struct.unpack_from("<I", raw, pos)[0]
+        pos += 4
+        if name_len < 2 or name_len > 128 or (name_len % 2) != 0 or pos + name_len + 4 > len(raw):
+            return None
+        try:
+            lang_name = raw[pos : pos + name_len].decode("utf-16le")
+        except UnicodeDecodeError:
+            return None
+        pos += name_len
+        sec_off = struct.unpack_from("<I", raw, pos)[0]
+        pos += 4
+        if sec_off < pos or sec_off >= len(raw):
+            return None
+        headers.append((lang_name, sec_off))
+
+    sections: list[Utf16LocSection] = []
+    for lang_name, sec_off in headers:
+        cur = sec_off
+        if cur + 4 > len(raw):
+            return None
+        lang_id = struct.unpack_from("<I", raw, cur)[0]
+        cur += 4
+        rows: list[tuple[int, str]] = []
+        for _ in range(n_entries):
+            if cur + 8 > len(raw):
+                return None
+            rid, blen = struct.unpack_from("<II", raw, cur)
+            cur += 8
+            if (blen % 2) != 0 or blen > 256 * 1024 or cur + blen > len(raw):
+                return None
+            try:
+                txt = raw[cur : cur + blen].decode("utf-16le")
+            except UnicodeDecodeError:
+                return None
+            cur += blen
+            rows.append((rid, txt))
+        if raw[cur : cur + 4] != _LOC_TABLE_SENTINEL:
+            return None
+        sections.append(Utf16LocSection(name=lang_name, lang_id=lang_id, rows=rows))
+
+    primary_idx = 0
+    for idx, sec in enumerate(sections):
+        if sec.name.strip().lower().startswith("english"):
+            primary_idx = idx
+            break
+    return Utf16LocTable(n_entries=n_entries, sections=sections, primary_index=primary_idx)
+
+
+def rebuild_utf16_loc_table(
+    table: Utf16LocTable,
+    updates: dict[int, str],
+    *,
+    section_index: int | None = None,
+) -> tuple[bytes, int]:
+    """按任意长度 UTF-16LE 重建多语种词表，自动重算各语种段偏移并保留 `0xDEADBEEF` 尾标。"""
+    target_idx = table.primary_index if section_index is None else section_index
+    applied = 0
+    sec_blobs: list[bytes] = []
+    for idx, sec in enumerate(table.sections):
+        sb = bytearray(struct.pack("<I", sec.lang_id))
+        for rid, txt in sec.rows:
+            if idx == target_idx and rid in updates and updates[rid] != txt:
+                txt = updates[rid]
+                applied += 1
+            tb = txt.encode("utf-16le")
+            sb.extend(struct.pack("<II", rid, len(tb)))
+            sb.extend(tb)
+        sb.extend(_LOC_TABLE_SENTINEL)
+        sec_blobs.append(bytes(sb))
+
+    hdr_size = 8 + sum(4 + len(sec.name.encode("utf-16le")) + 4 for sec in table.sections)
+    out = bytearray(struct.pack("<II", table.n_entries, len(table.sections)))
+    cur_off = hdr_size
+    for sec, blob in zip(table.sections, sec_blobs):
+        nb = sec.name.encode("utf-16le")
+        out.extend(struct.pack("<I", len(nb)))
+        out.extend(nb)
+        out.extend(struct.pack("<I", cur_off))
+        cur_off += len(blob)
+    for blob in sec_blobs:
+        out.extend(blob)
+    return bytes(out), applied
+
+
+# ============================================================================
 # 掌机二进制 + 明文混合抽取与回写辅助
 # ============================================================================
 
@@ -257,7 +380,7 @@ def _collect_console_all(
     *,
     src_tbl: ThingyTable | None = None,
 ) -> tuple[list[Entry], dict[str, list[Unit]]]:
-    """同时抽取结构化文本文件与掌机二进制剧本（支持 Shift-JIS 定长串与外挂 Thingy `.tbl` 码表）。"""
+    """同时抽取结构化文本文件、UTF-16LE 多语种二进制词表与掌机裸二进制剧本。"""
     structured_files = {
         k: v for k, v in virtual_files.items() if k.lower().endswith(_STRUCTURED_SUFFIXES)
     }
@@ -269,6 +392,27 @@ def _collect_console_all(
             continue
         if not _is_console_binary_candidate(rel, raw):
             continue
+        # 优先识别结构化 UTF-16LE 多语种词表（如《火线迈阿密》GXM/hotline_localization.bin）
+        loc_table = parse_utf16_loc_table(raw)
+        if loc_table is not None:
+            primary = loc_table.sections[loc_table.primary_index]
+            for rid, txt in primary.rows:
+                # 注意：Python 默认 .strip() 会误删 0x1C~0x1F（PSV 按键图标控制符），必须显式限定空白符
+                if not txt.strip(" \t\r\n"):
+                    continue
+                entries.append(
+                    Entry(
+                        modid=modid,
+                        key=f"{rel}:id{rid}",
+                        english=txt,
+                        source="game",
+                        kind="loc_utf16_table",
+                        rel_path=rel,
+                        json_pointer=f"UTF16LOC:{rid}",
+                    )
+                )
+            continue
+
         units = scan_tbl_strings(raw, src_tbl, rel_path=rel) if src_tbl is not None else scan_binary_strings(raw, rel_path=rel)
         if not units:
             continue
@@ -296,10 +440,42 @@ def _patch_console_all(
     *,
     dst_tbl: ThingyTable | None = None,
 ) -> tuple[dict[str, bytes], int, int, list[str]]:
-    structured_entries = [e for e in entries if not e.kind.startswith("bin_")]
+    structured_entries = [
+        e for e in entries if not e.kind.startswith("bin_") and e.kind != "loc_utf16_table"
+    ]
     modified, applied, missed, conflicts = patch_virtual_files(
         virtual_files, structured_entries, translations
     )
+
+    # 重建结构化 UTF-16LE 多语种二进制词表（任意长度无损回写）
+    loc_by_file: dict[str, list[Entry]] = {}
+    for e in entries:
+        if e.kind == "loc_utf16_table":
+            loc_by_file.setdefault(e.rel_path, []).append(e)
+    for rel, f_entries in loc_by_file.items():
+        raw = virtual_files.get(rel)
+        if raw is None:
+            continue
+        table = parse_utf16_loc_table(raw)
+        if table is None:
+            continue
+        updates: dict[int, str] = {}
+        for e in f_entries:
+            tr = translations.get(e.key) or translations.get(e.english)
+            if tr and tr.strip(" \t\r\n"):
+                try:
+                    rid = int(e.json_pointer.split(":", 1)[1])
+                except (IndexError, ValueError):
+                    continue
+                updates[rid] = tr
+            else:
+                missed += 1
+        if not updates:
+            continue
+        rebuilt, count = rebuild_utf16_loc_table(table, updates)
+        if count > 0:
+            modified[rel] = rebuilt
+            applied += count
 
     for rel, units in bin_units_by_file.items():
         raw = virtual_files.get(rel)
@@ -337,7 +513,7 @@ class PsvAdapter(Adapter):
 
     def _find_vpk(self, root: Path) -> Path | None:
         root = Path(root)
-        if root.is_file() and root.suffix.lower() == ".vpk" and ".cn" not in root.stem.lower():
+        if root.is_file() and root.suffix.lower() == ".vpk":
             return root
         if root.is_dir():
             for p in sorted(root.glob("*.vpk")):
@@ -465,6 +641,58 @@ class PsvAdapter(Adapter):
         if not modified:
             report.notes.append("未命中任何译文，未写出文件")
             return report
+
+        # 若译文含汉字且游戏携带 PhyreEngine BMFont (`*.fnt` + `*_0.png.phyre`)，自动按需注入中文字库
+        needed_cjk = collect_needed_cjk_chars(translations, entries)
+        patched_font_pairs = 0
+        if needed_cjk:
+            glyph_cache: dict = {}
+            if vpk is not None:
+                try:
+                    with zipfile.ZipFile(vpk, "r") as zf_fnt:
+                        pairs = find_phyre_bmfont_pairs(zf_fnt.namelist())
+                        for fnt_rel, tex_rel in pairs:
+                            res = patch_phyre_bmfont_pair(
+                                zf_fnt.read(fnt_rel),
+                                zf_fnt.read(tex_rel),
+                                needed_cjk,
+                                glyph_cache=glyph_cache,
+                                max_atlas_dim=1024,
+                            )
+                            if res is not None:
+                                new_fnt, new_tex, _added = res
+                                modified[fnt_rel] = new_fnt
+                                modified[tex_rel] = new_tex
+                                patched_font_pairs += 1
+                except (OSError, zipfile.BadZipFile):
+                    pass
+            elif root.is_dir():
+                all_rels = [
+                    p.relative_to(root).as_posix()
+                    for p in sorted(root.rglob("*"))
+                    if p.is_file() and ".ferry-backup" not in p.parts and "rePatch" not in p.parts
+                ]
+                for fnt_rel, tex_rel in find_phyre_bmfont_pairs(all_rels):
+                    try:
+                        res = patch_phyre_bmfont_pair(
+                            (root / fnt_rel).read_bytes(),
+                            (root / tex_rel).read_bytes(),
+                            needed_cjk,
+                            glyph_cache=glyph_cache,
+                            max_atlas_dim=1024,
+                        )
+                    except OSError:
+                        continue
+                    if res is not None:
+                        new_fnt, new_tex, _added = res
+                        modified[fnt_rel] = new_fnt
+                        modified[tex_rel] = new_tex
+                        patched_font_pairs += 1
+        if patched_font_pairs:
+            report.notes.append(
+                f"已自动为 {patched_font_pairs} 套 PhyreEngine BMFont 字库动态注入 {len(needed_cjk)} 个中文字形"
+                "（同步重建 .fnt 坐标表与 GXT Morton 贴图）。"
+            )
 
         undo = UndoLog.open(base, engine=self.name)
         if vpk is not None:
