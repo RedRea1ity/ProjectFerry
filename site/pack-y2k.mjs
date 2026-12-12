@@ -76,7 +76,7 @@ export function buildPage({ snapshot, board = 'ferry' }) {
   if (board !== 'ferry') html = applyBoardSkin(html, site, board);
 
   return html.replace(
-    /src="\.\/([a-z0-9._-]+\.(?:webp|png|svg|jpg|jpeg))"/gi,
+    /src="\.\/((?:[a-z0-9._-]+\/)*[a-z0-9._-]+\.(?:webp|png|svg|jpg|jpeg))"/gi,
     (full, file) => {
       const assetPath = path.join(root, 'public', file);
       if (!fs.existsSync(assetPath)) return full;
