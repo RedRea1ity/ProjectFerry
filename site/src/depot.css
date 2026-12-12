@@ -881,6 +881,74 @@ html:not(.fx-on) .ticker-group[aria-hidden="true"] {
   font-size: 13px;
 }
 
+.charon-lore {
+  margin: 8px 0 10px;
+  padding: 8px 10px;
+  background: var(--well-bg);
+  border: 1px dashed var(--crimson);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.charon-lore-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 5px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--post-border);
+}
+
+.charon-lore-head strong {
+  color: var(--subject);
+  font-size: 12.5px;
+}
+
+.charon-lore-head span {
+  padding: 1px 5px;
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
+  color: var(--muted);
+  font: 700 10.5px Consolas, monospace;
+}
+
+.charon-lore p {
+  margin: 2px 0;
+}
+
+.friend-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 14px;
+  padding: 7px 10px;
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
+  border-left: 3px solid var(--crimson);
+  font: 12.5px/1.4 Consolas, "Microsoft YaHei", monospace;
+}
+
+.friend-tag {
+  padding: 1px 6px;
+  background: var(--crimson);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.friend-desc {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.friend-url {
+  color: var(--link);
+  overflow-wrap: anywhere;
+}
+
 .band {
   margin-top: 14px;
 }
