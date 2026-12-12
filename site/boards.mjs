@@ -51,6 +51,96 @@ export const BOARD_SITES = {
         '&gt;mfw O5 问我为什么不直接转发正文 —— 因为 CC BY-SA 3.0 不是免死金牌'
       ]
     },
+    visuals: {
+          "banner": "boards/scipnet/banner.webp",
+          "cover": "boards/scipnet/cover.png",
+          "stickers": [
+                "boards/scipnet/sticker-1.png",
+                "boards/scipnet/sticker-2.png",
+                "boards/scipnet/sticker-3.png"
+          ],
+          "hero": "boards/scipnet/hero.webp",
+          "shot1": "boards/scipnet/shot-1.png",
+          "shot2": "boards/scipnet/shot-2.png",
+          "bonus1": "boards/scipnet/bonus-1.webp",
+          "bonus2": "boards/scipnet/bonus-2.webp",
+          "stickerAlts": [
+                "绿皮邮筒：SCP，该杀",
+                "绿皮邮筒：调档 Level 3",
+                "绿皮邮筒：数据删除"
+          ],
+          "stickerCodes": [
+                ":raisa_archive:",
+                ":raisa_level3:",
+                ":raisa_redact:"
+          ],
+          "stickerLabels": [
+                "已调档 · ARCHIVED",
+                "权限核验 · LEVEL 3",
+                "数据删除 · REDACTED"
+          ],
+          "quips": {
+                "smug": [
+                      ">13 语言站 × 17 分部解耦完成，中文译文和中分原创终于不再混一锅。",
+                      ">Crom GraphQL 挂了自动回落 Wikidot，正文一个字都不镜像。",
+                      ">Room 离线库已同步，阅读进度记得比我自己清楚。"
+                ],
+                "panic": [
+                      ">把 SCP 正文直接转发到公共 Issues？CC BY-SA 3.0 不是免死金牌。",
+                      ">Crom 超时、Wikidot 也 403，RAISA 终端当场只剩 Loading。",
+                      ">O5 问我为什么不镜像正文——访问记录已保存 [数据删除]。"
+                ],
+                "shill": [
+                      ">/scipnet/ 招工：先过 Level 3 权限审查，再进来擦 GraphQL。",
+                      ">智能适配 / 原版渲染 / 纯净阅读三档，异常 CSS 自动切原版 WebView。",
+                      ">官方直登共享会话，账密只在 wikidot.com 输入，别贴 token。"
+                ]
+          },
+          "slides": [
+                {
+                      "cls": "slide-2",
+                      "marsey": "panic",
+                      "title": "ACCESS GRANTED // Level 3 调档终端",
+                      "sub": ">13 语言站 × 17 分部 · 正文不镜像"
+                },
+                {
+                      "cls": "slide-3",
+                      "marsey": "shill",
+                      "title": "CROM DOWN // 自动回落 Wikidot",
+                      "sub": ">GraphQL 超时也不慌，原生检索接着干"
+                },
+                {
+                      "cls": "slide-4",
+                      "marsey": "smug",
+                      "title": "ROOM SYNCED // 离线库已归档",
+                      "sub": ">图片本地化 · 收藏 · 阅读进度记忆"
+                }
+          ],
+          "reacts": [
+                {
+                      "id": "archive",
+                      "marsey": "smug",
+                      "label": "已调档",
+                      "base": 17
+                },
+                {
+                      "id": "redact",
+                      "marsey": "panic",
+                      "label": "数据删除",
+                      "base": 9
+                },
+                {
+                      "id": "level3",
+                      "marsey": "shill",
+                      "label": "Level 3",
+                      "base": 12
+                }
+          ],
+          "reactKey": "scipnet-marsey-reacts-v1",
+          "audioLabel": "RAISA 终端待机电波 · 访问记录已保存",
+          "discAria": "RAISA 终端图标",
+          "discTitle": "/scipnet/"
+    },
     nav: {
       index: 'https://redrea1ity.github.io/ProjectFerry/#index',
       ferry: 'https://redrea1ity.github.io/ProjectFerry/',
@@ -82,6 +172,96 @@ export const BOARD_SITES = {
         '&gt;mfw 问我真相是什么 —— 现在还不是说的时候（访谈记录 2565-K）'
       ]
     },
+    visuals: {
+          "banner": "boards/alison/banner.webp",
+          "cover": "boards/alison/cover.png",
+          "stickers": [
+                "boards/alison/sticker-1.png",
+                "boards/alison/sticker-2.png",
+                "boards/alison/sticker-3.png"
+          ],
+          "hero": "boards/alison/hero.webp",
+          "shot1": "boards/alison/shot-1.png",
+          "shot2": "boards/alison/shot-2.png",
+          "bonus1": "boards/alison/bonus-1.webp",
+          "bonus2": "boards/alison/bonus-2.webp",
+          "stickerAlts": [
+                "黎恩 Q 版表情包：拔太刀＋没有那个必要",
+                "艾丝蒂尔表情包：指点江山＋台面下·报菜名",
+                "艾莉森线表情包：粉红邮筒＋模因污染"
+          ],
+          "stickerCodes": [
+                ":rean_noneed:",
+                ":estelle_menu:",
+                ":alison_meme:"
+          ],
+          "stickerLabels": [
+                "没有那个必要 · NO NEED",
+                "台面下·报菜名 · UNDER",
+                "模因污染 · SCP-2565"
+          ],
+          "quips": {
+                "smug": [
+                      ">25,000+ 词库离线跑，报菜名 / 导力暗金面板 / 轨度三档，绝不复读。",
+                      ">寒暄 / 对峙 / 闲聊 / 正事 / 敷衍，5 大场景自动识别。",
+                      ">AI 超时无缝退回本地引擎，群聊双开互殴不串台。"
+                ],
+                "panic": [
+                      ">把 URL / @提及 / [表情] 骨架也喂给模因污染？恭喜，消息只剩同词复读。",
+                      ">浓度滑块拉满，SCP-2565 同词必传染，试毒沙盒都拦不住。",
+                      ">kiseki-v* 和 alison-v* 前缀混着领，PC 托盘热键当场打架。"
+                ],
+                "shill": [
+                      ">/alison/ 招工：轨 2 : 艾 1，两个轨迹一个基金会，别把比例领反了。",
+                      ">PC Alt+Shift+K 轨化剪贴板，Android 通知栏磁贴 / 分享菜单已就位。",
+                      ">台面下那个人现在还不是说的时候，访谈记录 2565-K 已归档。"
+                ]
+          },
+          "slides": [
+                {
+                      "cls": "slide-2",
+                      "marsey": "panic",
+                      "title": "NO NEED // 没有那个必要",
+                      "sub": ">轨线 · 黎急疯"
+                },
+                {
+                      "cls": "slide-3",
+                      "marsey": "shill",
+                      "title": "UNDER THE TABLE // 台面下·报菜名",
+                      "sub": ">轨线 · 谜语人"
+                },
+                {
+                      "cls": "slide-4",
+                      "marsey": "smug",
+                      "title": "MEMETIC CONTAMINATION // 同词必传染",
+                      "sub": ">SCP-2565 · 浓度滑块拉满"
+                }
+          ],
+          "reacts": [
+                {
+                      "id": "rean",
+                      "marsey": "smug",
+                      "label": "没有那个必要",
+                      "base": 21
+                },
+                {
+                      "id": "estelle",
+                      "marsey": "panic",
+                      "label": "报菜名",
+                      "base": 14
+                },
+                {
+                      "id": "alison",
+                      "marsey": "shill",
+                      "label": "模因污染",
+                      "base": 18
+                }
+          ],
+          "reactKey": "alison-marsey-reacts-v1",
+          "audioLabel": "轨言轨语待机电波 · 台面下·报菜名",
+          "discAria": "轨言轨语图标",
+          "discTitle": "/alison/"
+    },
     nav: {
       index: 'https://redrea1ity.github.io/ProjectFerry/#index',
       ferry: 'https://redrea1ity.github.io/ProjectFerry/',
@@ -112,6 +292,96 @@ export const BOARD_SITES = {
         '&gt;特殊收容措施：安装包存闪存盘锁保险柜，测试后连外设一并销毁',
         '&gt;mfw 有人拿它压了一段直接提及蜜蜂的视频 —— 日志 3045.1 已 [数据删除]'
       ]
+    },
+    visuals: {
+          "banner": "boards/bzzip/banner.webp",
+          "cover": "boards/bzzip/cover.png",
+          "stickers": [
+                "boards/bzzip/sticker-1.png",
+                "boards/bzzip/sticker-2.png",
+                "boards/bzzip/sticker-3.png"
+          ],
+          "hero": "boards/bzzip/hero.webp",
+          "shot1": "boards/bzzip/shot-1.png",
+          "shot2": "boards/bzzip/shot-2.png",
+          "bonus1": "boards/bzzip/bonus-1.webp",
+          "bonus2": "boards/bzzip/bonus-2.webp",
+          "stickerAlts": [
+                "蜂蜜色绿邮筒：长而无物",
+                "Twemoji 蜜蜂：bee 检测",
+                "蜂蜜色绿邮筒：TEMPEST 认证"
+          ],
+          "stickerCodes": [
+                ":bzzip_empty:",
+                ":bzzip_bee:",
+                ":bzzip_tempest:"
+          ],
+          "stickerLabels": [
+                "长而无物 · EMPTY",
+                "bee 检测 · DETECTED",
+                "TEMPEST · SAFE"
+          ],
+          "quips": {
+                "smug": [
+                      ">第 10 次迭代完成，文件从 4.2 MB 变成 0 B。长而无物。",
+                      ">7-Zip 风格界面，话痨助手全程陪你聊蜜蜂。",
+                      ">增量压缩优化：同一内容每多压一次失真一点，默认阈值 10 次直接变空。"
+                ],
+                "panic": [
+                      ">智能内容预检命中 bee / honey，压缩包当场按概率损坏。",
+                      ">拿毕业论文试水？实验性压缩算法会真的破坏文件内容。",
+                      ">测试后连外设一并销毁，设施须 TEMPEST 认证。"
+                ],
+                "shill": [
+                      ">/bzzip/ 暂无公开发行物，只领源码自己挨整。",
+                      ">深度体积优化负责抽空行、抽标点、抽重复词。",
+                      ">再压一次还是同一份最终文件，异常压缩永不为零。"
+                ]
+          },
+          "slides": [
+                {
+                      "cls": "slide-2",
+                      "marsey": "panic",
+                      "title": "ITERATION 10 // 0 BYTES",
+                      "sub": ">压到长而无物"
+                },
+                {
+                      "cls": "slide-3",
+                      "marsey": "shill",
+                      "title": "BEE DETECTED // 智能内容预检",
+                      "sub": ">命中即乱码 + 按概率损坏"
+                },
+                {
+                      "cls": "slide-4",
+                      "marsey": "smug",
+                      "title": "TEMPEST CERTIFIED // 测试后销毁外设",
+                      "sub": ">Safe 不等于无害"
+                }
+          ],
+          "reacts": [
+                {
+                      "id": "empty",
+                      "marsey": "smug",
+                      "label": "长而无物",
+                      "base": 13
+                },
+                {
+                      "id": "bee",
+                      "marsey": "panic",
+                      "label": "bee 检测",
+                      "base": 8
+                },
+                {
+                      "id": "safe",
+                      "marsey": "shill",
+                      "label": "TEMPEST",
+                      "base": 11
+                }
+          ],
+          "reactKey": "bzzip-marsey-reacts-v1",
+          "audioLabel": "SCP-3045 收容机电波 · 长而无物",
+          "discAria": "SCP-3045 图标",
+          "discTitle": "/bzzip/"
     },
     nav: {
       index: 'https://redrea1ity.github.io/ProjectFerry/#index',

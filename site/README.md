@@ -9,9 +9,10 @@
 - `src/depot.js` 负责多主题切换、Banner 轮播、马西猫互动与本地表情回应、隐蔽连击彩蛋、CRT 特效开关、版本筛选与图录切换、真实版本滚动广播、访问统计（Vercount 纯 JSON 接口），以及支持 `>绿字`/`>>引用`、GitHub 头像与**四分部切换**的 Issues 匿名揭示板；`src/player.js` 负责电波播放器与彩蛋音轨。`BOARDS` 常量集中管理四个仓库的 repo/api，切板后发帖、回帖、外链全部跟随所选分部；`/ferry/catalog` 发行档案固定拉 ProjectFerry 的 Releases。
 - `src/catalog.cjs` 处理公开发行、README 更新日志与版本稳定性标注，生成置顶发车串、Blotter 大字报广播与版本更新链。
 - 联网时 `depot.js` 的 `syncBoards()` 按 `data-release` / `data-prefix` / `data-asset` 刷新版本号、附件名与下载 URL；`verb` 映射让刷新后的按钮仍保持各分部动词（调档 / 领收容物 / 领源码）。断网或接口限流时保留 HTML 里写死的快照，不会显示空白。
-- `pack-y2k.mjs` 把 `webp/png/svg/jpg` 内联进单页，`notes` 注释写明网络素材来源与授权；`boards.mjs` 集中登记四个站的 repo/api/Pages URL、主推措辞、跨站导航与各分站文案（含设定档自白），`applyBoardSkin()` 据此派生分站皮肤。`public/` 只存随网站发布的图像（摆渡自有插画 + 网上现捡并二次加工的分部表情包）和音频，不应放接口密钥、原始截屏或个人信息。
+- `pack-y2k.mjs` 把 `webp/png/svg/jpg` 内联进单页，`notes` 注释写明网络素材来源与授权；`boards.mjs` 集中登记四个站的 repo/api/Pages URL、主推措辞、跨站导航、各分站文案与 `visuals` 素材包，`applyBoardSkin()` / `applyBoardVisuals()` 据此派生分站皮肤。`public/` 只存随网站发布的图像和音频，不应放接口密钥、原始截屏或个人信息。
+- **分站素材独立，不再复用摆渡视觉**：`make-board-assets.py` 从 `assets-src/`（绿邮筒原图 + Twemoji 蜜蜂/蜂蜜/压缩包）与已有轨迹贴纸生成 `public/boards/<board>/` 每站 12 个素材（banner / cover / 3 张贴纸 / hero / 2 张 notebook / 2 张 bonus / 2 首原创芯片音轨）。`/alison/` 严格 **轨迹 2 : 基金会 1**：黎恩、艾丝蒂尔各一张，粉红绿邮筒一张；基金会两站则塞满绿邮筒瞳图。分站的 banner、封面、互动贴纸、置顶大图、设定档、彩蛋图和音频全部换成项目素材；只有综合页 `/index/` 卡片里的 `/ferry/` 主推卡仍保留摆渡素材（用于指回主站）。
 - 主站：在此目录依次运行 `node snapshot.mjs`、`node pack-y2k.mjs`，用 `FERRY_SITE_OUT` 指定输出目录；CI 由 `pages-sync.yml` 自动跑同一条链并推 `gh-pages`。若本机 DNS 解不到 `raw.githubusercontent.com`，可从 `origin/gh-pages:index.html` 里的 `<script id="ferry-snapshot">` 恢复 `src/snapshot.json` 再打包。
-- 分站：`FERRY_GITHUB_TOKEN=<token> node boards-snapshot.mjs` 经 contents API 抓三仓库 README + Releases 生成 `src/snapshot-<board>.json`（本机连不上 raw 主机，故不走 raw）；再 `FERRY_SITE_BOARD=scipnet|alison|bzzip FERRY_SITE_OUT=... node pack-y2k.mjs` 逐个打包。产物推到各仓库 `gh-pages` 分支并开启 legacy Pages 即可，仓库名大小写敏感（如 `redrea1ity.github.io/SCiPNET/`）。
+- 分站：`FERRY_GITHUB_TOKEN=<token> node boards-snapshot.mjs` 经 contents API 抓三仓库 README + Releases 生成 `src/snapshot-<board>.json`（本机连不上 raw 主机，故不走 raw）；素材有改动时先跑 `python make-board-assets.py`；再 `FERRY_SITE_BOARD=scipnet|alison|bzzip FERRY_SITE_OUT=... node pack-y2k.mjs` 逐个打包。产物推到各仓库发布源分支并开启 legacy Pages 即可，仓库名大小写敏感（如 `redrea1ity.github.io/SCiPNET/`）。**SCiPNET 的发布源是 `pages-site` 分支**（`gh-pages` 作源会卡构建，实测切回 `pages-site` 后正常）；另两站是 `gh-pages`。
 
 ## 四站一体与 Issues 绑定
 
@@ -35,6 +36,7 @@
 | `stamp-scipnet.png`、`stamp-bzzip.png` | 「绿皮邮筒」＝ SCP 基金会中国分部站长 Areyoucrazytom（午夜红瞳）的头像，由 [RoboHash](https://robohash.org/) 生成；本页取萌娘共享 `Tentacle.jpg` | 中文 SCP 圈「瞳图」表情包本体。两张分别配「SCP，该杀」「长而无物」；bzzip 版将邮筒染成蜂蜜色，呼应 SCP-3045 蜜蜂主题与「压到空文件」 |
 | `stamp-kiseki-1.png`、`stamp-kiseki-2.png` | Falcom《轨迹》系列角色素材（`Rean_Schwarzer_SD_(Hajimari).png` 与 `Estelle_Bright_(Falcom_Academy).png`，取自 [falcom.wiki](https://falcom.wiki)） | 220×220 本地合成表情包：黎恩拔刀配「没有那个必要」（`/alison/ 轨线·黎急疯`）与艾丝蒂尔指点配「台面下·报菜名」（`/alison/ 轨线·谜语人`），非商业玩梗引用 |
 | `stamp-alison.png` | 同 `stamp-scipnet.png` 的「绿皮邮筒」瞳图，本地色相偏移成粉红「被污染」版 | `/alison/` 艾莉森线「模因污染」，与基金会两摊共用邮筒形象 |
+| `public/boards/<board>/*` | 绿邮筒原图取自萌娘共享 `Tentacle.jpg`（RoboHash 素材集，CC BY，作者 Zikri Kader 等；萌娘页面标注不可商用）；Twemoji 蜜蜂/蜂蜜/压缩包 CC BY 4.0；轨迹角色沿用上表 Falcom 素材 | `make-board-assets.py` 本地合成：每站 banner、封面、三连贴纸、hero、界面示意、设定档、彩蛋与原创 8-bit WAV。分站不再使用摆渡插画；非商业个人玩梗引用，显式署名 |
 | `stamp-ferry.png` | [Twemoji](https://github.com/twitter/twemoji) 帆船 ⛵，CC BY 4.0 | 备用，`/ferry/` 分部卡主贴图实际使用 `marsey-charon-smug.webp` |
 
 - 绿皮邮筒形象源头为 RoboHash 的机器人素材集（CC BY，作者 Zikri Kader 等）；`Tentacle.jpg` 取自萌娘共享，萌娘百科页面标注「内容不可商用」。本页为**非商业个人玩梗发布页**，仅作低分辨率引用并显式署名；**未使用**橘猫照片（权利人已声明其不适用 CC 协议）。

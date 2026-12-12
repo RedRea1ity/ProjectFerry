@@ -123,6 +123,7 @@ function applyBoardSkin(html, site, board) {
       new RegExp(`<a href="#(?:index|top|scipnet|alison|bzzip|forum)" data-board="${key}"`),
       () => `<a href="${target}" data-board="${key}"`);
   }
+  out = applyBoardVisuals(out, site, board);
   // Repoint hub-hardcoded HTML links (repo / releases / issue entry points) at
   // this board's repo. The inlined JS after the snapshot script keeps its own
   // BOARDS map, where /ferry/ must still point at the main hub.
@@ -133,12 +134,103 @@ function applyBoardSkin(html, site, board) {
   return out;
 }
 
-export function writeSite(dest, page) {
+/** Replace every ferry-only visual and its interaction copy with the board's
+ *  own asset pack. Called before the generic ./image inliner, so paths stay
+ *  readable here and become data: URIs at the very end of buildPage(). */
+function applyBoardVisuals(html, site, board) {
+  const v = site.visuals;
+  if (!v) return html;
+  const skin = BOARD_SKIN[board] || {};
+  const base = path.basename;
+  const keys = ['smug', 'panic', 'shill'];
+  const label = { scipnet: 'RAISA', alison: 'KISEKI', bzzip: 'SCP-3045' }[board];
+  let out = html
+    .replace(/<img id="banner-img"[^>]*>/, () =>
+      `<img id="banner-img" src="./${v.banner}" width="600" height="150" alt="${site.h1} 项目 Banner">`)
+    .replace(/<img draggable="false" class="cover-disc"[^>]*>/, () =>
+      `<img draggable="false" class="cover-disc" src="./${v.cover}" width="256" height="256" alt="${v.discAria}">`)
+    .replace(/<button class="disc-trigger"[^>]*>/, () =>
+      `<button class="disc-trigger" type="button" disabled aria-label="${v.discAria}" aria-haspopup="dialog" aria-controls="bonus-track" title="${v.discTitle}">`)
+    .replace(/<div class="marsey-strip"[\s\S]*?<\/div>/, () =>
+      `<div class="marsey-strip" role="group" aria-label="${site.h1} 项目表情贴纸">\n` +
+      keys.map((key, i) =>
+        `        <button type="button" class="marsey-card" data-marsey-btn="${key}">\n` +
+        `          <img data-marsey="${key}" src="./${v.stickers[i]}" width="320" height="320" alt="${v.stickerAlts[i]}">\n` +
+        `          <span>${v.stickerCodes[i]}</span>\n` +
+        `          <small>${v.stickerLabels[i]}</small>\n` +
+        `        </button>`).join('\n') + `\n      </div>`)
+    .replace('charon_ferry_dock.webp', () => base(v.hero))
+    .replace('src="./ferry-last-boat-l10n.webp"', () => `src="./${v.hero}"`)
+    .replace('alt="暮色中的渡口，身穿水色宽袖外套的看板娘卡戎递出译稿"', () => `alt="${site.h1} 主题插画"`)
+    .replace('aria-label="放大或缩小卡戎渡口插画"', () => 'aria-label="放大或缩小项目主题插画"')
+    .replace(/<div class="notebook-media">[\s\S]*?<\/div>/, () =>
+      `<div class="notebook-media">\n` +
+      `                <figure class="ib-thumb ib-thumb-sm" data-expandable>\n` +
+      `                  <figcaption class="ib-fileline">\n` +
+      `                    File: <a href="#notebook" class="thumb-toggle">${base(v.shot1)}</a> (920×555) <span class="thumb-state">[点击放大]</span>\n` +
+      `                  </figcaption>\n` +
+      `                  <button type="button" class="thumb-btn" aria-label="放大或缩小项目界面示意">\n` +
+      `                    <img width="920" height="555" loading="lazy" src="./${v.shot1}" alt="${site.h1} 界面示意">\n` +
+      `                  </button>\n` +
+      `                </figure>\n` +
+      `                <figure class="ib-thumb ib-thumb-sm" data-expandable>\n` +
+      `                  <figcaption class="ib-fileline">\n` +
+      `                    File: <a href="#notebook" class="thumb-toggle">${base(v.shot2)}</a> (1024×1024) <span class="thumb-state">[点击放大]</span>\n` +
+      `                  </figcaption>\n` +
+      `                  <button type="button" class="thumb-btn" aria-label="放大或缩小项目设定档案">\n` +
+      `                    <img width="1024" height="1024" loading="lazy" src="./${v.shot2}" alt="${site.h1} 设定档案">\n` +
+      `                  </button>\n` +
+      `                </figure>\n` +
+      `              </div>`)
+    .replace('src="./bonus-point.webp"', () => `src="./${v.bonus1}"`)
+    .replace('alt="第一张表情包：戴护目镜的角色指向屏幕"', () => `alt="${site.h1} 隐藏表情包 1"`)
+    .replace('src="./bonus-phone.webp"', () => `src="./${v.bonus2}"`)
+    .replace('alt="第二张表情包：戴贝雷帽的角色坐在水里举起手机，下方配着一行吐槽"', () => `alt="${site.h1} 隐藏表情包 2"`)
+    .replace('<small aria-hidden="true">FERRY // BGM_BOX</small>', () => `<small aria-hidden="true">${label} // BGM_BOX</small>`)
+    .replace('<option value="./media/weather-night.mp3">The Greatest Bits — Wii Weather Forecast Channel (Night) (Instrumental)</option>', () =>
+      `<option value="./media/theme-${board}.wav">${v.audioLabel}</option>`)
+    .replace('src="./media/weather-night.mp3"', () => `src="./media/theme-${board}.wav"`)
+    .replace('<label for="bonus-audio">揽佬 SKAI ISYOURGOD · 戒色</label>', () => `<label for="bonus-audio">${v.audioLabel}</label>`)
+    .replace('src="./media/bonus-jiese.mp3"', () => `src="./media/bonus-${board}.wav"`)
+    .replace('[SPOILER] /secret/ - 隐藏发癫彩蛋', () => `[SPOILER] /secret/ - ${site.h1.split(' - ')[0]} 隐藏彩蛋`)
+    .replace(/<p id="board-toast"[^>]*>[\s\S]*?<\/p>/, () =>
+      `<p id="board-toast" class="board-toast" role="status" aria-live="polite">${skin.intro || '>本板已接通对应仓库 Issues。'}</p>`);
+
+  const ferryRescue = { scipnet: 'RAISA 不负责捞人', alison: '没有那个必要', bzzip: '收容失效不负责' }[board];
+  const devlog = {
+    scipnet: ['RAISA 终端值周日志 / SHIFT LOG', 'RAISA_Terminal', '!!LEVEL-3'],
+    alison: ['双主线对线记录 / INTERVIEW 2565-K', 'Anonymous', '!!2565-K'],
+    bzzip: ['异常压缩测试日志 / TEST LOG 3045.1', 'D-Class_Tester', '!!TEMPEST']
+  }[board];
+  out = out
+    .replace('作者发癫自白 / SCHIZO DEVLOG', () => devlog[0])
+    .replace('<span class="ib-name">Charon</span>', () => `<span class="ib-name">${devlog[1]}</span>`)
+    .replace('<span class="ib-capcode">!!L10N-BOT</span>', () => `<span class="ib-capcode">${devlog[2]}</span>`)
+    .replace('卡戎不负责捞人', () => ferryRescue)
+    .replace('卡戎不负责打捞青春', () => ferryRescue)
+    .replace('炸档卡戎只负责递单程船票', () => '出问题请去对应仓库 Issues 开串对线');
+  // Keep the interaction model, swap every ferry-specific script constant.
+  out = out
+    .replace(/const QUIPS = \{[\s\S]*?\n  \};/, () => `const QUIPS = ${JSON.stringify(v.quips, null, 2)};`)
+    .replace(/const SLIDES = \[[\s\S]*?\n  \];/, () => `const SLIDES = [null, ${v.slides.map(x => JSON.stringify(x)).join(', ')}];`)
+    .replace(/const REACT_DEFS = \[[\s\S]*?\n  \];/, () => `const REACT_DEFS = ${JSON.stringify(v.reacts, null, 2)};`)
+    .replace("const REACT_KEY = 'ferry-marsey-reacts-v1';", () => `const REACT_KEY = '${v.reactKey}';`);
+  return out;
+}
+
+export function writeSite(dest, page, board = 'ferry') {
   fs.mkdirSync(dest, { recursive: true });
   fs.writeFileSync(path.join(dest, 'index.html'), page);
   fs.mkdirSync(path.join(dest, 'media'), { recursive: true });
-  for (const track of ['weather-night.mp3', 'bonus-jiese.mp3']) {
-    fs.copyFileSync(path.join(root, 'public', 'media', track), path.join(dest, 'media', track));
+  if (board === 'ferry') {
+    for (const track of ['weather-night.mp3', 'bonus-jiese.mp3']) {
+      fs.copyFileSync(path.join(root, 'public', 'media', track), path.join(dest, 'media', track));
+    }
+  } else {
+    for (const stem of ['theme', 'bonus']) {
+      fs.copyFileSync(path.join(root, 'public', 'boards', board, `${stem}.wav`),
+        path.join(dest, 'media', `${stem}-${board}.wav`));
+    }
   }
 }
 
@@ -151,7 +243,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const dest = process.env.FERRY_SITE_OUT
     ? path.resolve(process.env.FERRY_SITE_OUT)
     : path.resolve(root, '../../outputs/ferry-y2k');
-  writeSite(dest, page);
+  writeSite(dest, page, board);
   const primary = snapshot.rows.find(x => x.kind === 'app')?.tag || '—';
   console.log(`${board}: ${snapshot.rows.length} releases; primary: ${primary}; ${Buffer.byteLength(page)} bytes`);
 }
