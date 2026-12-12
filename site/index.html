@@ -4,41 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#141517">
-  <meta name="description" content="红现实的摆渡计划地下发布所 (/ferry/ · Watch Games Live)。下载游戏汉化工作台，翻阅历代版本目录，在渡口揭示板插科打诨与反馈 Bug。">
-  <title>/ferry/ - 摆渡计划 · Watch Games Live (渡口发布所)</title>
+  <meta name="description" content="红现实的摆渡计划地下发布所 (/ferry/ · Watch Games Live)。生肉急救黑作坊：下载桌面汉化工作台，翻阅历代黑历史，在渡口匿名版吹水报错。">
+  <title>/ferry/ - 摆渡计划 · Watch Games Live (生肉急救停尸房 / 汉化黑作坊)</title>
   <link rel="icon" href="./ferry-icon.png">
   <script>try{var t=localStorage.getItem('ferry-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
   <link rel="stylesheet" href="./src/depot.css">
 </head>
 <body id="top">
-  <a class="skip" href="#downloads">跳至置顶下载串</a>
+  <a class="skip" href="#downloads">跳至置顶发车串</a>
 
   <nav class="board-nav" aria-label="板块与样式导航">
     <div class="board-links">
       <span class="nav-brackets">[</span>
       <a href="#top" data-board="ferry" title="回到板块首页">/ferry/</a> /
-      <a href="#archive" data-board="app" title="筛选工作台版本">/l10n/</a> /
+      <a href="#archive" data-board="app" title="筛选桌面工作台">/l10n/</a> /
       <a href="#archive" data-board="bridge" title="筛选 MC 桥接模组">/mc/</a> /
-      <a href="#notebook" data-board="pc98" title="PC-98 / 复古磁盘镜像">/pc98/</a> /
-      <a href="#notebook" data-board="symbian" title="塞班 / 黑莓 / 功能机">/symbian/</a> /
+      <a href="#notebook" data-board="pc98" title="PC-98 / 古董磁盘镜像">/pc98/</a> /
+      <a href="#notebook" data-board="symbian" title="塞班 / 黑莓 / 诺基亚">/symbian/</a> /
       <a href="#notebook" data-board="saturn" title="土星 / PS1 / PS2 / N64">/saturn/</a> /
-      <a href="#bbs" data-board="bbs" title="GitHub Issues 揭示板">/bbs/</a> /
+      <a href="#forum" data-board="bbs" title="GitHub Issues 匿名吹水版">/bbs/</a> /
       <a href="#notebook" data-board="rawbin" title="原始二进制与自翻码表">/rawbin/</a>
       <span class="nav-brackets">]</span>
     </div>
     <div class="board-right">
-      <a href="#player">[电台]</a>
-      <a href="#downloads">[下载]</a>
-      <a href="#archive">[图录]</a>
-      <a href="#forum">[揭示板]</a>
-      <a href="https://github.com/RedRea1ity/ProjectFerry" target="_blank" rel="noopener">[GitHub ↗]</a>
+      <a href="#player">[阴间电台]</a>
+      <a href="#downloads">[搞快点下载]</a>
+      <a href="#archive">[历代黑历史]</a>
+      <a href="#forum">[匿名吹水]</a>
+      <a href="https://github.com/RedRea1ity/ProjectFerry" target="_blank" rel="noopener">[源码仓库 ↗]</a>
       <label class="theme-picker">
         <span>Style:</span>
         <select id="theme-select" aria-label="切换论坛配色主题">
-          <option value="wpl">WPL Dark (Watch Games Live)</option>
-          <option value="yotsuba">4ch Yotsuba (/b/)</option>
-          <option value="yotsuba-b">4ch Yotsuba B (/g/)</option>
-          <option value="lain">8ch /rawbin/ (CRT)</option>
+          <option value="wpl">WPL Dark (Watch Games Live / 暗网风)</option>
+          <option value="yotsuba">4ch Yotsuba (/b/ 经典尸肉黄)</option>
+          <option value="yotsuba-b">4ch Yotsuba B (/g/ 典中典蓝白)</option>
+          <option value="lain">8ch /rawbin/ (Lain 电波绿屏)</option>
         </select>
       </label>
     </div>
@@ -47,8 +47,8 @@
   <div class="wrap">
     <header class="board-header">
       <div class="banner-stage">
-        <button id="banner-box" class="banner-box" type="button" title="点击切换论坛随机梗图 Banner (1/4)">
-          <img id="banner-img" src="./marsey-charon-banner.webp" width="600" height="150" alt="三只卡戎装扮的马西猫围着显示像素渡船的 90 年代 CRT 电脑">
+        <button id="banner-box" class="banner-box" type="button" title="点击切换论坛梗图 Banner (1/4)">
+          <img id="banner-img" src="./marsey-charon-banner.webp" width="600" height="150" alt="三只橙白简笔画卡戎马西猫围着显示像素渡船的 90 年代 CRT 电脑">
           <span class="banner-slide" id="banner-slide" hidden></span>
           <span class="banner-hint" id="banner-hint">[BANNER 1/4 · CLICK TO CYCLE]</span>
         </button>
@@ -59,52 +59,52 @@
       </div>
 
       <div class="board-title-block">
-        <p class="board-kicker">WATCH GAMES LIVE // UNOFFICIAL L10N IMAGEBOARD</p>
+        <p class="board-kicker">WATCH GAMES LIVE (WPL) // UNMODERATED KUSOGE L10N DOCK // NO MOJIBAKE</p>
         <h1 id="title">/ferry/ - 摆渡计划</h1>
-        <p class="motto">人无语言则茫然无依，故为摆渡。 <span class="motto-sub">· Where words fail, we ferry. [先备份原档，再上船]</span></p>
+        <p class="motto">人无语言则茫然无依，故为摆渡。 <span class="motto-sub">· Where words fail, we ferry. [LURK MOAR // 没备份炸档的滚去哭]</span></p>
       </div>
 
       <div class="marsey-strip" role="group" aria-label="卡戎版马西猫社区表情贴纸">
         <button type="button" class="marsey-card" data-marsey-btn="smug">
-          <img data-marsey="smug" src="./marsey-charon-smug.webp" width="320" height="320" alt="卡戎版马西猫：得意斜眼抱着木船桨">
+          <img data-marsey="smug" src="./marsey-charon-smug.webp" width="320" height="320" alt="橙白卡戎马西猫：得意斜眼抱着木船桨">
           <span>:charon-smug:</span>
-          <small>已自翻过河</small>
+          <small>自翻过河 · BASED</small>
         </button>
         <button type="button" class="marsey-card" data-marsey-btn="panic">
-          <img data-marsey="panic" src="./marsey-charon-panic.webp" width="320" height="320" alt="卡戎版马西猫：抓着冒烟软盘与乱码纸条惊恐冒汗">
+          <img data-marsey="panic" src="./marsey-charon-panic.webp" width="320" height="320" alt="橙白卡戎马西猫：瀑布蓝泪大哭抓着冒烟软盘">
           <span>:charon-mojibake:</span>
-          <small>没备份就写回</small>
+          <small>炸档红温 · IT'S OVER</small>
         </button>
         <button type="button" class="marsey-card" data-marsey-btn="shill">
-          <img data-marsey="shill" src="./marsey-charon-shill.webp" width="320" height="320" alt="卡戎版马西猫：死鱼眼直勾勾把渡船船票怼到镜头前">
+          <img data-marsey="shill" src="./marsey-charon-shill.webp" width="320" height="320" alt="橙白卡戎马西猫：死鱼眼递出渡船船票">
           <span>:charon-ticket:</span>
-          <small>快点上船测试</small>
+          <small>速速上船 · GET IN</small>
         </button>
       </div>
     </header>
 
     <section class="blotter-bar" aria-label="站务黑板与版本广播">
       <div class="strip">
-        <span class="strip-label"><i aria-hidden="true"></i> BLOTTER</span>
+        <span class="strip-label"><i aria-hidden="true"></i> BLOTTER / 大字报</span>
         <div class="ticker" role="region" aria-label="真实版本更新滚动广播">
           <div id="broadcast-track" class="ticker-track"><!-- broadcast-items --></div>
         </div>
       </div>
       <div class="board-rules">
-        <p class="rule-alert">[!] <strong>[WATCH GAMES LIVE 站规]</strong> 本站静态直连 GitHub Releases 与 Issues；所有实验版（Alpha）均可能存在未验机型，<strong>动手前务必备份原游戏目录与存档</strong>。</p>
-        <p class="rule-warn">[!] 禁止将 API 密钥、<code>ferry_config.json</code> 或整部受版权保护的游戏文件发进公共揭示板；提问请附版本号、引擎与脱敏检测报告。</p>
-        <p id="board-toast" class="board-toast" role="status" aria-live="polite">&gt; 点击上方卡戎马西猫贴纸或板块简称，看看渡口今天在闹哪样。</p>
+        <p class="rule-alert">[!] <strong>[WATCH GAMES LIVE 生存守则]</strong> 本站纯静态直连 GitHub Releases &amp; Issues，无后台无免责；Alpha 早期实验版主打一个「能跑就行，炸了随缘」，<strong>动手前不备份原档和存档的，出事卡戎连人带盘一起沉河</strong>。</p>
+        <p class="rule-warn">[!] 严禁智熄操作：别把 API 密钥、<code>ferry_config.json</code> 或整部商业生肉贴进公共揭示板（贴了直接全网开盒免费用）；报错请甩版本号 + 引擎 + 脱敏检测报告，别只发一句「打不开救命」。</p>
+        <p id="board-toast" class="board-toast" role="status" aria-live="polite">&gt;be me，2026 年还在硬啃 1997 年无汉化生肉电波老游 // 点上面三只卡戎马西猫或板块简称，听听渡口今天的发癫播报。</p>
       </div>
     </section>
 
     <section class="disc-deck" aria-labelledby="deck-title" id="player">
       <div class="deck-library">
-        <h2 id="deck-title"><small aria-hidden="true">FERRY RADIO // BGM</small>渡口电台</h2>
+        <h2 id="deck-title"><small aria-hidden="true">FERRY RADIO // 深夜电波</small>渡口阴间电台</h2>
         <label for="deck-list">曲目</label>
         <select id="deck-list">
           <option value="./media/weather-night.mp3">The Greatest Bits — Wii Weather Forecast Channel (Night) (Instrumental)</option>
         </select>
-        <button id="deck-add" type="button" hidden>＋ 本地加歌</button>
+        <button id="deck-add" type="button" hidden>＋ 塞入本地曲子</button>
         <input id="deck-files" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac,.opus" multiple hidden>
       </div>
       <audio id="deck-audio" aria-label="随身听播放控制" controls preload="none" src="./media/weather-night.mp3"></audio>
@@ -140,8 +140,8 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
       <!-- Sticky Thread #1: Download OP + Opening Guide Reply + Dev Notes Reply -->
       <section class="thread-section" id="downloads" aria-labelledby="dl-title">
         <div class="section-bar">
-          <span class="chapter">THREAD No.00001 // STICKY</span>
-          <h2 id="dl-title">置顶下载串 · 资源获取与开盘须知</h2>
+          <span class="chapter">THREAD No.00001 // PINNED &amp; ARCHIVED</span>
+          <h2 id="dl-title">置顶发车串 · 拿了就跑（别忘备份）</h2>
           <div class="dashes"></div>
         </div>
 
@@ -168,7 +168,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
             <div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
-                <strong class="ib-subject">开盘须知 / 上船三件事</strong>
+                <strong class="ib-subject">开盘须知 / READ THIS OR GET FILTERED</strong>
                 <span class="ib-name">Anonymous</span>
                 <span class="ib-poster-id">(ID: L10N-001)</span>
                 <span class="ib-postno">No.00002</span>
@@ -177,22 +177,22 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                 <li>
                   <b>01</b>
                   <div>
-                    <strong>通用游戏汉化</strong>
-                    <p>选游戏目录或镜像，先看能不能读、能不能写回。支持的格式可导出双语表，人工校对后重刷，不再消耗翻译额度。</p>
+                    <strong>通用生肉急救线（手翻零额度可走）</strong>
+                    <p>先把游戏目录复制一份出来，点检测看能不能读、能不能写回。先把标题画面的「はじめから」导出成 <code>ferry_tl.tsv</code> 手改成「新游戏」试刷回去，进游戏确认没变「□□」再谈那几万句告白。控制码和占位符别顺手翻了！</p>
                   </div>
                 </li>
                 <li>
                   <b>02</b>
                   <div>
-                    <strong>Minecraft 模组汉化</strong>
-                    <p>扫描整合包的中文缺口，译文单独写进资源包。已有人工汉化优先，桥接模组另行下载。</p>
+                    <strong>MC 整合包回老家线</strong>
+                    <p>指到含 <code>mods</code> 的目录开扫，译文只写进独立资源包，原 JAR 动都不动。认出已有人工汉化默认先让路；等以后汉化组补上了再扫一次，摆渡自动撤掉自己写的条目——自我削除谢谢喵。桥接模组另行下载。</p>
                   </div>
                 </li>
                 <li>
                   <b>03</b>
                   <div>
-                    <strong>动手之前先留原档</strong>
-                    <p>早期测试版的适配程度因游戏而异。先在副本上体检和试写，尤其是老游戏、掌机与移动端镜像。<span class="greentext">&gt;没备份出事别找卡戎捞人</span></p>
+                    <strong>不动原档保平安（严肃警告）</strong>
+                    <p>作者人不在家里老机器堆旁边，这堆 Alpha 测试版全凭单元测试和古董文件格式硬顶。老电脑、掌机、塞班黑莓能打出包和实机肯开机认它不是一回事。<span class="greentext">&gt;没备份炸档的自己提单程船票，卡戎不负责打捞青春</span></p>
                   </div>
                 </li>
               </ol>
@@ -203,9 +203,9 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
             <div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
-                <strong class="ib-subject">随盘手记 · 从方块世界，到旧游戏</strong>
+                <strong class="ib-subject">随盘手记 · 从方块世界一路狂飙到古董电波游</strong>
                 <span class="ib-name">Charon</span>
-                <span class="ib-capcode">!!L10N</span>
+                <span class="ib-capcode">!!L10N-BOT</span>
                 <span class="ib-postno">No.00003</span>
               </div>
               <div class="notebook-media">
@@ -226,13 +226,13 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                   </button>
                 </figure>
               </div>
-              <p class="notebook-copy">2.0 把 Minecraft 和通用游戏分成两条工作线。吉里吉里、RPG Maker、Godot、Leaf LVNS3，以至 PC-98 磁盘镜像、土星/PS1/PS2 光盘与塞班黑莓，都有了各自的读写路径。Android 和掌机是可处理的游戏格式，不是本工具的安装平台。</p>
-              <p class="greentext">&gt;顺带一提，这页原本打算走 4chan 风格后来改成了 Win9x，现在终于被放回地下匿名版了。</p>
+              <p class="notebook-copy">本质是个非科班人员拿 AI 硬搓出来的工具：本来只想给 MC 整合包补中文，后来想起盘里躺着一万个没人碰的奇异搞笑老游戏，干脆把吉里吉里、RPG Maker、Godot、Leaf LVNS3、PC-98 磁盘、土星/PS1/PS2 光盘以至 <code>jvav</code> 功能机、塞班、黑莓一股脑全塞进来了。注：塞班黑莓安卓指的是桌面端能拆这些镜像包，不是叫你在诺基亚 N95 上装本软件。</p>
+              <p class="greentext">&gt;顺带一提，这页本来上课水作业就想走 4chan 超——级混乱风，中间生出多余感情改了 Win9x，现在兜兜转转终于还是发配回地下匿名版了。we are so back.</p>
               <details class="excerpt">
-                <summary>[展开本版 README 更新摘录]</summary>
+                <summary>[展开本版 README 碎碎念摘录]</summary>
                 <div id="readme-notes"><!-- readme-notes --></div>
               </details>
-              <a class="doclink" href="https://github.com/RedRea1ity/ProjectFerry#readme" target="_blank" rel="noopener">[读完整说明书 ↗]</a>
+              <a class="doclink" href="https://github.com/RedRea1ity/ProjectFerry#readme" target="_blank" rel="noopener">[读完整说明书 / RTFM ↗]</a>
             </div>
           </article>
         </div>
@@ -242,18 +242,18 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
       <section class="band archive" id="archive" aria-labelledby="arc-title">
         <div class="section-bar">
           <span class="chapter">/ferry/catalog</span>
-          <h2 id="arc-title">版本更新链与图录档案</h2>
+          <h2 id="arc-title">历代版本更新链 · 赛博考古档案</h2>
           <div class="dashes"></div>
         </div>
         <div class="archive-intro">
-          <p>按入库时间倒序排列（北京时间 UTC+8），红色/琥珀标签为实验测试版。</p>
+          <p>按入库时间倒序排列（北京时间 UTC+8），黄标=早期测试随时炸膛，蓝框=MC 桥接。</p>
           <div class="archive-controls">
             <div id="filters" class="filters" hidden role="group" aria-label="筛选版本">
-              <button type="button" data-pick="all" aria-pressed="true">[全部]</button>
-              <button type="button" data-pick="app" aria-pressed="false">[工作台]</button>
-              <button type="button" data-pick="bridge" aria-pressed="false">[桥接模组]</button>
+              <button type="button" data-pick="all" aria-pressed="true">[全部黑历史]</button>
+              <button type="button" data-pick="app" aria-pressed="false">[桌面工作台]</button>
+              <button type="button" data-pick="bridge" aria-pressed="false">[MC 桥接模组]</button>
             </div>
-            <button type="button" id="view-toggle" class="ib-btn" aria-pressed="false">[切换图录 Catalog]</button>
+            <button type="button" id="view-toggle" class="ib-btn" aria-pressed="false">[切换图录 /catalog]</button>
           </div>
         </div>
         <div class="listview-well">
@@ -262,7 +262,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
         </div>
         <p class="sync-status">
           <span id="catalog-status" role="status">随盘目录 · <!-- snapshot-date --></span> ·
-          <a href="https://github.com/RedRea1ity/ProjectFerry/releases" target="_blank" rel="noopener">[仓库发行总表 ↗]</a>
+          <a href="https://github.com/RedRea1ity/ProjectFerry/releases" target="_blank" rel="noopener">[去 GitHub Releases 看全部发版 ↗]</a>
         </p>
       </section>
 
@@ -270,17 +270,17 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
       <section class="band forum" id="forum" aria-labelledby="bbs-title">
         <div class="section-bar">
           <span class="chapter">/ferry/bbs</span>
-          <h2 id="bbs-title">渡口匿名版 · GitHub Issues 镜像</h2>
+          <h2 id="bbs-title">渡口地下揭示板 · GitHub Issues 实时镜像</h2>
           <div class="dashes"></div>
         </div>
 
         <div class="bbs-shell">
           <div class="boardbar">
-            <span class="boardbar-title">BOARD: /ferry/ — 码头留言 &amp; Bug 回报串 (同步至 GitHub Issues)</span>
+            <span class="boardbar-title">BOARD: /ferry/ — 吹水 / 报错 / 赛博求救串 (所有发帖实时写进 GitHub Issues)</span>
             <div class="boardbar-actions">
-              <button type="button" id="bbs-refresh" class="win-btn win-btn-sm">[刷新线程]</button>
-              <button type="button" id="bbs-new-btn" class="win-btn win-btn-sm">[＋ Start a Thread / 开新串]</button>
-              <a class="win-btn win-btn-sm" href="https://github.com/RedRea1ity/ProjectFerry/issues/new" target="_blank" rel="noopener">[GitHub 发帖 ↗]</a>
+              <button type="button" id="bbs-refresh" class="win-btn win-btn-sm">[刷新串]</button>
+              <button type="button" id="bbs-new-btn" class="win-btn win-btn-sm">[＋ 开新串 / New Thread]</button>
+              <a class="win-btn win-btn-sm" href="https://github.com/RedRea1ity/ProjectFerry/issues/new" target="_blank" rel="noopener">[去 GitHub 原站开喷 ↗]</a>
             </div>
           </div>
 
@@ -288,7 +288,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
             <div class="bbs-user-card">
               <span class="avatar-box avatar-guest" aria-hidden="true">?</span>
               <div class="bbs-user-meta">
-                <strong>Anonymous（未绑定 GitHub Tripcode）</strong>
+                <strong>Anonymous（无名路人 · 未绑定 GitHub Tripcode）</strong>
                 <small>绑定 GitHub 账号或 Token 后，你的发帖与楼层回复将展示真实 GitHub 头像与用户名。</small>
               </div>
             </div>
@@ -302,16 +302,16 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
               <div class="post-author" id="new-topic-author"></div>
               <form id="new-topic-form" class="post-main">
                 <div class="post-head">
-                  <strong>[Start a New Thread / 开新主题]</strong>
+                  <strong>[Start a New Thread / 开新主题串]</strong>
                   <span class="post-floor">OP</span>
                 </div>
                 <label class="win-field">
                   <span>Subject / 主题标题：</span>
-                  <input type="text" id="new-topic-title" maxlength="140" required placeholder="例如：[v2.0.0-alpha.6.1] 某游戏打包反馈 / 建议">
+                  <input type="text" id="new-topic-title" maxlength="140" required placeholder="例如：[v2.0.0-alpha.6.1] 某某生肉打完包进不去 / 求加某某奇怪老引擎">
                 </label>
                 <label class="win-field">
                   <span>Comment / 正文内容：</span>
-                  <textarea id="new-topic-body" rows="4" required placeholder="请描述版本、游戏引擎或复现步骤（支持 >绿字 与 >>楼层引用）…"></textarea>
+                  <textarea id="new-topic-body" rows="4" required placeholder="甩出版本号、引擎、按了哪个按钮以及原句/乱码对比（支持 >绿字 与 >>楼层引用）…"></textarea>
                 </label>
                 <div class="compose-actions">
                   <button type="submit" id="new-topic-submit" class="win-btn win-btn-primary">发表主题</button>
@@ -326,10 +326,10 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
           <div id="threads" class="threads-well"></div>
 
           <div class="boardfoot">
-            <p id="forum-state" role="status">请前往 GitHub Issues 阅读主题或回复。</p>
+            <p id="forum-state" role="status">正在连接 GitHub Issues 匿名版……</p>
             <div class="boardlinks">
-              <a href="https://github.com/RedRea1ity/ProjectFerry/issues?q=is%3Aissue" target="_blank" rel="noopener">[查看全部历史帖子 ↗]</a>
-              <span>所有发帖与回复均真实同步至 GitHub Issues</span>
+              <a href="https://github.com/RedRea1ity/ProjectFerry/issues?q=is%3Aissue" target="_blank" rel="noopener">[翻阅全部历史讨论串 ↗]</a>
+              <span>所有发帖与回复均真实同步至 GitHub Issues（作者网瘾大，看见就回）</span>
             </div>
           </div>
         </div>
@@ -340,12 +340,12 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
       <div class="status-cell status-brand">
         <div class="banner88" aria-hidden="true"><span>/f/</span><b>摆渡计划<small>WPL·FERRY</small></b></div>
         <p>
-          <strong>/ferry/ · 渡口通信发布所</strong><br>
-          <small>All game formats &amp; trademarks belong to their respective owners. 动手前先备份原档，否则卡戎不负责捞人。</small>
+          <strong>/ferry/ · Watch Games Live 渡口发布所</strong><br>
+          <small>NO WARRANTY. All trademarks belong to their respective owners. 动手前先备份原档，炸档卡戎只负责递单程船票。</small>
         </p>
       </div>
       <div class="status-cell status-counter" id="visit-counter" aria-live="polite" title="本站访客人数与总访问量统计">
-        <span class="hit-item">ONLINE/UV <b id="visit-uv" class="hit-lcd">------</b></span>
+        <span class="hit-item">LURKERS/UV <b id="visit-uv" class="hit-lcd">------</b></span>
         <span class="hit-sep" aria-hidden="true">/</span>
         <span class="hit-item">HITS/PV <b id="visit-pv" class="hit-lcd">------</b></span>
       </div>
@@ -353,7 +353,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
         <button id="fx-switch" type="button" hidden>CRT特效</button>
         <a class="win-btn win-btn-sm" href="#top">[Top ↑]</a>
       </div>
-      <div class="status-cell byline">本站及项目作者：<strong>红现实</strong></div>
+      <div class="status-cell byline">本站及项目作者（罪魁祸首）：<strong>红现实</strong></div>
     </footer>
 
     <dialog id="bonus-track" class="win-dialog" aria-labelledby="bonus-title">
@@ -386,14 +386,14 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
       <div class="titlebar">
         <div class="titlebar-left">
           <span class="title-icon" aria-hidden="true"></span>
-          <span id="gh-dlg-title" class="title-text">Tripcode / GitHub 身份绑定</span>
+          <span id="gh-dlg-title" class="title-text">Tripcode / GitHub 身份挂牌</span>
         </div>
         <button type="button" id="gh-dlg-close" class="win-cap-btn" aria-label="关闭">×</button>
       </div>
       <div class="win-dialog-body">
-        <p class="dlg-intro">绑定你的 GitHub 账号后，讨论串与回帖栏将展示你的 <strong>GitHub 头像与用户名</strong>（未绑定也可匿名跳转 GitHub 发帖）。</p>
+        <p class="dlg-intro">挂上你的 GitHub ID 后，揭示板与楼层区就会顶着你的 <strong>真实 GitHub 头像与用户名</strong>（懒得绑也可匿名跳转 GitHub 开喷）。</p>
         <div class="dlg-tabs" role="tablist" aria-label="登录方式">
-          <button type="button" role="tab" id="tab-handle" data-mode="handle" aria-selected="true">快捷绑定（GitHub 用户名）</button>
+          <button type="button" role="tab" id="tab-handle" data-mode="handle" aria-selected="true">快捷挂名（GitHub ID）</button>
           <button type="button" role="tab" id="tab-token" data-mode="token" aria-selected="false">令牌直发（GitHub Token）</button>
         </div>
 
@@ -402,9 +402,9 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
             <span>GitHub 用户名：</span>
             <input type="text" id="gh-handle-input" autocomplete="username" placeholder="例如 RedRea1ity" required>
           </label>
-          <p class="dlg-hint">无需密钥。将从 GitHub 公开接口拉取你的真实头像与用户名；发表反馈或回复时会自动填充内容并跳转到 GitHub 完成提交。</p>
+          <p class="dlg-hint">无需密钥。直接从 GitHub 公开接口拽你的真实头像与用户名；发串或回帖时自动帮你预填好内容并跳到 GitHub 提交。</p>
           <div class="dlg-actions">
-            <button type="submit" class="win-btn win-btn-primary">读取头像并绑定</button>
+            <button type="submit" class="win-btn win-btn-primary">读取头像并挂牌</button>
             <a class="win-btn" href="https://github.com/login" target="_blank" rel="noopener">前往 GitHub 登录 ↗</a>
           </div>
         </form>
@@ -416,9 +416,9 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
           </label>
           <label class="dlg-check">
             <input type="checkbox" id="gh-token-session" checked>
-            <span>仅保存在当前标签页会话（关闭浏览器自动清除，推荐）</span>
+            <span>仅保存在当前标签页会话（关浏览器自动销毁，推荐）</span>
           </label>
-          <p class="dlg-hint">令牌仅在本地浏览器直连 <code>api.github.com</code>，不会发送给任何第三方；支持在本页直接发新 Issue 与楼层回复。需要 <code>public_repo</code> 或 Issues 写权限。</p>
+          <p class="dlg-hint">令牌只在你本地浏览器直连 <code>api.github.com</code>，绝不经过第三方；支持在本页直接发新 Issue 与楼层对线。需要 <code>public_repo</code> 或 Issues 写权限。</p>
           <div class="dlg-actions">
             <button type="submit" class="win-btn win-btn-primary">验证并启用站内直发</button>
             <a class="win-btn" href="https://github.com/settings/tokens/new?scopes=public_repo&description=ProjectFerry-BBS" target="_blank" rel="noopener">创建 Token ↗</a>

@@ -103,30 +103,30 @@
   const toastEl = $('#board-toast');
   const QUIPS = {
     smug: [
-      '>导出 ferry_tl.tsv 自己手翻完标题画面，零额度直接重打包成功。',
-      '>有人工汉化就让正主先过河，卡戎只负责顶两天班。',
-      '>看啥看，24x24 点阵字库都给你现渲进 KNJ_ALL.KNJ 了，快去开船。'
+      '>be me，导出 ferry_tl.tsv 自己手翻完标题画面，零额度一键重打包成功。kino.',
+      '>别人熬夜翻的字我一个都不敢碰；有正主汉化就自我削除谢谢喵。',
+      '>24×24 点阵新字直接给你现渲写进 KNJ_ALL.KNJ 了，这把稳得一批。'
     ],
     panic: [
-      '>没备份原游戏目录直接点写回，结果老游戏光盘镜像当场红温冒烟……',
-      '>把 {LV_FN} 和控制码一起机翻了？恭喜，女主全程叫「□□」了。',
-      '>正在塞班/黑莓古董格式里捞 Shift-JIS 乱码，请勿拔出 3.5 寸软盘！'
+      '>没备份原游戏目录直接按写回，结果 1997 年老光盘镜像当场冒烟…… IT\'S SO OVER',
+      '>把 {LV_FN} 和控制码一起喂给机翻？恭喜，女主从头到尾都叫「□□」了。',
+      '>正在塞班/黑莓古董二进制里打捞 Shift-JIS 乱码，谁把我的 3.5 寸软盘拔了？！'
     ],
     shill: [
-      '>Watch Games Live：别光盯着看，拿上船票把你那盘吃灰老游戏拖进来测一遍。',
-      '>早期 Alpha 版不保证每台实机都开机认盘，副本试写完记得去揭示板报个信。',
-      '>已经适配 35 种奇怪引擎了，再敢往里塞格式作者就要在控制台念咒了。'
+      '>Watch Games Live：别只当视奸怪，拿着船票把你盘里那堆吃灰生肉拖进来测一遍。',
+      '>Alpha 测试版不保证每台古董实机都肯开机认盘，副本试写完速去 /bbs/ 报信。',
+      '>已经硬塞了 35 种奇异搞笑引擎进去了，作者半夜想起来哪台老古董还会继续塞。'
     ]
   };
   const BOARD_NOTES = {
-    ferry: { icon: 'smug', text: '>欢迎来到 /ferry/ 渡口发布所。先体检，再校对；先留原档，再上船。' },
-    app: { icon: 'shill', text: '>已切换至 /l10n/ 工作台筛选：覆盖通用视觉小说、独立游戏与复古主机。' },
-    bridge: { icon: 'smug', text: '>已切换至 /mc/ 桥接模组筛选：Forge 1.20.1 物品悬浮说明已实机验证。' },
-    pc98: { icon: 'panic', text: '>/pc98/ 提示：支持 .hdi/.fdi/.nhd 镜像并自带点阵字库修补，务必先复制副本！' },
-    symbian: { icon: 'panic', text: '>/symbian/ 提示：塞班 S60 与黑莓 .cod/.bar 仍缺大量实机验证，请备份后再打包。' },
-    saturn: { icon: 'shill', text: '>/saturn/ 提示：支持土星/PS1/PS2 .chd 与 N64 CRC 重算，可使用 Thingy .tbl 自定义码表。' },
-    bbs: { icon: 'smug', text: '>/bbs/ 揭示板已直连 GitHub Issues：绑定用户名即可挂头像盖楼。' },
-    rawbin: { icon: 'panic', text: '>/rawbin/ 提示：遇到冷门字库排序直接丢 Thingy .tbl + 相对搜索，先在副本上试写。' }
+    ferry: { icon: 'smug', text: '>/ferry/ 首页：先体检，再校对；先留原档，再上船，别逼卡戎下水捞人。' },
+    app: { icon: 'shill', text: '>/l10n/ 过滤已开：桌面端通用游戏黑作坊——视觉小说、独立游、掌机与复古镜像。' },
+    bridge: { icon: 'smug', text: '>/mc/ 过滤已开：Forge 1.20.1 物品悬浮提示已实机验明正身；聊天栏还在画饼。' },
+    pc98: { icon: 'panic', text: '>/pc98/ 电波区：.hdi/.fdi/.nhd 镜像 + 内置点阵字库修补，务必先复制副本！' },
+    symbian: { icon: 'panic', text: '>/symbian/ 停尸房：塞班 S60 与黑莓 .cod/.bar 缺实机验证，能打出包和能开机是两码事。' },
+    saturn: { icon: 'shill', text: '>/saturn/ 考古区：土星/PS1/PS2 .chd + N64 CIC 硬件 CRC 重算，冷门字库直接丢 Thingy .tbl。' },
+    bbs: { icon: 'smug', text: '>/bbs/ 匿名版已直连 GitHub Issues：挂上 GitHub ID 就能顶着头像跟作者对线。' },
+    rawbin: { icon: 'panic', text: '>/rawbin/ 盲扫禁区：单文件超过 64MB 或光盘镜像别往 rawbin 里丢，先用 Thingy .tbl 相对搜索。' }
   };
   const quipIdx = { smug: 0, panic: 0, shill: 0 };
 
@@ -165,20 +165,20 @@
     {
       cls: 'slide-2',
       marsey: 'panic',
-      title: 'WATCH GAMES LIVE // 动手前先备份原档！',
-      sub: '>没复制副本就原地覆写？卡戎马西猫已经在打捞你的存档了'
+      title: "IT'S SO OVER // 动手前不备份原档的后果",
+      sub: '>没复制副本就原地覆写？卡戎马西猫正在把你的存档和软盘一起捞起来'
     },
     {
       cls: 'slide-3',
       marsey: 'shill',
-      title: 'FERRY L10N // 35+ 奇异老引擎 × MC 整合包',
-      sub: '>PC-98 · Leaf LVNS3 · 土星/PS1/PS2 · N64 · 塞班 · 黑莓 · J2ME'
+      title: 'STOP PLAYING RAW KUSOGE // 35+ 邪典引擎上船',
+      sub: '>PC-98 · Leaf LVNS3 · 土星/PS1/PS2 · N64 · jvav · 塞班 · 黑莓'
     },
     {
       cls: 'slide-4',
       marsey: 'smug',
-      title: 'NO API? NO PROBLEM // 零额度双语表回录',
-      sub: '>先用「提取文本(自翻)」导出 ferry_tl.tsv，自己翻完标题再谈全篇'
+      title: 'ZERO TOKEN LOOP // 零额度双语表手翻回录 · BASED',
+      sub: '>先导出 ferry_tl.tsv 把标题画面改明白，没缺字没出框再谈全篇'
     }
   ];
   let slideIdx = 0;
@@ -230,9 +230,9 @@
   // --- Local WPD / rDrama-style Marsey Reaction Pills ---
   const REACT_KEY = 'ferry-marsey-reacts-v1';
   const REACT_DEFS = [
-    { id: 'ticket', marsey: 'shill', label: '发船票', base: 14 },
-    { id: 'panic', marsey: 'panic', label: '红温了', base: 5 },
-    { id: 'smug', marsey: 'smug', label: '已过河', base: 23 }
+    { id: 'ticket', marsey: 'shill', label: '发船票 BASED', base: 14 },
+    { id: 'panic', marsey: 'panic', label: '红温了 OVER', base: 5 },
+    { id: 'smug', marsey: 'smug', label: '已过河 KINO', base: 23 }
   ];
   function readReacts() {
     try { return JSON.parse(localStorage.getItem(REACT_KEY) || '{}'); } catch { return {}; }
@@ -298,7 +298,7 @@
     if (!chainEl) return;
     const catalog = chainEl.classList.toggle('is-catalog');
     viewToggle.setAttribute('aria-pressed', String(catalog));
-    viewToggle.textContent = catalog ? '[切换列表档案]' : '[切换图录 Catalog]';
+    viewToggle.textContent = catalog ? '[切回列表模式]' : '[切换图录 /catalog]';
   });
 
   document.querySelectorAll('.board-links a[data-board]').forEach(link => {
@@ -612,8 +612,8 @@
         outBtn.addEventListener('click', clearAuth);
         ops.append(writeBtn, switchBtn, outBtn);
       } else {
-        meta.append(el('strong', 'Anonymous（未绑定 GitHub Tripcode）'));
-        meta.append(el('small', '绑定 GitHub 账号或 Token 后，讨论串与回帖栏将显示你的 GitHub 头像与用户名。'));
+        meta.append(el('strong', 'Anonymous（无名路人 · 未绑定 GitHub Tripcode）'));
+        meta.append(el('small', '挂上 GitHub ID 或 Token 后，讨论串与回帖栏将展示你的 GitHub 头像与用户名。'));
         const loginBtn = el('button', '[绑定 GitHub 身份…]', 'win-btn');
         loginBtn.id = 'bbs-login-btn';
         loginBtn.type = 'button';
@@ -944,7 +944,7 @@
     if (repliesBox.dataset.loaded === '1') return;
     repliesBox.dataset.loaded = '1';
     if (!topic.comments) {
-      repliesBox.replaceChildren(el('div', '目前还没有跟帖回复，欢迎抢 2F 沙发。', 'replies-note'));
+      repliesBox.replaceChildren(el('div', '这串还没人搭理（0 replies），速抢 2F 沙发。', 'replies-note'));
       return;
     }
     repliesBox.replaceChildren(el('div', `正在接收 ${topic.comments} 条跟帖回复……`, 'replies-note'));
