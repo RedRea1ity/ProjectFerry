@@ -82,22 +82,28 @@
 
   // --- Theme Switcher ---
   const THEME_COLORS = {
-    wpl: '#141517',
+    tomorrow: '#141517',
     yotsuba: '#ffffee',
     'yotsuba-b': '#eef2ff',
     lain: '#0b0e0b'
   };
   const themeSelect = $('#theme-select');
   function applyTheme(theme) {
-    const next = THEME_COLORS[theme] ? theme : 'wpl';
+    const mapped = theme === 'wpl' ? 'tomorrow' : theme;
+    const next = THEME_COLORS[mapped] ? mapped : 'tomorrow';
     document.documentElement.dataset.theme = next;
     if (themeSelect) themeSelect.value = next;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', THEME_COLORS[next]);
     try { localStorage.setItem('ferry-theme', next); } catch {}
   }
-  applyTheme(document.documentElement.dataset.theme || 'wpl');
+  applyTheme(document.documentElement.dataset.theme || 'tomorrow');
   themeSelect?.addEventListener('change', () => applyTheme(themeSelect.value));
+
+  // --- Tap-to-Reveal 4chan Black-Bar Spoilers on Mobile ---
+  document.querySelectorAll('.spoiler').forEach(sp => {
+    sp.addEventListener('click', () => sp.classList.toggle('is-revealed'));
+  });
 
   // --- Board Toast & Marsey Sticker Quips ---
   const toastEl = $('#board-toast');
@@ -113,7 +119,7 @@
       '>正在塞班/黑莓古董二进制里打捞 Shift-JIS 乱码，谁把我的 3.5 寸软盘拔了？！'
     ],
     shill: [
-      '>Watch Games Live：别只当视奸怪，拿着船票把你盘里那堆吃灰生肉拖进来测一遍。',
+      '>/ferry/ 招工：别只当视奸怪，拿着船票把你盘里那堆吃灰生肉拖进来测一遍。',
       '>Alpha 测试版不保证每台古董实机都肯开机认盘，副本试写完速去 /bbs/ 报信。',
       '>已经硬塞了 35 种奇异搞笑引擎进去了，作者半夜想起来哪台老古董还会继续塞。'
     ]
@@ -123,10 +129,12 @@
     app: { icon: 'shill', text: '>/l10n/ 过滤已开：桌面端通用游戏黑作坊——视觉小说、独立游、掌机与复古镜像。' },
     bridge: { icon: 'smug', text: '>/mc/ 过滤已开：Forge 1.20.1 物品悬浮提示已实机验明正身；聊天栏还在画饼。' },
     pc98: { icon: 'panic', text: '>/pc98/ 电波区：.hdi/.fdi/.nhd 镜像 + 内置点阵字库修补，务必先复制副本！' },
+    jvav: { icon: 'shill', text: '>/jvav/ 功能机考古：纯标准库重建 .class CONSTANT_Utf8 常量池并同步改写 .jad 字节数。' },
     symbian: { icon: 'panic', text: '>/symbian/ 停尸房：塞班 S60 与黑莓 .cod/.bar 缺实机验证，能打出包和能开机是两码事。' },
     saturn: { icon: 'shill', text: '>/saturn/ 考古区：土星/PS1/PS2 .chd + N64 CIC 硬件 CRC 重算，冷门字库直接丢 Thingy .tbl。' },
-    bbs: { icon: 'smug', text: '>/bbs/ 匿名版已直连 GitHub Issues：挂上 GitHub ID 就能顶着头像跟作者对线。' },
-    rawbin: { icon: 'panic', text: '>/rawbin/ 盲扫禁区：单文件超过 64MB 或光盘镜像别往 rawbin 里丢，先用 Thingy .tbl 相对搜索。' }
+    rawbin: { icon: 'panic', text: '>/rawbin/ 盲扫禁区：单文件超过 64MB 或光盘镜像别往 rawbin 里丢，先用 Thingy .tbl 相对搜索。' },
+    kusoge: { icon: 'smug', text: '>/kusoge/ 电波老游收容所：专门拯救汉化组永远不会开坑的那一万部奇异搞笑生肉。' },
+    bbs: { icon: 'smug', text: '>/bbs/ 匿名版已直连 GitHub Issues：挂上 GitHub ID 就能顶着头像跟作者对线。' }
   };
   const quipIdx = { smug: 0, panic: 0, shill: 0 };
 
@@ -1070,14 +1078,14 @@
     const statusEl = $('#catalog-status');
     if (statusEl) {
       statusEl.textContent =
-        (rs.status === 'fulfilled' ? '已与 GitHub 发行目录同步' : `发行目录暂未连通，显示 ${snapshot.when} 随盘存档`) +
-        (ms.status === 'fulfilled' ? '' : '；README 使用随盘摘录');
+        (rs.status === 'fulfilled' ? '已与 GitHub 发行目录同步' : `发行目录暂未连通，显示 ${snapshot.when} 本地快照`) +
+        (ms.status === 'fulfilled' ? '' : '；README 使用本地摘录');
     }
   }
 
   refresh().catch(() => {
     const statusEl = $('#catalog-status');
-    if (statusEl) statusEl.textContent = '暂未完成同步，显示随盘存档';
+    if (statusEl) statusEl.textContent = '暂未完成同步，显示本地快照';
   });
 
   // --- Visitor Counter (Vercount JSON API, zero third-party script) ---

@@ -1,4 +1,5 @@
 :root,
+html[data-theme="tomorrow"],
 html[data-theme="wpl"] {
   --bg: #141517;
   --bg-alt: #1b1d22;
@@ -286,6 +287,33 @@ summary:hover {
   font-size: 12px;
 }
 
+/* 4chan Black-Bar Spoiler */
+.spoiler {
+  background: #000000;
+  color: #000000;
+  padding: 0 4px;
+  cursor: help;
+  border: 1px dotted #333333;
+}
+
+.spoiler:hover,
+.spoiler:focus,
+.spoiler.is-revealed {
+  color: #ffde7a;
+}
+
+.chaos-stats {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 4px 10px;
+  background: var(--well-bg);
+  border: 1px dashed var(--post-border);
+  font: 700 11px/1.3 Consolas, "Microsoft YaHei", monospace;
+  color: var(--crimson);
+}
+
 /* Charon-Marsey Sticker Strip */
 .marsey-strip {
   display: flex;
@@ -315,8 +343,12 @@ summary:hover {
   border-color: var(--crimson);
 }
 
-.fx-on .marsey-card:hover img {
-  transform: translateY(-2px) rotate(-3deg);
+.fx-on .marsey-card:nth-child(odd):hover img {
+  transform: translateY(-2px) rotate(-4deg);
+}
+
+.fx-on .marsey-card:nth-child(even):hover img {
+  transform: translateY(-2px) rotate(4deg);
 }
 
 .marsey-card img {
@@ -914,6 +946,19 @@ footer p {
 footer p small {
   color: var(--muted);
   font-size: 11.5px;
+}
+
+.micro-badges {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.micro-badges span {
+  padding: 2px 5px;
+  background: var(--well-bg);
+  border: 1px solid var(--crimson);
+  color: var(--ink);
+  font: 700 10px/1.2 Consolas, monospace;
 }
 
 .hit-item {

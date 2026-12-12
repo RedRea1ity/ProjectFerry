@@ -95,33 +95,36 @@
   border: 1px solid #444;
 }
 
-/* Hidden Multi-Click Chibi CD Easter Egg */
+/* Innocent Pixel-Framed Emblem (Hidden Multi-Click Easter Egg) */
 .disc-trigger {
   position: relative;
-  width: 88px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
+  width: 52px;
+  height: 52px;
+  padding: 4px;
+  border: 1px solid var(--post-border);
+  background: var(--well-bg);
   cursor: pointer;
-  display: block;
-  line-height: 0;
+  display: grid;
+  place-items: center;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
 }
 
+.disc-trigger:hover {
+  border-color: var(--crimson);
+}
+
 .cover-disc {
   display: block;
-  width: 88px;
-  height: 88px;
+  width: 40px;
+  height: 40px;
   pointer-events: none;
-  filter: drop-shadow(2px 3px 4px rgba(0, 0, 0, 0.5));
 }
 
 .fx-on .disc-trigger:hover .cover-disc {
-  transform: rotate(12deg);
-  transition: transform 0.2s steps(4, end);
+  transform: rotate(-8deg) scale(1.06);
+  transition: transform 0.15s steps(3, end);
 }
 
 /* Click-to-Expand Imageboard Thumbnails */

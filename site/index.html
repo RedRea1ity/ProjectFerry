@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="wpl">
+<html lang="zh-CN" data-theme="tomorrow">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#141517">
-  <meta name="description" content="红现实的摆渡计划地下发布所 (/ferry/ · Watch Games Live)。生肉急救黑作坊：下载桌面汉化工作台，翻阅历代黑历史，在渡口匿名版吹水报错。">
-  <title>/ferry/ - 摆渡计划 · Watch Games Live (生肉急救停尸房 / 汉化黑作坊)</title>
+  <meta name="description" content="红现实的摆渡计划地下发布所 (/ferry/)。奇异搞笑生肉急救黑作坊：下载桌面汉化工作台，翻阅历代黑历史，在地下匿名版吹水报错。">
+  <title>/ferry/ - 摆渡计划 · 奇异搞笑生肉汉化匿名版</title>
   <link rel="icon" href="./ferry-icon.png">
-  <script>try{var t=localStorage.getItem('ferry-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <script>try{var t=localStorage.getItem('ferry-theme');if(t==='wpl')t='tomorrow';if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
   <link rel="stylesheet" href="./src/depot.css">
 </head>
 <body id="top">
@@ -17,28 +17,30 @@
     <div class="board-links">
       <span class="nav-brackets">[</span>
       <a href="#top" data-board="ferry" title="回到板块首页">/ferry/</a> /
-      <a href="#archive" data-board="app" title="筛选桌面工作台">/l10n/</a> /
+      <a href="#archive" data-board="app" title="筛选桌面本体">/l10n/</a> /
       <a href="#archive" data-board="bridge" title="筛选 MC 桥接模组">/mc/</a> /
       <a href="#notebook" data-board="pc98" title="PC-98 / 古董磁盘镜像">/pc98/</a> /
+      <a href="#notebook" data-board="jvav" title="J2ME 功能机 jvav">/jvav/</a> /
       <a href="#notebook" data-board="symbian" title="塞班 / 黑莓 / 诺基亚">/symbian/</a> /
       <a href="#notebook" data-board="saturn" title="土星 / PS1 / PS2 / N64">/saturn/</a> /
-      <a href="#forum" data-board="bbs" title="GitHub Issues 匿名吹水版">/bbs/</a> /
-      <a href="#notebook" data-board="rawbin" title="原始二进制与自翻码表">/rawbin/</a>
+      <a href="#notebook" data-board="rawbin" title="原始二进制与自翻码表">/rawbin/</a> /
+      <a href="#notebook" data-board="kusoge" title="奇异搞笑电波老游">/kusoge/</a> /
+      <a href="#forum" data-board="bbs" title="GitHub Issues 匿名吹水版">/bbs/</a>
       <span class="nav-brackets">]</span>
     </div>
     <div class="board-right">
-      <a href="#player">[阴间电台]</a>
-      <a href="#downloads">[搞快点下载]</a>
-      <a href="#archive">[历代黑历史]</a>
+      <a href="#player">[阴间BGM]</a>
+      <a href="#downloads">[提货]</a>
+      <a href="#archive">[黑历史]</a>
       <a href="#forum">[匿名吹水]</a>
-      <a href="https://github.com/RedRea1ity/ProjectFerry" target="_blank" rel="noopener">[源码仓库 ↗]</a>
+      <a href="https://github.com/RedRea1ity/ProjectFerry" target="_blank" rel="noopener">[源码 ↗]</a>
       <label class="theme-picker">
         <span>Style:</span>
         <select id="theme-select" aria-label="切换论坛配色主题">
-          <option value="wpl">WPL Dark (Watch Games Live / 暗网风)</option>
-          <option value="yotsuba">4ch Yotsuba (/b/ 经典尸肉黄)</option>
-          <option value="yotsuba-b">4ch Yotsuba B (/g/ 典中典蓝白)</option>
-          <option value="lain">8ch /rawbin/ (Lain 电波绿屏)</option>
+          <option value="tomorrow">8ch Tomorrow (/ferry/ 深夜暗板)</option>
+          <option value="yotsuba">4ch Yotsuba (/b/ 经典肉色)</option>
+          <option value="yotsuba-b">4ch Yotsuba B (/g/ 经典蓝白)</option>
+          <option value="lain">8ch /lain/ (电波绿屏)</option>
         </select>
       </label>
     </div>
@@ -53,61 +55,68 @@
           <span class="banner-hint" id="banner-hint">[BANNER 1/4 · CLICK TO CYCLE]</span>
         </button>
 
-        <button class="disc-trigger" type="button" disabled aria-label="播放光盘隐藏音轨" aria-haspopup="dialog" aria-controls="bonus-track" title="收藏 CD">
-          <img draggable="false" class="cover-disc" src="./ferry-chibi-disc.webp" width="512" height="512" alt="FERRY POST 收藏 CD 盘面：戴 L10N 方形发卡、穿水色宽袖外套的 Q 版卡戎">
+        <button class="disc-trigger" type="button" disabled aria-label="摆渡图标" aria-haspopup="dialog" aria-controls="bonus-track" title="/ferry/">
+          <img draggable="false" class="cover-disc" src="./ferry-icon.png" width="256" height="256" alt="ProjectFerry 图标">
         </button>
       </div>
 
       <div class="board-title-block">
-        <p class="board-kicker">WATCH GAMES LIVE (WPL) // UNMODERATED KUSOGE L10N DOCK // NO MOJIBAKE</p>
+        <p class="board-kicker">/ferry/ :: 4CH/8CH STYLE :: UNMODERATED KUSOGE L10N DOCK</p>
         <h1 id="title">/ferry/ - 摆渡计划</h1>
-        <p class="motto">人无语言则茫然无依，故为摆渡。 <span class="motto-sub">· Where words fail, we ferry. [LURK MOAR // 没备份炸档的滚去哭]</span></p>
+        <p class="motto">人无语言则茫然无依，故为摆渡。 <span class="motto-sub">· Where words fail, we ferry.</span> <span class="spoiler" tabindex="0">（其实是因为电脑里一万个奇异搞笑生肉没人翻）</span></p>
+      </div>
+
+      <div class="chaos-stats" aria-label="站点状态梗栏">
+        <span>[ENGINES: 35+ 邪典引擎]</span>
+        <span>[BUILD: ALPHA/随时炸膛]</span>
+        <span>[SANITY: 0%]</span>
+        <span>[MOJIBAKE: CRITICAL]</span>
       </div>
 
       <div class="marsey-strip" role="group" aria-label="卡戎版马西猫社区表情贴纸">
         <button type="button" class="marsey-card" data-marsey-btn="smug">
           <img data-marsey="smug" src="./marsey-charon-smug.webp" width="320" height="320" alt="橙白卡戎马西猫：得意斜眼抱着木船桨">
-          <span>:charon-smug:</span>
+          <span>:marsey_oar:</span>
           <small>自翻过河 · BASED</small>
         </button>
         <button type="button" class="marsey-card" data-marsey-btn="panic">
           <img data-marsey="panic" src="./marsey-charon-panic.webp" width="320" height="320" alt="橙白卡戎马西猫：瀑布蓝泪大哭抓着冒烟软盘">
-          <span>:charon-mojibake:</span>
-          <small>炸档红温 · IT'S OVER</small>
+          <span>:marsey_boom:</span>
+          <small>炸档红温 · OVER</small>
         </button>
         <button type="button" class="marsey-card" data-marsey-btn="shill">
           <img data-marsey="shill" src="./marsey-charon-shill.webp" width="320" height="320" alt="橙白卡戎马西猫：死鱼眼递出渡船船票">
-          <span>:charon-ticket:</span>
+          <span>:marsey_getin:</span>
           <small>速速上船 · GET IN</small>
         </button>
       </div>
     </header>
 
-    <section class="blotter-bar" aria-label="站务黑板与版本广播">
+    <section class="blotter-bar" aria-label="站务大字报与版本广播">
       <div class="strip">
-        <span class="strip-label"><i aria-hidden="true"></i> BLOTTER / 大字报</span>
+        <span class="strip-label"><i aria-hidden="true"></i> ■ /ferry/ 大字报 · BLOTTER</span>
         <div class="ticker" role="region" aria-label="真实版本更新滚动广播">
           <div id="broadcast-track" class="ticker-track"><!-- broadcast-items --></div>
         </div>
       </div>
       <div class="board-rules">
-        <p class="rule-alert">[!] <strong>[WATCH GAMES LIVE 生存守则]</strong> 本站纯静态直连 GitHub Releases &amp; Issues，无后台无免责；Alpha 早期实验版主打一个「能跑就行，炸了随缘」，<strong>动手前不备份原档和存档的，出事卡戎连人带盘一起沉河</strong>。</p>
-        <p class="rule-warn">[!] 严禁智熄操作：别把 API 密钥、<code>ferry_config.json</code> 或整部商业生肉贴进公共揭示板（贴了直接全网开盒免费用）；报错请甩版本号 + 引擎 + 脱敏检测报告，别只发一句「打不开救命」。</p>
-        <p id="board-toast" class="board-toast" role="status" aria-live="polite">&gt;be me，2026 年还在硬啃 1997 年无汉化生肉电波老游 // 点上面三只卡戎马西猫或板块简称，听听渡口今天的发癫播报。</p>
+        <p class="rule-alert">[!] 本站无后台无审核无免责，纯静态直连 GitHub Releases &amp; Issues；Alpha 版主打「能跑就行，炸了随缘」，不备份原档直接写回炸了的 <span class="spoiler" tabindex="0">请自行拎着坏档跳进冥河，卡戎不负责捞</span>。</p>
+        <p class="rule-warn">[!] 严禁智熄操作：别把 API 密钥、<code>ferry_config.json</code> 或整部商业生肉贴进公共揭示板（贴了直接全网公用）；报错请甩版本号 + 引擎 + 脱敏报告，<span class="spoiler" tabindex="0">只发一句「打不开救命」的直接喂马西猫</span>。</p>
+        <p id="board-toast" class="board-toast" role="status" aria-live="polite">&gt;be me，2026 年还在硬啃 1997 年无汉化电波老游 (ﾟ∀。) 点上面三只卡戎马西猫或板块简称听发癫播报。</p>
       </div>
     </section>
 
     <section class="disc-deck" aria-labelledby="deck-title" id="player">
       <div class="deck-library">
-        <h2 id="deck-title"><small aria-hidden="true">FERRY RADIO // 深夜电波</small>渡口阴间电台</h2>
+        <h2 id="deck-title"><small aria-hidden="true">FERRY // BGM_BOX</small>电波播放器</h2>
         <label for="deck-list">曲目</label>
         <select id="deck-list">
           <option value="./media/weather-night.mp3">The Greatest Bits — Wii Weather Forecast Channel (Night) (Instrumental)</option>
         </select>
-        <button id="deck-add" type="button" hidden>＋ 塞入本地曲子</button>
+        <button id="deck-add" type="button" hidden>＋ 塞入本地音频</button>
         <input id="deck-files" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac,.opus" multiple hidden>
       </div>
-      <audio id="deck-audio" aria-label="随身听播放控制" controls preload="none" src="./media/weather-night.mp3"></audio>
+      <audio id="deck-audio" aria-label="电波播放器控制" controls preload="none" src="./media/weather-night.mp3"></audio>
       <small id="deck-message" role="status"></small>
     </section>
 
@@ -137,10 +146,10 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
     </template>
 
     <main>
-      <!-- Sticky Thread #1: Download OP + Opening Guide Reply + Dev Notes Reply -->
+      <!-- Sticky Thread #1: Download OP + Chaotic Replies -->
       <section class="thread-section" id="downloads" aria-labelledby="dl-title">
         <div class="section-bar">
-          <span class="chapter">THREAD No.00001 // PINNED &amp; ARCHIVED</span>
+          <span class="chapter">THREAD No.00001 // PINNED &amp; LOCKED</span>
           <h2 id="dl-title">置顶发车串 · 拿了就跑（别忘备份）</h2>
           <div class="dashes"></div>
         </div>
@@ -168,17 +177,17 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
             <div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
-                <strong class="ib-subject">开盘须知 / READ THIS OR GET FILTERED</strong>
+                <strong class="ib-subject">防炸必看 / READ THIS OR GET FILTERED</strong>
                 <span class="ib-name">Anonymous</span>
-                <span class="ib-poster-id">(ID: L10N-001)</span>
+                <span class="ib-poster-id">(ID: 7F3A9C)</span>
                 <span class="ib-postno">No.00002</span>
               </div>
               <ol class="tracks">
                 <li>
                   <b>01</b>
                   <div>
-                    <strong>通用生肉急救线（手翻零额度可走）</strong>
-                    <p>先把游戏目录复制一份出来，点检测看能不能读、能不能写回。先把标题画面的「はじめから」导出成 <code>ferry_tl.tsv</code> 手改成「新游戏」试刷回去，进游戏确认没变「□□」再谈那几万句告白。控制码和占位符别顺手翻了！</p>
+                    <strong>通用生肉急救线（零额度手翻可走）</strong>
+                    <p>先把游戏目录复制一份副本，点检测看能不能读、能不能写回。拿标题画面「はじめから」导出 <code>ferry_tl.tsv</code> 手改成「新游戏」试刷回去，进游戏确认没变「□□」再去翻那几万句告白。控制码和占位符别顺手翻了！</p>
                   </div>
                 </li>
                 <li>
@@ -192,7 +201,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                   <b>03</b>
                   <div>
                     <strong>不动原档保平安（严肃警告）</strong>
-                    <p>作者人不在家里老机器堆旁边，这堆 Alpha 测试版全凭单元测试和古董文件格式硬顶。老电脑、掌机、塞班黑莓能打出包和实机肯开机认它不是一回事。<span class="greentext">&gt;没备份炸档的自己提单程船票，卡戎不负责打捞青春</span></p>
+                    <p>作者人不在家里老机器堆旁边，这堆 Alpha 测试版全凭单元测试和古董文件格式硬顶。老电脑、掌机、塞班黑莓能打出包和实机肯开机认它不是一回事。<span class="greentext">&gt;没备份炸档的</span> <span class="spoiler" tabindex="0">自己提单程船票，卡戎不负责打捞青春</span></p>
                   </div>
                 </li>
               </ol>
@@ -203,7 +212,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
             <div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
-                <strong class="ib-subject">随盘手记 · 从方块世界一路狂飙到古董电波游</strong>
+                <strong class="ib-subject">作者发癫自白 / SCHIZO DEVLOG</strong>
                 <span class="ib-name">Charon</span>
                 <span class="ib-capcode">!!L10N-BOT</span>
                 <span class="ib-postno">No.00003</span>
@@ -229,10 +238,30 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
               <p class="notebook-copy">本质是个非科班人员拿 AI 硬搓出来的工具：本来只想给 MC 整合包补中文，后来想起盘里躺着一万个没人碰的奇异搞笑老游戏，干脆把吉里吉里、RPG Maker、Godot、Leaf LVNS3、PC-98 磁盘、土星/PS1/PS2 光盘以至 <code>jvav</code> 功能机、塞班、黑莓一股脑全塞进来了。注：塞班黑莓安卓指的是桌面端能拆这些镜像包，不是叫你在诺基亚 N95 上装本软件。</p>
               <p class="greentext">&gt;顺带一提，这页本来上课水作业就想走 4chan 超——级混乱风，中间生出多余感情改了 Win9x，现在兜兜转转终于还是发配回地下匿名版了。we are so back.</p>
               <details class="excerpt">
-                <summary>[展开本版 README 碎碎念摘录]</summary>
+                <summary>[展开 README 碎碎念摘录]</summary>
                 <div id="readme-notes"><!-- readme-notes --></div>
               </details>
-              <a class="doclink" href="https://github.com/RedRea1ity/ProjectFerry#readme" target="_blank" rel="noopener">[读完整说明书 / RTFM ↗]</a>
+              <a class="doclink" href="https://github.com/RedRea1ity/ProjectFerry#readme" target="_blank" rel="noopener">[RTFM / 完整说明书 ↗]</a>
+            </div>
+          </article>
+
+          <article class="ib-reply" aria-label="全平台黑名单点名">
+            <div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
+            <div class="reply-card">
+              <div class="ib-post-head">
+                <strong class="ib-subject">目前已塞进去的奇怪格式清单 / ROLL CALL</strong>
+                <span class="ib-name">Anonymous</span>
+                <span class="ib-poster-id">(ID: KUS0GE)</span>
+                <span class="ib-postno">No.00004</span>
+              </div>
+              <p class="post-text"><span class="greentext">&gt;&gt;No.00003</span>
+<span class="greentext">&gt;PC-98 .hdi/.fdi/.nhd (自带点阵字库修补)</span>
+<span class="greentext">&gt;Leaf LVNS3 (1997 原版 To Heart 等 .mdf/.iso + 24×24 点阵渲染)</span>
+<span class="greentext">&gt;土星 Saturn / PS1 / PS2 .chd 扇区回写 + N64 CIC 硬件 CRC 重算</span>
+<span class="greentext">&gt;Symbian .sis/.sisx + BlackBerry .cod/.bar + J2ME "jvav" .jar</span>
+<span class="greentext">&gt;Unity / UE4-5 / Godot / KRKR / Ren'Py / RPGMaker / AGS / Flash / Ink</span>
+<span class="greentext">&gt;Minecraft 1.20.1 Forge 资源包 + 零 Mixin 桥接</span>
+<span class="spoiler" tabindex="0">作者放假回家翻老硬盘库存，保不齐哪天半夜又往里塞十个冷门平台</span></p>
             </div>
           </article>
         </div>
@@ -242,7 +271,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
       <section class="band archive" id="archive" aria-labelledby="arc-title">
         <div class="section-bar">
           <span class="chapter">/ferry/catalog</span>
-          <h2 id="arc-title">历代版本更新链 · 赛博考古档案</h2>
+          <h2 id="arc-title">历代版本黑历史 · 赛博考古档案</h2>
           <div class="dashes"></div>
         </div>
         <div class="archive-intro">
@@ -250,8 +279,8 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
           <div class="archive-controls">
             <div id="filters" class="filters" hidden role="group" aria-label="筛选版本">
               <button type="button" data-pick="all" aria-pressed="true">[全部黑历史]</button>
-              <button type="button" data-pick="app" aria-pressed="false">[桌面工作台]</button>
-              <button type="button" data-pick="bridge" aria-pressed="false">[MC 桥接模组]</button>
+              <button type="button" data-pick="app" aria-pressed="false">[桌面本体]</button>
+              <button type="button" data-pick="bridge" aria-pressed="false">[MC 桥接]</button>
             </div>
             <button type="button" id="view-toggle" class="ib-btn" aria-pressed="false">[切换图录 /catalog]</button>
           </div>
@@ -261,7 +290,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
           <p id="archive-empty" hidden>这条线上还没有公开发行。</p>
         </div>
         <p class="sync-status">
-          <span id="catalog-status" role="status">随盘目录 · <!-- snapshot-date --></span> ·
+          <span id="catalog-status" role="status">本地快照 · <!-- snapshot-date --></span> ·
           <a href="https://github.com/RedRea1ity/ProjectFerry/releases" target="_blank" rel="noopener">[去 GitHub Releases 看全部发版 ↗]</a>
         </p>
       </section>
@@ -270,7 +299,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
       <section class="band forum" id="forum" aria-labelledby="bbs-title">
         <div class="section-bar">
           <span class="chapter">/ferry/bbs</span>
-          <h2 id="bbs-title">渡口地下揭示板 · GitHub Issues 实时镜像</h2>
+          <h2 id="bbs-title">渡口地下匿名版 · GitHub Issues 实时镜像</h2>
           <div class="dashes"></div>
         </div>
 
@@ -289,7 +318,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
               <span class="avatar-box avatar-guest" aria-hidden="true">?</span>
               <div class="bbs-user-meta">
                 <strong>Anonymous（无名路人 · 未绑定 GitHub Tripcode）</strong>
-                <small>绑定 GitHub 账号或 Token 后，你的发帖与楼层回复将展示真实 GitHub 头像与用户名。</small>
+                <small>挂上 GitHub ID 或 Token 后，讨论串与回帖栏将展示你的真实 GitHub 头像与用户名。</small>
               </div>
             </div>
             <div class="bbs-user-ops">
@@ -338,11 +367,17 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
     <footer>
       <div class="status-cell status-brand">
-        <div class="banner88" aria-hidden="true"><span>/f/</span><b>摆渡计划<small>WPL·FERRY</small></b></div>
+        <div class="banner88" aria-hidden="true"><span>/f/</span><b>摆渡计划<small>4CH·8CH</small></b></div>
         <p>
-          <strong>/ferry/ · Watch Games Live 渡口发布所</strong><br>
+          <strong>/ferry/ · ProjectFerry 地下发布所</strong><br>
           <small>NO WARRANTY. All trademarks belong to their respective owners. 动手前先备份原档，炸档卡戎只负责递单程船票。</small>
         </p>
+      </div>
+      <div class="status-cell micro-badges" aria-hidden="true">
+        <span>[/f/ FERRY]</span>
+        <span>[35+ ENGINES]</span>
+        <span>[BACKUP OR CRY]</span>
+        <span>[MARSEY POWERED]</span>
       </div>
       <div class="status-cell status-counter" id="visit-counter" aria-live="polite" title="本站访客人数与总访问量统计">
         <span class="hit-item">LURKERS/UV <b id="visit-uv" class="hit-lcd">------</b></span>
@@ -360,9 +395,9 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
       <header class="bonus-bar titlebar">
         <div class="titlebar-left">
           <span class="title-icon" aria-hidden="true"></span>
-          <h2 id="bonus-title" class="title-text">[SPOILER] /cd-bonus/ - 隐藏音轨</h2>
+          <h2 id="bonus-title" class="title-text">[SPOILER] /secret/ - 隐藏发癫彩蛋</h2>
         </div>
-        <form method="dialog"><button type="submit" class="win-cap-btn" aria-label="关闭隐藏音轨" autofocus>×</button></form>
+        <form method="dialog"><button type="submit" class="win-cap-btn" aria-label="关闭隐藏彩蛋" autofocus>×</button></form>
       </header>
       <div class="bonus-body">
         <div class="bonus-screen">
