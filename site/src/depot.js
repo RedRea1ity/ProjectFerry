@@ -127,27 +127,27 @@
   const toastEl = $('#board-toast');
   const QUIPS = {
     smug: [
-      '>be me，导出 ferry_tl.tsv 自己手翻完标题画面，零额度一键重打包成功。kino.',
+      '>be me，导出 ferry_tl.tsv 自己手翻完标题画面，零额度一键重打包成功。kino. 这把稳了，8u 别来抢 2L。',
       '>别人熬夜翻的字我一个都不敢碰；有正主汉化就自我削除谢谢喵。',
       '>24×24 点阵新字直接给你现渲写进 KNJ_ALL.KNJ 了，这把稳得一批。'
     ],
     panic: [
-      '>没备份原游戏目录直接按写回，结果 1997 年老光盘镜像当场冒烟…… IT\'S SO OVER',
+      '>没备份原游戏目录直接按写回，结果 1997 年老光盘镜像当场冒烟…… IT\'S SO OVER，鉴定为典中典',
       '>把 {LV_FN} 和控制码一起喂给机翻？恭喜，女主从头到尾都叫「□□」了。',
       '>正在塞班/黑莓古董二进制里打捞 Shift-JIS 乱码，谁把我的 3.5 寸软盘拔了？！'
     ],
     shill: [
-      '>/ferry/ 招工：别只当视奸怪，拿着船票把你盘里那堆吃灰生肉拖进来测一遍。',
+      '>/ferry/ 招工：别只当视奸怪，拿船票把盘里吃灰生肉拖进来测一遍，插眼等更，楼主别太监。',
       '>Alpha 测试版不保证每台古董实机都肯开机认盘，副本试写完速去 /bbs/ 报信。',
       '>已经硬塞了 35 种奇异搞笑引擎进去了，作者半夜想起来哪台老古董还会继续塞。'
     ]
   };
   const BOARD_NOTES = {
-    index: { icon: 'shill', text: '>/index/ 分部总目录已展开：摆渡主推在楼上领船票，另外三摊烂活按真实 README 排队。' },
-    scipnet: { icon: 'smug', text: '>/scipnet/ RAISA 终端：13 个语言站 × 17 个分部解耦，正经读档，别在群里发癫。' },
-    alison: { icon: 'panic', text: '>/alison/ Keter 级收容失效：双主线独立发版，切板前先确认精神抗性够不够。' },
-    bzzip: { icon: 'shill', text: '>/bzzip/ 蜜蜂整蛊分部：没有 Release 只有源码，别拿毕业论文压，真的会坏。' },
-    ferry: { icon: 'smug', text: '>/ferry/ 首页：先体检，再校对；先留原档，再上船，别逼卡戎下水捞人。' },
+    index: { icon: 'shill', text: '>【吧务】/index/ 分部总目录已展开：主推在 1L 领船票，另外三摊按各自 README 排队，别串台（典）。' },
+    scipnet: { icon: 'smug', text: '>【RAISA 档案摘录】/scipnet/ 已归档：13 语言站 × 17 分部解耦，Level 3 权限，别在群里发癫，访问记录已保存 [数据删除]。' },
+    alison: { icon: 'panic', text: '>【访谈 2565-K】/alison/ 台面下双线互殴：轨言轨语占 2 席、艾莉森 1 席。现在还不是说的时候。' },
+    bzzip: { icon: 'shill', text: '>【SCP-3045 特殊收容措施】/bzzip/ 与 /scipnet/ 同属基金会；严禁用于任何直接提及蜜蜂的媒体文件，别拿毕业论文压。' },
+    ferry: { icon: 'smug', text: '>/ferry/ 1L：先体检再校对，先留原档再上船，别逼卡戎下水捞人（不备份的原帖直接沉）。' },
     app: { icon: 'shill', text: '>/l10n/ 过滤已开：桌面端通用游戏黑作坊——视觉小说、独立游、掌机与复古镜像。' },
     bridge: { icon: 'smug', text: '>/mc/ 过滤已开：Forge 1.20.1 物品悬浮提示已实机验明正身；聊天栏还在画饼。' },
     pc98: { icon: 'panic', text: '>/pc98/ 电波区：.hdi/.fdi/.nhd 镜像 + 内置点阵字库修补，务必先复制副本！' },
@@ -156,7 +156,7 @@
     saturn: { icon: 'shill', text: '>/saturn/ 考古区：土星/PS1/PS2 .chd + N64 CIC 硬件 CRC 重算，冷门字库直接丢 Thingy .tbl。' },
     rawbin: { icon: 'panic', text: '>/rawbin/ 盲扫禁区：单文件超过 64MB 或光盘镜像别往 rawbin 里丢，先用 Thingy .tbl 相对搜索。' },
     kusoge: { icon: 'smug', text: '>/kusoge/ 电波老游收容所：专门拯救汉化组永远不会开坑的那一万部奇异搞笑生肉。' },
-    bbs: { icon: 'smug', text: '>/bbs/ 匿名版可切换四个分部：挂上 GitHub ID 就能顶着头像跟作者（或值班机器人）对线。' }
+    bbs: { icon: 'smug', text: '>/bbs/ 匿名版可切四个分部对线，挂 GitHub ID 顶着头像跟机器人对线；别拿换板当换马甲，一眼丁真。' }
   };
   const quipIdx = { smug: 0, panic: 0, shill: 0 };
 
@@ -1005,7 +1005,7 @@
       repliesBox.replaceChildren(frag);
     } catch {
       repliesBox.dataset.loaded = '0';
-      repliesBox.replaceChildren(el('div', '回复加载失败，可直接点击下方按钮前往 GitHub 查看完整讨论。', 'replies-note'));
+      repliesBox.replaceChildren(el('div', '楼层加载寄了，直接去 GitHub 原站翻，别在这儿干等（吧务不管）。', 'replies-note'));
     }
   }
 
@@ -1013,7 +1013,7 @@
     const state = $('#forum-state');
     const box = $('#threads');
     if (!state || !box) return;
-    state.textContent = `正在同步 ${BOARDS[activeBoard].label} 揭示板讨论串……`;
+    state.textContent = `正在从 ${BOARDS[activeBoard].label} 捞帖（吧务已撤，机器人代劳）……`;
     try {
       let topics = [];
       for (let page = 1; topics.length < 8; page++) {
@@ -1064,10 +1064,10 @@
       }
       box.replaceChildren(frag);
       state.textContent = topics.length
-        ? `已同步最近更新的 ${Math.min(topics.length, 8)} 个讨论串（点击展开楼层、引用 >>XF 与马西猫表态）`
-        : '目前还没有主题，可以点击上方「＋ Start a Thread / 开新串」发第一帖。';
+        ? `已捞到最近更新的 ${Math.min(topics.length, 8)} 串（点开看楼层、>>引用、马西猫表态）。别在主贴下面刷楼，去对应串里对线`
+        : '目前 0 帖，点上方「＋ 开新串 / 占 1L」发第一帖，插眼等更。';
     } catch {
-      state.textContent = '暂时读不到帖子（可能是网络受限或接口限流）。可直接前往 GitHub Issues 查看与反馈。';
+      state.textContent = '读不到帖子（网络受限或接口限流，急也没用）。可直接去 GitHub Issues 对线。';
     }
   }
 
@@ -1107,7 +1107,7 @@
 
   if (isOnline) refresh().catch(() => {
     const statusEl = $('#catalog-status');
-    if (statusEl) statusEl.textContent = '暂未完成同步，显示本地快照';
+    if (statusEl) statusEl.textContent = '没同步上，退回本地快照，8u 先凑合看';
   });
 
   // --- /index/ release sync: keep the other three boards' download buttons honest ---
@@ -1137,7 +1137,8 @@
         const a = assets.find(x => hint && x.name.includes(hint)) || assets[0];
         if (!a) continue;
         node.href = `https://github.com/RedRea1ity/${repo}/releases/download/${encodeURIComponent(r.tag_name)}/${encodeURIComponent(a.name)}`;
-        node.textContent = `↓ 提货 ${r.tag_name} · ${a.name} (${(Number(a.size) / 1048576).toFixed(2)} MiB)`;
+        const verb = { 'SCiPNET': '↓ 调档', 'alison-vs-kiseki': '↓ 领收容物', 'bzzip': '↓ 领源码' }[repo] || '↓ 提货';
+        node.textContent = `${verb} ${r.tag_name} · ${a.name} (${(Number(a.size) / 1048576).toFixed(2)} MiB)`;
       }
     }));
   }
@@ -1149,13 +1150,13 @@
       btn.setAttribute('aria-pressed', String(btn.dataset.bbsBoard === activeBoard));
     });
     const title = $('#bbs-board-title');
-    if (title) title.textContent = `BOARD: ${b.label} — 吹水 / 报错 / 赛博求救串 (所有发帖实时写进该仓库 GitHub Issues)`;
+    if (title) title.textContent = `BOARD: ${b.label} — 灌水 / 对线 / 赛博求救串 (发帖直接写进该仓库 Issues，删帖别找吧务)`;
     const gh = $('#bbs-gh-link');
     if (gh) gh.href = `${b.repo}/issues/new`;
     const all = $('#bbs-all-link');
     if (all) all.href = `${b.repo}/issues?q=is%3Aissue`;
     const composer = $('#new-topic-title');
-    if (composer) composer.placeholder = `例如：[${b.label}] 某某功能炸了 / 求加某某奇怪引擎`;
+    if (composer) composer.placeholder = `例如：【求助】${b.label} 某功能炸了 / 求加某某奇怪引擎（不带版本号的会被沉帖）`;
   }
 
   function setBoard(key) {

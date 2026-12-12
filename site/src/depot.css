@@ -1414,3 +1414,176 @@ footer p small {
     font-size: 10.5px;
   }
 }
+
+/* ============================================================
+   Per-board voices — each branch speaks its own jargon.
+   Foundation dossier (SCiPNET / SCP-3045), kiseki table-talk
+   (SCP-2565-CN-KISEKI), bee hazard tape. Sticker art is pulled
+   from each project's own public repository, not from /ferry/.
+   All colours below come from the four theme variable sets.
+   ============================================================ */
+.repo-card.is-dossier,
+.repo-card.is-bee {
+  border-top-color: var(--link);
+}
+.repo-card.is-kiseki {
+  border-top-color: var(--warn-border);
+}
+
+.dossier-head {
+  padding: 6px 8px;
+  background: var(--well-bg);
+  border: 1px solid var(--post-border);
+  border-left: 3px solid var(--link);
+  color: var(--ink);
+  font: 11.5px/1.65 Consolas, "Microsoft YaHei", monospace;
+}
+.dossier-head strong {
+  color: var(--subject);
+}
+
+.redact {
+  display: inline-block;
+  padding: 0 4px;
+  background: var(--ink);
+  color: var(--post-bg);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.dossier-quote,
+.kiseki-quote {
+  margin: 0;
+  padding: 5px 8px;
+  background: var(--post-alt);
+  border-left: 3px solid var(--muted);
+  color: var(--ink);
+  font: 12px/1.6 Consolas, "Microsoft YaHei", monospace;
+}
+.dossier-quote {
+  border-left-color: var(--link);
+}
+.kiseki-quote {
+  border-left-color: var(--warn-border);
+}
+.kiseki-quote strong {
+  color: var(--subject);
+}
+.dossier-quote .redact,
+.kiseki-quote .redact {
+  font-size: 11px;
+}
+
+.dossier-warn,
+.bee-warn {
+  padding: 5px 8px;
+  border: 1px solid var(--post-border);
+  color: var(--ink);
+  font: 700 11.5px/1.55 Consolas, "Microsoft YaHei", monospace;
+}
+.dossier-warn {
+  border-left: 3px solid var(--crimson);
+  background: var(--post-alt);
+}
+.bee-warn {
+  border-left: 3px solid var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+.bee-warn strong {
+  text-decoration: underline;
+}
+
+.kiseki-head {
+  padding: 5px 8px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-fg);
+  font: 700 11.5px/1.5 Consolas, "Microsoft YaHei", monospace;
+  text-align: center;
+}
+.kiseki-head strong {
+  color: var(--subject);
+}
+
+.dossier-stamp,
+.kiseki-stamp {
+  padding: 4px 7px;
+  border: 1px dashed var(--post-border);
+  color: var(--muted);
+  font: 700 10.5px/1.5 Consolas, "Microsoft YaHei", monospace;
+}
+.dossier-stamp {
+  border-left: 3px solid var(--link);
+}
+.kiseki-stamp {
+  border-left: 3px solid var(--warn-border);
+}
+
+/* Two kiseki icons against one Alison icon: the 2:1 split is visible. */
+.repo-sticker-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+}
+.repo-sticker.sticker-main {
+  width: 52px;
+  height: 52px;
+  box-sizing: border-box;
+  background: var(--well-bg);
+}
+.repo-sticker.sticker-sub {
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  background: var(--well-bg);
+  opacity: 0.92;
+}
+/* The Foundation emblem is white line-art on transparent: give it a dark plate
+   so it stays legible in the light yotsuba / yotsuba-b themes too. */
+.repo-sticker.sticker-scp {
+  width: 56px;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 3px;
+  background: #101318;
+  border-color: #101318;
+}
+.repo-sticker.sticker-bee {
+  background: var(--well-bg);
+  border-color: var(--warn-border);
+}
+
+.repo-points b[class^="tag-"] {
+  display: inline-block;
+  margin-right: 3px;
+  padding: 0 4px;
+  border: 1px solid var(--post-border);
+  font: 700 10.5px/1.5 Consolas, "Microsoft YaHei", monospace;
+  white-space: nowrap;
+}
+b.tag-kiseki {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-fg);
+}
+b.tag-alison {
+  background: var(--well-bg);
+  border-color: var(--name);
+  color: var(--name);
+}
+b.tag-both {
+  background: var(--post-alt);
+  color: var(--muted);
+}
+.repo-stamp s {
+  opacity: 0.72;
+}
+
+@media (max-width: 560px) {
+  .repo-sticker.sticker-main { width: 44px; height: 44px; }
+  .repo-sticker.sticker-sub  { width: 28px; height: 28px; }
+  .repo-sticker.sticker-scp  { width: 48px; height: 48px; }
+  .dossier-head, .kiseki-head { font-size: 11px; }
+}
