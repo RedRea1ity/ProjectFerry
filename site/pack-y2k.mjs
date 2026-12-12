@@ -5,9 +5,17 @@ import C from './src/catalog.cjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const inline = (file, mime) => `data:${mime};base64,${fs.readFileSync(path.join(root, 'public', file)).toString('base64')}`;
 
-const notes = `ProjectFerry icon/workbench: Copyright (c) 2026 摆渡计划 / ProjectFerry contributors.\n${read('project-license.txt')}\nNo third-party runtime, typeface or tracking script is fetched.`;
+const uriCache = new Map();
+const inline = (file, mime) => {
+  if (uriCache.has(file)) return uriCache.get(file);
+  const resolvedMime = mime || (file.endsWith('.png') ? 'image/png' : 'image/webp');
+  const uri = `data:${resolvedMime};base64,${fs.readFileSync(path.join(root, 'public', file)).toString('base64')}`;
+  uriCache.set(file, uri);
+  return uri;
+};
+
+const notes = `ProjectFerry icon/workbench/Charon-Marsey assets: Copyright (c) 2026 摆渡计划 / ProjectFerry contributors.\n${read('project-license.txt')}\nNo third-party runtime, typeface or tracking script is fetched.`;
 
 const snapshot = JSON.parse(read('src/snapshot.json'));
 const labels = snapshot.labels || {};
@@ -17,15 +25,12 @@ if (!current || !snapshot.notes[current.tag]) {
 }
 
 const iconDataUri = inline('ferry-icon.png', 'image/png');
-const workbenchDataUri = inline('workbench.png', 'image/png');
 
 const css = [
-  read('src/depot.css')
-    .replace("url('../public/sleeve.webp')", 'none')
-    .replaceAll('../public/ferry-icon.png', () => iconDataUri),
+  read('src/depot.css'),
   read('src/dispatch.css'),
   read('src/gallery.css')
-].join('\n');
+].join('\n').replaceAll('../public/ferry-icon.png', () => iconDataUri);
 
 const html = read('index.html')
   .replace('<!-- broadcast-items -->', () => C.broadcast(snapshot.rows, snapshot.notes, labels))
@@ -35,12 +40,15 @@ const html = read('index.html')
   .replace('<!-- snapshot-date -->', () => C.esc(snapshot.when))
   .replace('<link rel="stylesheet" href="./src/depot.css">', () => `<style>${css}</style>`)
   .replaceAll('./ferry-icon.png', () => iconDataUri)
-  .replaceAll('./workbench.png', () => workbenchDataUri)
   .replace('<script type="module" src="./src/depot.js"></script>', () => `<!-- ${notes} -->\n<script id="ferry-snapshot" type="application/json">${JSON.stringify(snapshot).replaceAll('<', '\\u003c')}</script>\n<script>${read('src/catalog.cjs')}\n${read('src/depot.js')}\n${read('src/player.js')}</script>`);
 
 const page = html.replace(
-  /src="\.\/((?:ferry-(?:(?:portrait|last-boat)-l10n|chibi-disc)|bonus-(?:point|phone))\.webp)"/g,
-  (_, file) => `src="${inline(file, 'image/webp')}"`
+  /src="\.\/([a-z0-9._-]+\.(?:webp|png))"/gi,
+  (full, file) => {
+    const assetPath = path.join(root, 'public', file);
+    if (!fs.existsSync(assetPath)) return full;
+    return `src="${inline(file)}"`;
+  }
 );
 
 const dest = process.env.FERRY_SITE_OUT ? path.resolve(process.env.FERRY_SITE_OUT) : path.resolve(root, '../../outputs/ferry-y2k');

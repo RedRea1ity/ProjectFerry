@@ -1,55 +1,111 @@
-/* Cover CG Artwork & Double-Click Chibi CD Easter Egg */
-.cover {
-  background: #d6e0ea;
+/* Banner Stage, Rotating 4chan Shitpost Slides, Expandable Thumbnails, Radio Deck & Bonus Modal */
+.banner-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 
-.cover-art {
-  position: absolute;
-  inset: 0;
+.banner-box {
+  position: relative;
+  width: min(600px, 100%);
+  aspect-ratio: 4 / 1;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 2px solid var(--post-border);
+  background: #101216;
+  cursor: pointer;
+  display: block;
+}
+
+.banner-box:hover {
+  border-color: var(--crimson);
+}
+
+.banner-box img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 12%;
 }
 
-.cover-scanlines {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0 2px,
-    rgba(0, 24, 48, 0.14) 2px 3px
-  );
+.banner-slide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 18px;
+  text-align: left;
+  color: #ffffff;
 }
 
-html:not(.fx-on) .cover-scanlines {
-  display: none;
+.banner-slide.slide-2 {
+  background: repeating-linear-gradient(-45deg, #250b0e 0 12px, #17080a 12px 24px);
 }
 
-.cover-type {
-  pointer-events: none;
+.banner-slide.slide-3 {
+  background: linear-gradient(90deg, #0b1e26 0%, #163344 55%, #0c1922 100%);
 }
 
-.cover .kana,
-.cover .motto {
-  color: #0e2438;
-  text-shadow: 0 0 5px #ffffff, 0 1px 2px #ffffff;
+.banner-slide.slide-4 {
+  background: repeating-linear-gradient(90deg, #101810 0 4px, #152115 4px 8px);
 }
 
-.disc-trigger {
-  position: absolute;
-  z-index: 2;
-  top: 14px;
-  right: 16px;
-  width: clamp(112px, 15%, 174px);
+.banner-slide-art {
+  width: 96px !important;
+  height: 96px !important;
+  flex: none;
+  object-fit: contain !important;
+}
+
+.banner-slide-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner-slide-copy strong {
   display: block;
-  line-height: 0;
+  font: 900 clamp(14px, 2.4vw, 20px)/1.15 Tahoma, "Microsoft YaHei", sans-serif;
+  color: #ffde7a;
+  text-shadow: 2px 2px 0 #000000;
+}
+
+.banner-slide-copy span {
+  display: block;
+  margin-top: 4px;
+  font: 12px/1.35 Consolas, "Microsoft YaHei", monospace;
+  color: #e6f2ff;
+}
+
+.banner-hint {
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  padding: 1px 5px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #d4d7de;
+  font: 700 10px/1.2 Consolas, monospace;
+  border: 1px solid #444;
+}
+
+/* Hidden Multi-Click Chibi CD Easter Egg */
+.disc-trigger {
+  position: relative;
+  width: 88px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
+  display: block;
+  line-height: 0;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -57,35 +113,86 @@ html:not(.fx-on) .cover-scanlines {
 
 .cover-disc {
   display: block;
+  width: 88px;
+  height: 88px;
+  pointer-events: none;
+  filter: drop-shadow(2px 3px 4px rgba(0, 0, 0, 0.5));
+}
+
+.fx-on .disc-trigger:hover .cover-disc {
+  transform: rotate(12deg);
+  transition: transform 0.2s steps(4, end);
+}
+
+/* Click-to-Expand Imageboard Thumbnails */
+.ib-thumb {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.ib-fileline {
+  font: 11px/1.35 Consolas, "Microsoft YaHei", monospace;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.thumb-state {
+  color: var(--crimson);
+  font-weight: 700;
+}
+
+.thumb-btn {
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--post-border);
+  background: var(--well-bg);
+  cursor: zoom-in;
+  display: block;
+  width: 100%;
+  max-width: 240px;
+}
+
+.ib-thumb-sm .thumb-btn {
+  max-width: 185px;
+}
+
+.ib-thumb img {
+  display: block;
   width: 100%;
   height: auto;
-  pointer-events: none;
-  filter: drop-shadow(2px 3px 3px rgba(0, 0, 0, 0.42));
+  max-height: 240px;
+  object-fit: cover;
+  object-position: 50% 18%;
 }
 
-.disc-trigger:hover .cover-disc {
-  filter: drop-shadow(2px 3px 5px rgba(0, 0, 128, 0.55));
+.ib-thumb.is-expanded .thumb-btn {
+  max-width: min(760px, 100%);
+  cursor: zoom-out;
 }
 
-.disc-trigger:focus-visible {
-  outline: 2px dotted #000000;
-  outline-offset: 3px;
+.ib-thumb.is-expanded img {
+  max-height: none;
+  object-fit: contain;
 }
 
-/* Windows 9x CD Player Deck (渡口随身听) */
+.ib-thumb.is-expanded {
+  grid-column: 1 / -1;
+}
+
+/* Compact Underground Board Radio */
 .disc-deck {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(275px, 38%);
+  grid-template-columns: minmax(0, 1fr) minmax(275px, 40%);
   align-items: center;
-  gap: 8px 14px;
-  margin: 8px 10px 0;
-  padding: 8px 12px;
-  background: var(--face);
-  border: 2px solid;
-  border-color: var(--light) var(--dark) var(--dark) var(--light);
-  box-shadow: inset -1px -1px 0 var(--shadow), inset 1px 1px 0 var(--face-hi);
-  color: #000;
-  font: 12.5px Tahoma, "SimSun", "Microsoft YaHei", sans-serif;
+  gap: 8px 12px;
+  margin-top: 8px;
+  padding: 7px 10px;
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
+  font: 12px Consolas, "Microsoft YaHei", monospace;
 }
 
 .deck-library {
@@ -99,66 +206,65 @@ html:not(.fx-on) .cover-scanlines {
   flex: none;
   margin: 0;
   padding-right: 10px;
-  border-right: 1px solid var(--shadow);
-  box-shadow: 1px 0 0 var(--light);
-  font: 700 15px/1.2 "SimSun", serif;
-  color: #000;
+  border-right: 1px solid var(--post-border);
+  font: 700 13.5px/1.2 Tahoma, "Microsoft YaHei", sans-serif;
+  color: var(--subject);
 }
 
 .deck-library h2 small {
   display: block;
-  font: 700 9px/1.35 Consolas, monospace;
-  color: var(--win-blue);
+  font: 700 9.5px/1.3 Consolas, monospace;
+  color: var(--muted);
 }
 
 .deck-library label {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   flex: none;
+  color: var(--muted);
 }
 
 .deck-library select {
   flex: 1;
   min-width: 0;
-  background: #ffffff;
-  color: #000000;
-  border: 2px solid;
-  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
-  box-shadow: inset 1px 1px 0 var(--dark);
-  border-radius: 0;
-  padding: 3px 5px;
-  font: 12px/1.35 Tahoma, "SimSun", "Microsoft YaHei", sans-serif;
+  background: var(--well-bg);
+  color: var(--ink);
+  border: 1px solid var(--post-border);
+  padding: 3px 6px;
+  font: 12px/1.3 Consolas, "Microsoft YaHei", monospace;
 }
 
 .deck-library button,
 .transport .transport-key,
 #bonus-track .transport-key {
-  background: var(--face);
-  color: #000;
-  border: 2px solid;
-  border-color: var(--light) var(--dark) var(--dark) var(--light);
-  box-shadow: inset -1px -1px 0 var(--shadow), inset 1px 1px 0 var(--face-hi);
-  border-radius: 0;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  border: 1px solid var(--post-border);
   cursor: pointer;
 }
 
 .deck-library button {
   padding: 4px 8px;
-  font: 12px Tahoma, "SimSun", sans-serif;
+  font: 700 11.5px Consolas, "Microsoft YaHei", monospace;
   white-space: nowrap;
+}
+
+.deck-library button:hover,
+.transport .transport-key:hover,
+#bonus-track .transport-key:hover {
+  border-color: var(--crimson);
+  color: var(--crimson);
 }
 
 .transport {
   min-width: 0;
   display: grid;
   align-items: center;
-  grid-template-columns: 30px max-content minmax(34px, 1fr) 28px minmax(34px, 15%);
-  gap: 5px;
-  padding: 4px 5px;
-  background: var(--face);
-  border: 2px solid;
-  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
-  box-shadow: inset 1px 1px 0 var(--face-hi);
+  grid-template-columns: 30px max-content minmax(34px, 1fr) 28px minmax(34px, 16%);
+  gap: 6px;
+  padding: 4px 6px;
+  background: var(--well-bg);
+  border: 1px solid var(--post-border);
 }
 
 .transport .transport-key,
@@ -196,85 +302,63 @@ html:not(.fx-on) .cover-scanlines {
   display: inline;
 }
 
-.transport .transport-key:active,
-#bonus-track .transport-key:active,
-.deck-library button:active {
-  border-color: var(--dark) var(--light) var(--light) var(--dark);
-  box-shadow: inset 1px 1px 0 var(--shadow);
-}
-
 .mute-key[aria-pressed="true"] {
-  background: repeating-conic-gradient(#ffffff 0 25%, #c0c0c0 0 50%) 0 0 / 2px 2px;
-  border-color: var(--dark) var(--light) var(--light) var(--dark);
-  box-shadow: inset 1px 1px 0 var(--shadow);
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #ffffff;
 }
 
-/* Classic Win98 CD Player Green-on-Black Digital LCD */
 .deck-lcd {
   display: block;
   padding: 4px 6px;
-  border: 2px solid;
-  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
-  box-shadow: inset 1px 1px 0 var(--dark);
-  background: #001408;
-  color: #52ff78;
-  font: 700 14px/1 Consolas, "Courier New", monospace;
+  border: 1px solid var(--post-border);
+  background: var(--lcd-bg);
+  color: var(--lcd-fg);
+  font: 700 13px/1 Consolas, monospace;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 3px rgba(82, 255, 120, 0.45);
 }
 
-/* Classic Win9x Trackbar Sliders */
 .deck-range {
   appearance: none;
   width: 100%;
   min-width: 0;
   margin: 0;
-  height: 26px;
+  height: 24px;
   border: 0;
-  border-radius: 0;
   background: transparent;
   cursor: pointer;
 }
 
 .deck-range::-webkit-slider-runnable-track {
-  height: 5px;
-  background: #ffffff;
-  border: 1px solid;
-  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
-  box-shadow: inset 1px 1px 0 var(--dark);
+  height: 4px;
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
 }
 
 .deck-range::-moz-range-track {
-  height: 3px;
-  background: #ffffff;
-  border: 1px solid;
-  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
+  height: 4px;
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
 }
 
 .deck-range::-webkit-slider-thumb {
   appearance: none;
-  width: 11px;
-  height: 18px;
+  width: 10px;
+  height: 16px;
   margin-top: -7px;
-  border: 2px solid;
-  border-color: var(--light) var(--dark) var(--dark) var(--light);
-  border-radius: 0;
-  background: var(--face);
-  box-shadow: inset -1px -1px 0 var(--shadow);
+  border: 1px solid var(--crimson);
+  background: var(--btn-bg);
 }
 
 .deck-range::-moz-range-thumb {
-  width: 9px;
+  width: 10px;
   height: 16px;
-  border: 2px solid;
-  border-color: var(--light) var(--dark) var(--dark) var(--light);
-  border-radius: 0;
-  background: var(--face);
-  box-shadow: inset -1px -1px 0 var(--shadow);
+  border: 1px solid var(--crimson);
+  background: var(--btn-bg);
 }
 
 .deck-range:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: default;
 }
 
@@ -287,7 +371,7 @@ html:not(.fx-on) .cover-scanlines {
 
 .disc-deck > small {
   grid-column: 1 / -1;
-  color: var(--win-blue);
+  color: var(--warn-fg);
   font-size: 12px;
 }
 
@@ -296,20 +380,13 @@ html:not(.fx-on) .cover-scanlines {
   display: none;
 }
 
-/* Win9x Hidden Bonus Track Dialog */
+/* Bonus Track Spoiler Modal */
 #bonus-track {
   width: min(460px, 92vw);
   max-width: 92vw;
   max-height: 92vh;
   max-height: 92dvh;
   overflow: auto;
-}
-
-#bonus-track .bonus-bar {
-  position: static;
-  margin: 0;
-  border: 0;
-  box-shadow: none;
 }
 
 #bonus-track .bonus-bar h2 {
@@ -321,13 +398,11 @@ html:not(.fx-on) .cover-scanlines {
 }
 
 .bonus-body {
-  padding: 8px;
+  padding: 10px;
 }
 
 .bonus-screen {
-  border: 2px solid;
-  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
-  box-shadow: inset 1px 1px 0 var(--dark);
+  border: 1px solid var(--post-border);
   background: #000000;
   height: min(285px, 41vh);
   display: grid;
@@ -356,7 +431,7 @@ html:not(.fx-on) .cover-scanlines {
 
 .bonus-count {
   font: 700 12px Consolas, monospace;
-  color: var(--win-blue);
+  color: var(--crimson);
 }
 
 .bonus-audio {
@@ -368,20 +443,21 @@ html:not(.fx-on) .cover-scanlines {
 
 .bonus-audio label {
   font-weight: 700;
-  color: #000;
+  color: var(--ink);
 }
 
 .bonus-letter {
   margin: 8px 0 0;
   padding: 8px 10px;
-  background: var(--tip);
-  border: 1px solid #8c8c68;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
   line-height: 1.55;
   font-size: 12.5px;
+  color: var(--warn-fg);
 }
 
 .bonus-letter a {
-  color: var(--win-blue);
+  color: var(--link);
   overflow-wrap: anywhere;
   font-weight: 700;
 }
@@ -398,41 +474,21 @@ html:not(.fx-on) .cover-scanlines {
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .deck-library {
-    gap: 6px;
-  }
-  .deck-library h2 {
-    padding-right: 8px;
-  }
-  .transport {
-    grid-template-columns: 32px max-content minmax(30px, 1fr) 32px minmax(36px, 15%);
-  }
 }
 
 @media (max-width: 560px) {
-  .cover {
-    height: 335px;
+  .banner-slide {
+    padding: 8px 10px;
   }
-  .cover-art {
-    object-position: center 18%;
+  .banner-slide-art {
+    width: 64px !important;
+    height: 64px !important;
   }
-  .cover-type {
-    padding-top: 170px;
+  .banner-slide-copy strong {
+    font-size: 13px;
   }
-  .cover .latin,
-  .cover h1 {
-    filter: drop-shadow(0 1px 2px #ffffff);
-  }
-  .disc-trigger {
-    top: 52px;
-    left: 14px;
-    right: auto;
-    width: 100px;
-  }
-  .disc-deck {
-    margin-left: 6px;
-    margin-right: 6px;
-    padding: 8px;
+  .banner-slide-copy span {
+    font-size: 10.5px;
   }
 }
 
@@ -454,8 +510,5 @@ html:not(.fx-on) .cover-scanlines {
   }
   .deck-range::-webkit-slider-thumb {
     appearance: auto;
-  }
-  .cover-scanlines {
-    display: none;
   }
 }

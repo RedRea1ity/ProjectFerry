@@ -3,15 +3,9 @@
 }
 
 .download-grid > *,
-.notes > *,
 .record,
 .post-main {
   min-width: 0;
-}
-
-.stable {
-  margin: 12px 0 0 !important;
-  font-size: 12.5px !important;
 }
 
 .excerpt,
@@ -20,23 +14,22 @@
 }
 
 .excerpt {
-  margin: 10px 0;
-  padding: 6px 8px;
-  background: var(--well);
-  border: 2px solid;
-  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
+  margin: 8px 0;
+  padding: 6px 9px;
+  background: var(--well-bg);
+  border: 1px solid var(--post-border);
 }
 
 .excerpt ul {
   padding-left: 18px;
   margin: 6px 0 2px;
   font-size: 12.5px;
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
 .doclink {
   display: inline-block;
-  margin-top: 6px;
+  margin-top: 4px;
   font-weight: 700;
 }
 
@@ -48,7 +41,51 @@
   overflow-wrap: anywhere;
 }
 
-/* Archive ListView */
+/* Marsey Reaction Pills */
+.marsey-react-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--post-border);
+}
+
+.react-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 4px;
+  background: var(--well-bg);
+  border: 1px solid var(--post-border);
+  color: var(--ink);
+  font: 11.5px/1.2 Consolas, "Microsoft YaHei", monospace;
+  cursor: pointer;
+}
+
+.react-pill:hover {
+  border-color: var(--crimson);
+}
+
+.react-pill[aria-pressed="true"] {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-fg);
+  font-weight: 700;
+}
+
+.react-pill img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.react-pill b {
+  color: var(--crimson);
+}
+
+/* Release Archive ListView & Catalog Mode */
 .archive-intro,
 .boardlinks {
   display: flex;
@@ -63,8 +100,8 @@
 .boardlinks,
 #forum-state,
 #archive-empty {
-  font-size: 12.5px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--muted);
 }
 
@@ -72,81 +109,59 @@
   margin: 0;
 }
 
-.filters {
-  display: inline-flex;
-  gap: 3px;
+.archive-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.filters button[aria-pressed="true"] {
-  background: repeating-conic-gradient(#ffffff 0 25%, #c0c0c0 0 50%) 0 0 / 2px 2px;
-  border-color: var(--dark) var(--light) var(--light) var(--dark);
-  box-shadow: inset 1px 1px 0 var(--shadow);
-  color: #000000;
-  font-weight: 700;
+.filters {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.filters button[aria-pressed="true"],
+#view-toggle[aria-pressed="true"] {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #ffffff;
 }
 
 .listview-well {
-  margin-top: 10px;
-  padding: 6px 12px;
-  background: var(--well);
-  border: 2px solid;
-  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
-  box-shadow: inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--face-hi);
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--well-bg);
+  border: 1px solid var(--post-border);
 }
 
 .chain {
   list-style: none;
   margin: 0;
   padding: 0;
-  position: relative;
 }
 
 .chain li {
-  position: relative;
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
-  gap: 12px;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 10px;
   align-items: center;
-  padding: 9px 0;
-  min-height: 54px;
-  border-bottom: 1px dotted #a0a0a0;
+  padding: 7px 4px;
+  border-bottom: 1px dashed var(--post-border);
 }
 
 .chain li:last-child {
   border-bottom: 0;
 }
 
-.chain li:before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 16px;
-  width: 2px;
-  background: #b0b0b0;
-}
-
-.chain li:first-child:before {
-  top: 50%;
-}
-
-.chain li:last-child:before {
-  bottom: 50%;
-}
-
 .disc-no {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid #404040;
-  background: conic-gradient(from 33deg, #f3f8eb, #b8d4de, #e7cddd, #faf2e8, #9bb7ca, #eef9f4);
+  display: inline-block;
+  text-align: center;
+  padding: 2px 4px;
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
   font: 700 11px Consolas, monospace;
-  color: #000040;
-  text-shadow: 0 1px #ffffff;
-  box-shadow: inset 0 0 0 2px #ffffff88;
+  color: var(--muted);
 }
 
 .record-title {
@@ -157,81 +172,109 @@
 }
 
 .record-title a {
-  font: 700 14px Consolas, monospace;
-  color: var(--win-blue);
+  font: 700 13.5px Consolas, monospace;
+  color: var(--link);
   text-decoration: none;
 }
 
 .record-title a:hover {
   text-decoration: underline;
-  color: var(--pink);
+  color: var(--link-hover);
 }
 
 .record p {
-  margin: 3px 0 0;
+  margin: 2px 0 0;
   font-size: 12.5px;
-  line-height: 1.5;
-  color: #2f2f2f;
+  color: var(--ink);
 }
 
 .chain time,
 .label {
-  font: 11px Consolas, "SimSun", monospace;
+  font: 11px Consolas, "Microsoft YaHei", monospace;
 }
 
 .chain time {
-  color: #404040;
+  color: var(--muted);
   white-space: nowrap;
 }
 
 .label {
-  padding: 1px 6px;
-  background: #e4e4e4;
-  border: 1px solid #808080;
-  color: #000;
+  padding: 1px 5px;
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
+  color: var(--ink);
 }
 
-.label.pre {
-  background: #fff5c2;
-  border-color: #9e7500;
-  color: #5c3900;
+.label.pre,
+.label.is-warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-fg);
 }
 
 .label.bridge {
-  background: #e9e0f2;
-  border-color: #6b4c8a;
-  color: #3d1d5c;
+  border-color: var(--link);
+  color: var(--link);
+}
+
+/* 4chan /catalog Grid Mode */
+.chain.is-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.chain.is-catalog li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 9px;
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
+}
+
+.chain.is-catalog li:hover {
+  border-color: var(--crimson);
+}
+
+.chain.is-catalog .record p {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.chain.is-catalog time {
+  margin-top: auto;
+  font-size: 10.5px;
 }
 
 .sync-status {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
 }
 
-/* Windows 9x BBS / Forum (GitHub Issues Mirror) */
+/* Imageboard BBS (GitHub Issues Mirror) */
 .bbs-shell {
-  border: 2px solid;
-  border-color: var(--light) var(--dark) var(--dark) var(--light);
-  box-shadow: inset -1px -1px 0 var(--shadow), inset 1px 1px 0 var(--face-hi);
-  background: var(--face);
-  padding: 3px;
+  border: 1px solid var(--post-border);
+  background: var(--post-bg);
 }
 
 .boardbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  background: linear-gradient(90deg, var(--win-blue) 0%, var(--win-blue2) 100%);
-  color: #ffffff;
-  padding: 5px 8px;
-  font: 700 12.5px Tahoma, "SimSun", sans-serif;
+  background: var(--bar-bg);
+  border-bottom: 1px solid var(--post-border);
+  color: var(--subject);
+  padding: 6px 10px;
+  font: 700 12.5px Consolas, "Microsoft YaHei", monospace;
 }
 
 .boardbar-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
@@ -242,9 +285,8 @@
   gap: 10px;
   flex-wrap: wrap;
   padding: 8px 10px;
-  background: #dcdcdc;
-  border-bottom: 1px solid var(--shadow);
-  box-shadow: 0 1px 0 var(--light);
+  background: var(--post-alt);
+  border-bottom: 1px solid var(--post-border);
 }
 
 .bbs-user-card {
@@ -263,7 +305,7 @@
 
 .bbs-user-meta strong {
   font-size: 13px;
-  color: #000;
+  color: var(--ink);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -278,24 +320,22 @@
 .bbs-user-ops {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
-/* Framed Retro Forum Avatars */
+/* Avatars */
 .avatar-box {
   display: inline-grid;
   place-items: center;
   width: 38px;
   height: 38px;
   flex: none;
-  background: #ffffff;
-  border: 2px solid;
-  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
-  box-shadow: inset 1px 1px 0 var(--dark);
+  background: var(--well-bg);
+  border: 1px solid var(--post-border);
   overflow: hidden;
-  font: 700 16px/1 Consolas, monospace;
-  color: #505050;
+  font: 700 15px/1 Consolas, monospace;
+  color: var(--muted);
 }
 
 .avatar-box img {
@@ -306,73 +346,71 @@
 }
 
 .avatar-lg {
-  width: 52px;
-  height: 52px;
-  font-size: 20px;
+  width: 48px;
+  height: 48px;
+  font-size: 18px;
 }
 
 .avatar-sm {
-  width: 22px;
-  height: 22px;
-  font-size: 11px;
-  border-width: 1px;
-  box-shadow: none;
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
 }
 
 .avatar-guest {
-  background: repeating-conic-gradient(#d8d8d8 0 25%, #ececec 0 50%) 0 0 / 4px 4px;
-  color: #404040;
+  background: var(--post-bg);
 }
 
 .user-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   padding: 1px 5px;
-  font: 700 10.5px/1.2 Consolas, "SimSun", monospace;
-  border: 1px solid #000;
-  background: #e4e4e4;
-  color: #000;
+  font: 700 10.5px/1.2 Consolas, "Microsoft YaHei", monospace;
+  border: 1px solid var(--post-border);
+  background: var(--well-bg);
+  color: var(--ink);
 }
 
 .badge-owner {
-  background: #800000;
+  background: var(--crimson);
+  border-color: var(--crimson);
   color: #ffffff;
 }
 
 .badge-op {
-  background: var(--win-blue);
-  color: #ffffff;
+  background: var(--name);
+  border-color: var(--name);
+  color: #0b0e0b;
 }
 
 .badge-me {
-  background: #006600;
-  color: #ffffff;
+  background: var(--link);
+  border-color: var(--link);
+  color: #0b0e0b;
 }
 
 .badge-mode {
-  background: var(--tip);
-  border-color: #666600;
-  color: #333300;
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-fg);
 }
 
-/* New Topic Composer */
 .new-topic-box {
-  margin: 6px 0;
-  border: 2px solid;
-  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
-  background: var(--well);
+  margin: 8px;
+  border: 1px solid var(--crimson);
+  background: var(--well-bg);
 }
 
-/* Threads Sunken Well */
+/* Threads List */
 .threads-well {
-  margin-top: 6px;
-  background: var(--well);
-  border: 2px solid;
-  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
-  box-shadow: inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--face-hi);
+  margin: 8px;
+  background: var(--well-bg);
+  border: 1px solid var(--post-border);
 }
 
 #threads details {
-  border-bottom: 1px solid #b8b8b8;
+  border-bottom: 1px solid var(--post-border);
 }
 
 #threads details:last-child {
@@ -381,13 +419,13 @@
 
 #threads summary {
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) auto;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 9px 10px;
+  padding: 8px 10px;
   cursor: pointer;
   list-style: none;
-  background: #ffffff;
+  background: var(--post-bg);
 }
 
 #threads summary::-webkit-details-marker {
@@ -395,27 +433,17 @@
 }
 
 #threads summary:hover {
-  background: #e8f0fa;
+  background: var(--post-alt);
 }
 
 #threads details[open] > summary {
-  background: var(--win-blue);
-  color: #ffffff;
-}
-
-#threads details[open] > summary .sum-num,
-#threads details[open] > summary .sum-meta,
-#threads details[open] > summary .sum-user {
-  color: #dbeeff;
-}
-
-#threads details[open] > summary .sum-title {
-  color: #ffffff;
+  background: var(--bar-bg);
+  border-bottom: 1px solid var(--crimson);
 }
 
 .sum-num {
   font: 700 12px Consolas, monospace;
-  color: #484848;
+  color: var(--crimson);
 }
 
 .sum-center {
@@ -428,18 +456,19 @@
 .sum-title {
   font-size: 13.5px;
   font-weight: 700;
-  color: #000;
+  color: var(--subject);
   overflow-wrap: anywhere;
 }
 
 .sum-title:before {
-  content: '▸ ';
-  color: var(--pink);
+  content: '[+] ';
+  color: var(--muted);
+  font-family: Consolas, monospace;
 }
 
 #threads details[open] > summary .sum-title:before {
-  content: '▾ ';
-  color: #ffde7a;
+  content: '[-] ';
+  color: var(--crimson);
 }
 
 .sum-by {
@@ -449,21 +478,20 @@
 }
 
 .sum-user {
-  font: 11.5px Consolas, "SimSun", monospace;
-  color: #404040;
+  font: 11.5px Consolas, "Microsoft YaHei", monospace;
+  color: var(--name);
 }
 
 .sum-meta {
-  font: 11.5px Consolas, "SimSun", monospace;
-  color: #484848;
+  font: 11.5px Consolas, "Microsoft YaHei", monospace;
+  color: var(--muted);
   white-space: nowrap;
 }
 
-/* Classic 2-Column Forum Floor Layout */
+/* Forum Thread Rows */
 .thread-body {
-  background: #d8d8d8;
-  border-top: 1px solid var(--shadow);
-  padding: 6px;
+  background: var(--well-bg);
+  padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -471,9 +499,17 @@
 
 .post-row {
   display: grid;
-  grid-template-columns: 146px minmax(0, 1fr);
-  background: #ffffff;
-  border: 1px solid #808080;
+  grid-template-columns: 140px minmax(0, 1fr);
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
+}
+
+.post-row.post-op {
+  border-left: 3px solid var(--crimson);
+}
+
+.post-row.post-reply {
+  margin-left: 14px;
 }
 
 .post-author {
@@ -483,13 +519,13 @@
   text-align: center;
   gap: 5px;
   padding: 10px 8px;
-  background: #ecece6;
-  border-right: 1px solid #b8b8b8;
+  background: var(--post-alt);
+  border-right: 1px solid var(--post-border);
 }
 
 .post-author-name {
-  font: 700 12px/1.3 Consolas, "SimSun", monospace;
-  color: var(--win-blue);
+  font: 700 12px/1.3 Consolas, "Microsoft YaHei", monospace;
+  color: var(--name);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -509,7 +545,7 @@
   display: flex;
   flex-direction: column;
   padding: 8px 12px 10px;
-  gap: 8px;
+  gap: 7px;
 }
 
 .post-head {
@@ -519,23 +555,35 @@
   gap: 8px;
   flex-wrap: wrap;
   padding-bottom: 5px;
-  border-bottom: 1px dotted #a0a0a0;
+  border-bottom: 1px dashed var(--post-border);
   font-size: 11.5px;
-  color: #484848;
+  color: var(--muted);
+}
+
+.post-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .post-floor {
   font: 700 11px Consolas, monospace;
   padding: 1px 5px;
-  background: var(--face);
-  border: 1px solid var(--shadow);
-  color: #000;
+  background: var(--well-bg);
+  border: 1px solid var(--post-border);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.post-floor:hover {
+  border-color: var(--crimson);
+  color: var(--crimson);
 }
 
 .post-text {
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: #111111;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
   white-space: pre-wrap;
   margin: 0;
 }
@@ -548,51 +596,55 @@
 
 .replies-note {
   padding: 6px 10px;
-  background: var(--tip);
-  border: 1px solid #999970;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
   font-size: 12px;
-  color: #333;
+  color: var(--warn-fg);
 }
 
-/* Classic Win9x Form Inputs inside BBS & Dialog */
+/* Form Inputs */
 .win-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
-  color: #000;
+  color: var(--ink);
 }
 
 .win-field input[type="text"],
 .win-field input[type="password"],
 .win-field textarea {
   width: 100%;
-  font: 13px/1.5 Tahoma, "SimSun", "Microsoft YaHei", sans-serif;
-  color: #000;
-  background: #ffffff;
-  padding: 5px 7px;
-  border: 2px solid;
-  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
-  box-shadow: inset 1px 1px 0 var(--dark);
-  border-radius: 0;
+  font: 13px/1.5 Consolas, "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--well-bg);
+  padding: 6px 8px;
+  border: 1px solid var(--post-border);
   resize: vertical;
+}
+
+.win-field input:focus,
+.win-field textarea:focus {
+  outline: 1px solid var(--crimson);
+  border-color: var(--crimson);
 }
 
 .compose-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-wrap: wrap;
 }
 
 .compose-status {
   font-size: 12px;
-  color: var(--win-blue);
+  color: var(--greentext);
 }
 
 .boardfoot {
-  padding: 8px 6px 4px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--post-border);
 }
 
 #forum-state {
@@ -601,29 +653,71 @@
 
 .boardlinks {
   padding-top: 6px;
-  border-top: 1px dotted var(--shadow);
+  border-top: 1px dashed var(--post-border);
 }
 
-.boardlinks span {
-  color: var(--muted);
-}
-
-/* Windows 9x Floating Login Dialog */
+/* Raw Imageboard Dialogs */
 .win-dialog {
-  width: min(460px, calc(100vw - 20px));
-  padding: 3px;
-  background: var(--face);
-  color: #000;
-  border: 2px solid;
-  border-color: var(--face-hi) var(--dark) var(--dark) var(--face-hi);
-  box-shadow:
-    inset 1px 1px 0 var(--light),
-    inset -1px -1px 0 var(--shadow),
-    6px 6px 0 rgba(0, 0, 0, 0.45);
+  width: min(470px, calc(100vw - 20px));
+  padding: 0;
+  background: var(--post-bg);
+  color: var(--ink);
+  border: 2px solid var(--crimson);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
 }
 
 .win-dialog::backdrop {
-  background: rgba(0, 64, 64, 0.45);
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  background: var(--bar-bg);
+  border-bottom: 1px solid var(--post-border);
+  color: var(--subject);
+}
+
+.titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.title-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: url('../public/ferry-icon.png') center / cover no-repeat;
+}
+
+.title-text {
+  font: 700 12.5px/1.2 Consolas, "Microsoft YaHei", monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win-cap-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 20px;
+  background: var(--btn-bg);
+  color: var(--ink);
+  border: 1px solid var(--post-border);
+  font: 700 13px/1 Consolas, monospace;
+  cursor: pointer;
+}
+
+.win-cap-btn:hover {
+  background: var(--crimson);
+  color: #ffffff;
 }
 
 .win-dialog-body {
@@ -633,41 +727,34 @@
 .dlg-intro {
   margin: 0 0 10px;
   font-size: 12.5px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .dlg-tabs {
   display: flex;
-  gap: 2px;
-  position: relative;
-  z-index: 1;
+  gap: 4px;
 }
 
 .dlg-tabs button {
-  font: 12px Tahoma, "SimSun", sans-serif;
+  font: 700 12px Consolas, "Microsoft YaHei", monospace;
   padding: 5px 10px;
-  background: #b6b6b6;
-  color: #000;
+  background: var(--btn-bg);
+  color: var(--muted);
   cursor: pointer;
-  border: 2px solid;
-  border-color: var(--light) var(--dark) var(--shadow) var(--light);
+  border: 1px solid var(--post-border);
   border-bottom: 0;
 }
 
 .dlg-tabs button[aria-selected="true"] {
-  background: var(--face);
-  font-weight: 700;
-  padding-bottom: 7px;
-  margin-bottom: -2px;
-  border-color: var(--light) var(--dark) var(--face) var(--light);
+  background: var(--well-bg);
+  color: var(--crimson);
+  border-color: var(--crimson);
 }
 
 .dlg-panel {
   padding: 12px;
-  background: var(--face);
-  border: 2px solid;
-  border-color: var(--light) var(--dark) var(--dark) var(--light);
-  box-shadow: inset -1px -1px 0 var(--shadow);
+  background: var(--well-bg);
+  border: 1px solid var(--post-border);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -684,11 +771,11 @@
 .dlg-hint {
   margin: 0;
   padding: 6px 8px;
-  background: var(--tip);
-  border: 1px solid #8c8c68;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
   font-size: 11.5px;
   line-height: 1.5;
-  color: #222;
+  color: var(--warn-fg);
 }
 
 .dlg-actions {
@@ -703,89 +790,29 @@
   min-height: 1.3em;
   font-size: 12px;
   font-weight: 700;
-  color: var(--win-blue);
+  color: var(--greentext);
 }
 
 .dlg-status.is-err {
-  color: #990000;
+  color: var(--crimson);
 }
 
 .footlinks button:disabled {
+  opacity: 0.55;
   cursor: default;
-  color: var(--shadow);
-}
-
-/* Classic Retro Micro-Animations (gated on .fx-on) */
-.fx-on .strip-label i {
-  animation: led-blink 1.6s steps(2, end) infinite;
-}
-
-.fx-on .cover-type:before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 2px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, #1084d0, transparent);
-  opacity: 0;
-  animation: line-pass 1.4s steps(48, end) 1;
-}
-
-.fx-on .disc-no:hover {
-  animation: disc-turn 0.42s steps(8, end) 1;
-}
-
-@keyframes line-pass {
-  0% {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  20% {
-    opacity: 0.75;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(270px);
-  }
-}
-
-@keyframes disc-turn {
-  50% {
-    transform: rotate(12deg);
-  }
-}
-
-@keyframes led-blink {
-  0%, 60% {
-    background: #00d060;
-  }
-  61%, 100% {
-    background: #005828;
-  }
 }
 
 @media (max-width: 640px) {
   .chain li {
-    grid-template-columns: 30px minmax(0, 1fr);
-    gap: 3px 10px;
-  }
-  .disc-no {
-    grid-row: span 2;
-    width: 28px;
-    height: 28px;
-  }
-  .chain li:before {
-    left: 13px;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 4px 8px;
   }
   .chain time {
     grid-column: 2;
   }
   #threads summary {
-    grid-template-columns: 36px minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
     gap: 3px 6px;
-    padding: 8px 6px;
   }
   .sum-meta {
     grid-column: 2;
@@ -793,34 +820,15 @@
   .post-row {
     grid-template-columns: 1fr;
   }
+  .post-row.post-reply {
+    margin-left: 6px;
+  }
   .post-author {
     flex-direction: row;
     text-align: left;
     justify-content: flex-start;
     border-right: 0;
-    border-bottom: 1px solid #b8b8b8;
+    border-bottom: 1px solid var(--post-border);
     padding: 7px 10px;
-  }
-  .avatar-lg {
-    width: 34px;
-    height: 34px;
-    font-size: 14px;
-  }
-  .post-badges {
-    justify-content: flex-start;
-    margin-left: auto;
-  }
-  .archive-intro,
-  .boardlinks {
-    align-items: flex-start;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *:before,
-  *:after {
-    animation: none !important;
-    scroll-behavior: auto !important;
   }
 }

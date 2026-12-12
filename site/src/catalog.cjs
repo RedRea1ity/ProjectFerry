@@ -138,20 +138,49 @@ const FerryCatalog = (() => {
       const day = date(r.at).slice(0, 10);
       const rawDesc = annotation[r.tag] || notes[r.tag]?.[0] || r.summary || '';
       const shortDesc = clip(rawDesc.replace(/^⚠️?\s*(?:稳定性警示(?:[（(][^）)]*[）)])?[：:]\s*)?/, ''), 42);
-      return `<a class="ticker-item${warn ? ' is-warn' : ''}" href="${tagLink(r.tag)}"><span class="ticker-date">[${day}]</span> <b>${esc(r.tag)}</b><span class="ticker-qual">（${esc(badge)}）</span>已更新${shortDesc ? ` — ${esc(shortDesc)}` : ''}</a>`;
-    }).join('<span class="ticker-sep" aria-hidden="true">◆</span>');
+      return `<a class="ticker-item${warn ? ' is-warn' : ''}" href="${tagLink(r.tag)}"><span class="ticker-date">[${day}]</span> <b>${esc(r.tag)}</b><span class="ticker-qual">[${esc(badge)}]</span>${shortDesc ? ` &gt; ${esc(shortDesc)}` : ''}</a>`;
+    }).join('<span class="ticker-sep" aria-hidden="true">///</span>');
 
-    return `<div class="ticker-group">${items}<span class="ticker-sep" aria-hidden="true">◆</span></div><div class="ticker-group" aria-hidden="true">${items}<span class="ticker-sep">◆</span></div>`;
+    return `<div class="ticker-group">${items}<span class="ticker-sep" aria-hidden="true">///</span></div><div class="ticker-group" aria-hidden="true">${items}<span class="ticker-sep">///</span></div>`;
   }
 
   function head(list, labels = {}) {
     const r = list.find(x => x.kind === 'app');
-    if (!r) return `<p>暂未找到桌面版。<a href="${repo}/releases">查看所有发行</a></p>`;
+    if (!r) return `<p>暂未找到桌面版。<a href="${repo}/releases">查看所有发行 ↗</a></p>`;
     const a = r.assets.find(x => /^ProjectFerry\.exe$/i.test(x.name));
     const stable = list.find(x => x.kind === 'app' && !x.pre);
     const badge = versionBadge(r, labels);
     const warn = r.pre && (/不稳定|实验|alpha/i.test(badge) || /alpha/i.test(r.tag));
-    return `<div class="release"><div class="rel-meta"><b class="version">${esc(r.tag)}</b> <span class="stamp${warn ? ' stamp-warn' : ''}">${r.pre ? '预发布 · ' : ''}${esc(badge)}</span></div><h3>摆渡计划 · Windows 工作台</h3><p>通用游戏、Minecraft 模组，两条汉化路线。先体检，再校对；有人工译文的地方，让人工译文先过河。</p><div class="actions"><a class="mainbtn" id="current-download" href="${a ? esc(dl(r, a)) : tagLink(r.tag)}">${a ? '↓ 下载 Windows 免安装版' : '查看本版可用附件 ↗'}</a><a class="win-btn" href="${tagLink(r.tag)}">本版发行记录 ↗</a></div>${stable && stable.tag !== r.tag ? `<p class="stable">想用正式版？ <a href="${tagLink(stable.tag)}">最近的正式发行 ${esc(stable.tag)}</a></p>` : ''}</div><aside class="slip"><div class="sliptop"><span>随盘标签</span> <small>FILE LABEL</small></div><dl><div><dt>文件</dt><dd>${a ? esc(a.name) : '未附 Windows EXE'}</dd></div><div><dt>容量</dt><dd>${a ? size(a.size) : '—'}</dd></div><div><dt>入库</dt><dd>${date(r.at)} <small>UTC+8</small></dd></div></dl>${a?.sha ? `<details><summary>核对 SHA-256</summary><code>${esc(a.sha)}</code></details>` : '<small>本版未提供 SHA-256。</small>'}</aside>`;
+    return [
+      `<div class="ib-post-head">`,
+      `  <span class="ib-pin">[置顶]</span>`,
+      `  <strong class="ib-subject">摆渡计划 · Windows 双轨工作台</strong>`,
+      `  <span class="ib-name">RedRea1ity</span>`,
+      `  <span class="ib-capcode">## 站长</span>`,
+      `  <time class="ib-time" datetime="${esc(r.at)}">${date(r.at)} UTC+8</time>`,
+      `  <span class="ib-postno">No.${esc(r.tag)}</span>`,
+      `  <span class="stamp${warn ? ' stamp-warn' : ''}">${r.pre ? '预发布 · ' : ''}${esc(badge)}</span>`,
+      `</div>`,
+      `<div class="ib-quote">`,
+      `  <p class="greentext">&gt;通用游戏 × Minecraft 模组双轨汉化工作台</p>`,
+      `  <p class="greentext">&gt;先体检再导表校对，不买 API 也能提取/写回</p>`,
+      `  <p class="greentext">&gt;有人工译文的地方，让人工译文先过河</p>`,
+      `</div>`,
+      `<div class="actions">`,
+      `  <a class="mainbtn" id="current-download" href="${a ? esc(dl(r, a)) : tagLink(r.tag)}">${a ? '↓ 下载 Windows 免安装版 (EXE)' : '查看本版可用附件 ↗'}</a>`,
+      `  <a class="ib-btn" href="${tagLink(r.tag)}">[本版发行记录 ↗]</a>`,
+      `  ${stable && stable.tag !== r.tag ? `<span class="stable">求稳通道：<a href="${tagLink(stable.tag)}">&gt;&gt; 最近正式版 ${esc(stable.tag)}</a></span>` : ''}`,
+      `</div>`,
+      `<aside class="slip">`,
+      `  <div class="sliptop"><span>FILE: ${a ? esc(a.name) : '未附 Windows EXE'}</span> <small>${a ? size(a.size) : '—'} · ${date(r.at)} UTC+8</small></div>`,
+      `  <dl>`,
+      `    <div><dt>文件</dt><dd>${a ? esc(a.name) : '未附 Windows EXE'}</dd></div>`,
+      `    <div><dt>容量</dt><dd>${a ? size(a.size) : '—'}</dd></div>`,
+      `    <div><dt>入库</dt><dd>${date(r.at)} <small>UTC+8</small></dd></div>`,
+      `  </dl>`,
+      `  ${a?.sha ? `<details><summary>[核对 SHA-256 校验值]</summary><code>${esc(a.sha)}</code></details>` : '<small>本版未提供 SHA-256。</small>'}`,
+      `</aside>`
+    ].join('');
   }
 
   function chain(list, notes = {}, labels = {}) {
@@ -159,7 +188,8 @@ const FerryCatalog = (() => {
       const kinds = { app: '工作台', bridge: '桥接', other: '其他' };
       const desc = annotation[r.tag] || notes[r.tag]?.[0] || r.summary || '查看发行页中的文件与记录。';
       const qual = labels && labels[r.tag] ? ` · ${labels[r.tag]}` : '';
-      return `<li data-kind="${r.kind}"><span class="disc-no" aria-hidden="true">${String(list.length - i).padStart(2, '0')}</span><div class="record"><div class="record-title"><a href="${tagLink(r.tag)}">${esc(r.tag)}</a><span class="label ${r.kind}${r.pre ? ' pre' : ''}">${kinds[r.kind]} · ${r.pre ? '预发布' : '正式'}${esc(qual)}</span></div><p>${esc(desc)}</p></div><time datetime="${esc(r.at)}">${date(r.at)}</time></li>`;
+      const warn = r.pre && (/不稳定|实验|alpha/i.test(qual) || /alpha/i.test(r.tag));
+      return `<li data-kind="${r.kind}"><span class="disc-no" aria-hidden="true">#${String(list.length - i).padStart(2, '0')}</span><div class="record"><div class="record-title"><a href="${tagLink(r.tag)}">${esc(r.tag)}</a><span class="label ${r.kind}${r.pre ? ' pre' : ''}${warn ? ' is-warn' : ''}">[${kinds[r.kind]} · ${r.pre ? '预发布' : '正式'}${esc(qual)}]</span></div><p>${esc(desc)}</p></div><time datetime="${esc(r.at)}">${date(r.at)}</time></li>`;
     }).join('');
   }
 

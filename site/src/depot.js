@@ -32,7 +32,7 @@
     const tap = { time: event.timeStamp, x: event.clientX, y: event.clientY };
     const nearby = lastTap && tap.time - lastTap.time <= 750 &&
       Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) <= 32;
-    if (event.detail === 0 || event.detail === 2 || nearby) playBonus();
+    if (event.detail === 0 || event.detail >= 2 || nearby) playBonus();
     else lastTap = tap;
   });
   trigger.addEventListener('dblclick', playBonus);
@@ -53,7 +53,7 @@
     button.hidden = false;
     button.disabled = motion.matches;
     button.setAttribute('aria-pressed', String(on));
-    button.textContent = motion.matches ? '系统已减弱动态' : `特效：${on ? '开' : '关'}`;
+    button.textContent = motion.matches ? '系统已减弱动态' : `CRT特效：${on ? '开' : '关'}`;
   }
   button.addEventListener('click', () => {
     off = !off;
@@ -77,9 +77,212 @@
   const snapshotEl = $('#ferry-snapshot');
   const snapshot = snapshotEl ? JSON.parse(snapshotEl.textContent) : { when: '', rows: [], notes: {}, labels: {} };
 
-  // --- Release Filter & Broadcast Ticker ---
+  // --- Inlined Marsey-Charon Asset Helper ---
+  const getMarseySrc = key => document.querySelector(`img[data-marsey="${key}"]`)?.src || '';
+
+  // --- Theme Switcher ---
+  const THEME_COLORS = {
+    wpl: '#141517',
+    yotsuba: '#ffffee',
+    'yotsuba-b': '#eef2ff',
+    lain: '#0b0e0b'
+  };
+  const themeSelect = $('#theme-select');
+  function applyTheme(theme) {
+    const next = THEME_COLORS[theme] ? theme : 'wpl';
+    document.documentElement.dataset.theme = next;
+    if (themeSelect) themeSelect.value = next;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEME_COLORS[next]);
+    try { localStorage.setItem('ferry-theme', next); } catch {}
+  }
+  applyTheme(document.documentElement.dataset.theme || 'wpl');
+  themeSelect?.addEventListener('change', () => applyTheme(themeSelect.value));
+
+  // --- Board Toast & Marsey Sticker Quips ---
+  const toastEl = $('#board-toast');
+  const QUIPS = {
+    smug: [
+      '>导出 ferry_tl.tsv 自己手翻完标题画面，零额度直接重打包成功。',
+      '>有人工汉化就让正主先过河，卡戎只负责顶两天班。',
+      '>看啥看，24x24 点阵字库都给你现渲进 KNJ_ALL.KNJ 了，快去开船。'
+    ],
+    panic: [
+      '>没备份原游戏目录直接点写回，结果老游戏光盘镜像当场红温冒烟……',
+      '>把 {LV_FN} 和控制码一起机翻了？恭喜，女主全程叫「□□」了。',
+      '>正在塞班/黑莓古董格式里捞 Shift-JIS 乱码，请勿拔出 3.5 寸软盘！'
+    ],
+    shill: [
+      '>Watch Games Live：别光盯着看，拿上船票把你那盘吃灰老游戏拖进来测一遍。',
+      '>早期 Alpha 版不保证每台实机都开机认盘，副本试写完记得去揭示板报个信。',
+      '>已经适配 35 种奇怪引擎了，再敢往里塞格式作者就要在控制台念咒了。'
+    ]
+  };
+  const BOARD_NOTES = {
+    ferry: { icon: 'smug', text: '>欢迎来到 /ferry/ 渡口发布所。先体检，再校对；先留原档，再上船。' },
+    app: { icon: 'shill', text: '>已切换至 /l10n/ 工作台筛选：覆盖通用视觉小说、独立游戏与复古主机。' },
+    bridge: { icon: 'smug', text: '>已切换至 /mc/ 桥接模组筛选：Forge 1.20.1 物品悬浮说明已实机验证。' },
+    pc98: { icon: 'panic', text: '>/pc98/ 提示：支持 .hdi/.fdi/.nhd 镜像并自带点阵字库修补，务必先复制副本！' },
+    symbian: { icon: 'panic', text: '>/symbian/ 提示：塞班 S60 与黑莓 .cod/.bar 仍缺大量实机验证，请备份后再打包。' },
+    saturn: { icon: 'shill', text: '>/saturn/ 提示：支持土星/PS1/PS2 .chd 与 N64 CRC 重算，可使用 Thingy .tbl 自定义码表。' },
+    bbs: { icon: 'smug', text: '>/bbs/ 揭示板已直连 GitHub Issues：绑定用户名即可挂头像盖楼。' },
+    rawbin: { icon: 'panic', text: '>/rawbin/ 提示：遇到冷门字库排序直接丢 Thingy .tbl + 相对搜索，先在副本上试写。' }
+  };
+  const quipIdx = { smug: 0, panic: 0, shill: 0 };
+
+  function showToast(iconKey, text) {
+    if (!toastEl) return;
+    const frag = document.createDocumentFragment();
+    const src = getMarseySrc(iconKey);
+    if (src) {
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      img.className = 'toast-icon';
+      frag.append(img);
+    }
+    frag.append(document.createTextNode(text));
+    toastEl.replaceChildren(frag);
+  }
+
+  document.querySelectorAll('[data-marsey-btn]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.marseyBtn;
+      const list = QUIPS[key] || QUIPS.smug;
+      const idx = quipIdx[key] % list.length;
+      quipIdx[key] += 1;
+      showToast(key, list[idx]);
+    });
+  });
+
+  // --- Rotating 4chan-style Chaos Banner ---
+  const bannerBox = $('#banner-box');
+  const bannerImg = $('#banner-img');
+  const bannerSlide = $('#banner-slide');
+  const bannerHint = $('#banner-hint');
+  const SLIDES = [
+    null,
+    {
+      cls: 'slide-2',
+      marsey: 'panic',
+      title: 'WATCH GAMES LIVE // 动手前先备份原档！',
+      sub: '>没复制副本就原地覆写？卡戎马西猫已经在打捞你的存档了'
+    },
+    {
+      cls: 'slide-3',
+      marsey: 'shill',
+      title: 'FERRY L10N // 35+ 奇异老引擎 × MC 整合包',
+      sub: '>PC-98 · Leaf LVNS3 · 土星/PS1/PS2 · N64 · 塞班 · 黑莓 · J2ME'
+    },
+    {
+      cls: 'slide-4',
+      marsey: 'smug',
+      title: 'NO API? NO PROBLEM // 零额度双语表回录',
+      sub: '>先用「提取文本(自翻)」导出 ferry_tl.tsv，自己翻完标题再谈全篇'
+    }
+  ];
+  let slideIdx = 0;
+
+  function renderBanner() {
+    if (!bannerBox || !bannerImg || !bannerSlide) return;
+    const slide = SLIDES[slideIdx];
+    if (!slide) {
+      bannerImg.hidden = false;
+      bannerSlide.hidden = true;
+      bannerSlide.replaceChildren();
+    } else {
+      bannerImg.hidden = true;
+      bannerSlide.hidden = false;
+      bannerSlide.className = `banner-slide ${slide.cls}`;
+      const frag = document.createDocumentFragment();
+      const src = getMarseySrc(slide.marsey);
+      if (src) {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = '';
+        img.className = 'banner-slide-art';
+        frag.append(img);
+      }
+      const copy = el('div', '', 'banner-slide-copy');
+      copy.append(el('strong', slide.title), el('span', slide.sub));
+      frag.append(copy);
+      bannerSlide.replaceChildren(frag);
+    }
+    if (bannerHint) bannerHint.textContent = `[BANNER ${slideIdx + 1}/${SLIDES.length} · CLICK TO CYCLE]`;
+  }
+  bannerBox?.addEventListener('click', () => {
+    slideIdx = (slideIdx + 1) % SLIDES.length;
+    renderBanner();
+  });
+
+  // --- Click-to-Expand Imageboard Thumbnails ---
+  document.querySelectorAll('.ib-thumb[data-expandable]').forEach(fig => {
+    const state = fig.querySelector('.thumb-state');
+    const toggle = e => {
+      e.preventDefault();
+      const open = fig.classList.toggle('is-expanded');
+      if (state) state.textContent = open ? '[点击收起]' : '[点击放大]';
+    };
+    fig.querySelector('.thumb-btn')?.addEventListener('click', toggle);
+    fig.querySelector('.thumb-toggle')?.addEventListener('click', toggle);
+  });
+
+  // --- Local WPD / rDrama-style Marsey Reaction Pills ---
+  const REACT_KEY = 'ferry-marsey-reacts-v1';
+  const REACT_DEFS = [
+    { id: 'ticket', marsey: 'shill', label: '发船票', base: 14 },
+    { id: 'panic', marsey: 'panic', label: '红温了', base: 5 },
+    { id: 'smug', marsey: 'smug', label: '已过河', base: 23 }
+  ];
+  function readReacts() {
+    try { return JSON.parse(localStorage.getItem(REACT_KEY) || '{}'); } catch { return {}; }
+  }
+  function saveReacts(map) {
+    try { localStorage.setItem(REACT_KEY, JSON.stringify(map)); } catch {}
+  }
+  function mountReactions(container, targetId) {
+    if (!container) return;
+    const saved = readReacts();
+    const active = saved[targetId] || {};
+    const frag = document.createDocumentFragment();
+    for (const def of REACT_DEFS) {
+      const pressed = !!active[def.id];
+      const pill = el('button', '', 'react-pill');
+      pill.type = 'button';
+      pill.setAttribute('aria-pressed', String(pressed));
+      const src = getMarseySrc(def.marsey);
+      if (src) {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = '';
+        pill.append(img);
+      }
+      const lbl = el('span', def.label);
+      const count = el('b', String(def.base + (pressed ? 1 : 0)));
+      pill.append(lbl, count);
+      pill.addEventListener('click', () => {
+        const cur = readReacts();
+        cur[targetId] ??= {};
+        const next = !cur[targetId][def.id];
+        cur[targetId][def.id] = next;
+        saveReacts(cur);
+        pill.setAttribute('aria-pressed', String(next));
+        count.textContent = String(def.base + (next ? 1 : 0));
+      });
+      frag.append(pill);
+    }
+    container.replaceChildren(frag);
+  }
+  document.querySelectorAll('.marsey-react-bar[data-react-id]').forEach(bar => {
+    mountReactions(bar, bar.dataset.reactId);
+  });
+
+  // --- Release Filter, Catalog Mode & Broadcast Ticker ---
   let pick = 'all';
   const filters = $('#filters');
+  const chainEl = $('#chain');
+  const viewToggle = $('#view-toggle');
+
   if (filters) {
     filters.hidden = false;
     filters.addEventListener('click', e => {
@@ -90,6 +293,25 @@
       }
     });
   }
+
+  viewToggle?.addEventListener('click', () => {
+    if (!chainEl) return;
+    const catalog = chainEl.classList.toggle('is-catalog');
+    viewToggle.setAttribute('aria-pressed', String(catalog));
+    viewToggle.textContent = catalog ? '[切换列表档案]' : '[切换图录 Catalog]';
+  });
+
+  document.querySelectorAll('.board-links a[data-board]').forEach(link => {
+    link.addEventListener('click', () => {
+      const b = link.dataset.board;
+      if (b === 'app' || b === 'bridge') {
+        pick = b;
+        filter();
+      }
+      const note = BOARD_NOTES[b];
+      if (note) showToast(note.icon, note.text);
+    });
+  });
 
   function filter() {
     let count = 0;
@@ -117,7 +339,6 @@
     if (track) track.innerHTML = C.broadcast(rows, notes, labels);
     const headEl = $('#release-head');
     if (headEl) headEl.innerHTML = C.head(rows, labels);
-    const chainEl = $('#chain');
     if (chainEl) chainEl.innerHTML = C.chain(rows, notes, labels);
     const notesEl = $('#readme-notes');
     if (notesEl) notesEl.innerHTML = C.noteHTML(notes, rows.find(x => x.kind === 'app')?.tag);
@@ -125,6 +346,60 @@
     requestAnimationFrame(syncTickerSpeed);
   }
   syncTickerSpeed();
+
+  // --- Safe Greentext & Quotelink Body Renderer (zero innerHTML) ---
+  function appendLineWithQuotes(parent, line) {
+    const re = />>\d+F?/g;
+    let last = 0;
+    let match;
+    while ((match = re.exec(line)) !== null) {
+      if (match.index > last) {
+        parent.append(document.createTextNode(line.slice(last, match.index)));
+      }
+      parent.append(el('span', match[0], 'quotelink'));
+      last = match.index + match[0].length;
+    }
+    if (last < line.length) {
+      parent.append(document.createTextNode(line.slice(last)));
+    }
+  }
+
+  function renderFormattedBody(rawText) {
+    const trimmed = (rawText || '').trim();
+    const body = trimmed
+      ? trimmed.slice(0, 1800) + (trimmed.length > 1800 ? '\n……（正文较长，请点右上角查看完整原文）' : '')
+      : '（没有正文内容）';
+    const p = el('p', '', 'post-text');
+    const lines = body.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      if (/^>(?!>)/.test(line)) {
+        const span = el('span', '', 'greentext');
+        appendLineWithQuotes(span, line);
+        p.append(span);
+      } else {
+        appendLineWithQuotes(p, line);
+      }
+      if (idx + 1 < lines.length) p.append(document.createTextNode('\n'));
+    });
+    return p;
+  }
+
+  function insertGreentext(ta) {
+    if (!ta) return;
+    const start = ta.selectionStart ?? ta.value.length;
+    const val = ta.value;
+    const lineStart = val.lastIndexOf('\n', Math.max(0, start - 1)) + 1;
+    ta.value = `${val.slice(0, lineStart)}>${val.slice(lineStart)}`;
+    ta.focus();
+    ta.setSelectionRange(start + 1, start + 1);
+  }
+
+  document.querySelectorAll('.quote-helper-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.target);
+      insertGreentext(target);
+    });
+  });
 
   // --- GitHub Identity & Forum Avatar System ---
   const USER_KEY = 'ferry-gh-user-v1';
@@ -197,8 +472,15 @@
   function makeAvatar(user, sizeClass = '') {
     const box = el('span', '', `avatar-box${sizeClass ? ' ' + sizeClass : ''}${user ? '' : ' avatar-guest'}`);
     if (!user) {
-      box.textContent = '?';
-      box.setAttribute('aria-hidden', 'true');
+      const guestMarsey = getMarseySrc('smug');
+      if (guestMarsey) {
+        const img = document.createElement('img');
+        img.src = guestMarsey;
+        img.alt = 'Anonymous Marsey-Charon';
+        box.append(img);
+      } else {
+        box.textContent = '?';
+      }
       return box;
     }
     const src = safeAvatarUrl(user.avatar_url);
@@ -231,18 +513,18 @@
       link.rel = 'noopener';
       col.append(link);
     } else {
-      col.append(el('span', '游客（未登录）', 'post-author-name'));
+      col.append(el('span', 'Anonymous', 'post-author-name'));
     }
 
     const badges = el('div', '', 'post-badges');
-    if (opts.isOwner) badges.append(el('span', '站长', 'user-badge badge-owner'));
-    if (opts.isOp) badges.append(el('span', '楼主', 'user-badge badge-op'));
-    if (opts.isMe) badges.append(el('span', '我', 'user-badge badge-me'));
+    if (opts.isOwner) badges.append(el('span', '## 站长', 'user-badge badge-owner'));
+    if (opts.isOp) badges.append(el('span', 'OP', 'user-badge badge-op'));
+    if (opts.isMe) badges.append(el('span', 'YOU', 'user-badge badge-me'));
     if (opts.modeBadge) badges.append(el('span', opts.modeBadge, 'user-badge badge-mode'));
     if (badges.childElementCount) col.append(badges);
 
     if (opts.showLoginBtn && !user) {
-      const btn = el('button', '登录 GitHub', 'win-btn win-btn-sm');
+      const btn = el('button', '[绑定 GitHub]', 'win-btn win-btn-sm');
       btn.type = 'button';
       btn.addEventListener('click', openLoginDialog);
       col.append(btn);
@@ -286,7 +568,7 @@
       modeBadge: ghUser ? (ghUser.mode === 'token' ? '直发' : 'GitHub') : ''
     });
     if (!ghUser) {
-      const btn = el('button', '登录 GitHub', 'win-btn win-btn-sm');
+      const btn = el('button', '[绑定 GitHub]', 'win-btn win-btn-sm');
       btn.type = 'button';
       btn.addEventListener('click', openLoginDialog);
       col.append(btn);
@@ -319,20 +601,21 @@
           ? '已通过 GitHub Token 鉴权，可直接在下方讨论串发表主题或楼层回复。'
           : '回帖栏与发帖栏已挂载你的 GitHub 头像与用户名；提交时将跳转 GitHub 完成发布。'));
 
-        const writeBtn = el('button', '写新反馈', 'win-btn win-btn-sm');
+        const writeBtn = el('button', '[写新反馈]', 'win-btn win-btn-sm');
         writeBtn.type = 'button';
         writeBtn.addEventListener('click', () => toggleNewTopic(true));
-        const switchBtn = el('button', '切换账号…', 'win-btn win-btn-sm');
+        const switchBtn = el('button', '[切换账号…]', 'win-btn win-btn-sm');
         switchBtn.type = 'button';
         switchBtn.addEventListener('click', openLoginDialog);
-        const outBtn = el('button', '退出', 'win-btn win-btn-sm');
+        const outBtn = el('button', '[退出]', 'win-btn win-btn-sm');
         outBtn.type = 'button';
         outBtn.addEventListener('click', clearAuth);
         ops.append(writeBtn, switchBtn, outBtn);
       } else {
-        meta.append(el('strong', '游客（未登录 GitHub）'));
-        meta.append(el('small', '登录 GitHub 进行 Issue 反馈后，讨论串与回帖栏将显示你的 GitHub 头像与用户名。'));
-        const loginBtn = el('button', '登录 GitHub…', 'win-btn');
+        meta.append(el('strong', 'Anonymous（未绑定 GitHub Tripcode）'));
+        meta.append(el('small', '绑定 GitHub 账号或 Token 后，讨论串与回帖栏将显示你的 GitHub 头像与用户名。'));
+        const loginBtn = el('button', '[绑定 GitHub 身份…]', 'win-btn');
+        loginBtn.id = 'bbs-login-btn';
         loginBtn.type = 'button';
         loginBtn.addEventListener('click', openLoginDialog);
         ops.append(loginBtn);
@@ -350,11 +633,11 @@
 
     document.querySelectorAll('.reply-compose-author').forEach(node => renderComposerAuthor(node));
     document.querySelectorAll('.reply-submit-btn').forEach(btn => {
-      btn.textContent = (ghUser && ghUser.mode === 'token') ? '直接回复此帖' : '复制内容并去 GitHub 回复 ↗';
+      btn.textContent = (ghUser && ghUser.mode === 'token') ? '直接回复此串' : '复制内容并去 GitHub 回复 ↗';
     });
   }
 
-  // --- Win9x GitHub Login Dialog ---
+  // --- Imageboard GitHub Login Dialog ---
   const dlg = $('#gh-login-dialog');
   const dlgClose = $('#gh-dlg-close');
   const dlgStatus = $('#gh-dlg-status');
@@ -522,12 +805,12 @@
     const url = `${C.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
     window.open(url, '_blank', 'noopener');
     if (newTopicStatus) {
-      newTopicStatus.textContent = '已在新标签页打开 GitHub 发帖页，提交后点上方「刷新」即可在讨论串看到你的头像与主题。';
+      newTopicStatus.textContent = '已在新标签页打开 GitHub 发帖页，提交后点上方「刷新线程」即可同步显示你的头像与主题。';
     }
   });
 
-  // --- Classic Forum Post Floor Builder ---
-  function buildPostRow(post, { floor, opLogin, issueUrl }) {
+  // --- Imageboard Post Floor Builder ---
+  function buildPostRow(post, { floor, opLogin, issueUrl, onQuote, reactId }) {
     const u = post.user ? {
       login: String(post.user.login || 'GitHub 用户'),
       avatar_url: safeAvatarUrl(post.user.avatar_url)
@@ -537,16 +820,22 @@
     const isOp = !!opLogin && u.login === opLogin;
     const isMe = !!ghUser && u.login.toLowerCase() === ghUser.login.toLowerCase();
 
-    const row = el('article', '', `post-row${floor === 1 ? ' post-op' : ''}`);
+    const row = el('article', '', `post-row${floor === 1 ? ' post-op' : ' post-reply'}`);
     row.append(makeAuthorCol(u, { isOwner, isOp, isMe }));
 
     const main = el('div', '', 'post-main');
     const head = el('div', '', 'post-head');
-    const metaLeft = el('span', `发表于 ${C.date(post.created_at)} UTC+8`);
-    const metaRight = el('span', '');
-    metaRight.append(el('span', `${floor}F`, 'post-floor'));
+    const metaLeft = el('span', `${C.date(post.created_at)} UTC+8`);
+    const metaRight = el('span', '', 'post-head-right');
+
+    const floorBtn = el('button', `No.${floor}F`, 'post-floor');
+    floorBtn.type = 'button';
+    floorBtn.title = `引用 >>${floor}F`;
+    floorBtn.addEventListener('click', () => onQuote?.(floor));
+    metaRight.append(floorBtn);
+
     if (issueUrl) {
-      const ext = el('a', ' 原帖 ↗');
+      const ext = el('a', '[原帖 ↗]');
       ext.href = issueUrl;
       ext.target = '_blank';
       ext.rel = 'noopener';
@@ -554,10 +843,12 @@
     }
     head.append(metaLeft, metaRight);
 
-    const bodyText = (post.body || '').trim();
-    const p = el('p', bodyText ? bodyText.slice(0, 1800) + (bodyText.length > 1800 ? '\n……（正文较长，请点右上角查看完整原文）' : '') : '（没有正文内容）', 'post-text');
-
-    main.append(head, p);
+    main.append(head, renderFormattedBody(post.body));
+    if (reactId) {
+      const reactBar = el('div', '', 'marsey-react-bar');
+      mountReactions(reactBar, reactId);
+      main.append(reactBar);
+    }
     row.append(main);
     return row;
   }
@@ -569,29 +860,38 @@
 
     const form = el('form', '', 'post-main');
     const head = el('div', '', 'post-head');
-    head.append(el('strong', `回复 #${topic.number}`), el('span', 'REPLY', 'post-floor'));
+    head.append(el('strong', `[Reply >>#${topic.number}]`), el('span', 'POST', 'post-floor'));
 
     const field = el('label', '', 'win-field');
-    field.append(el('span', '快速回复 / 补充反馈：'));
+    field.append(el('span', '快速回帖 / 补充反馈（支持 >绿字 与 >>楼层）：'));
     const ta = document.createElement('textarea');
     ta.rows = 3;
-    ta.placeholder = '输入你的回复或问题补充…';
+    ta.placeholder = '输入你的回复或问题补充（点击楼层 No.XF 可直接引用）…';
     ta.required = true;
     field.append(ta);
 
     const actions = el('div', '', 'compose-actions');
-    const submitBtn = el('button', (ghUser && ghUser.mode === 'token') ? '直接回复此帖' : '复制内容并去 GitHub 回复 ↗', 'win-btn win-btn-primary reply-submit-btn');
+    const submitBtn = el('button', (ghUser && ghUser.mode === 'token') ? '直接回复此串' : '复制内容并去 GitHub 回复 ↗', 'win-btn win-btn-primary reply-submit-btn');
     submitBtn.type = 'submit';
-    const fullLink = el('a', '在 GitHub 查看完整讨论 ↗', 'win-btn win-btn-sm');
+    const quoteBtn = el('button', '[> 绿字]', 'win-btn win-btn-sm');
+    quoteBtn.type = 'button';
+    quoteBtn.addEventListener('click', () => insertGreentext(ta));
+    const fullLink = el('a', '[GitHub 完整讨论 ↗]', 'win-btn win-btn-sm');
     fullLink.href = `${C.repo}/issues/${topic.number}`;
     fullLink.target = '_blank';
     fullLink.rel = 'noopener';
     const status = el('span', '', 'compose-status');
     status.setAttribute('role', 'status');
-    actions.append(submitBtn, fullLink, status);
+    actions.append(submitBtn, quoteBtn, fullLink, status);
 
     form.append(head, field, actions);
     row.append(authorCol, form);
+
+    const quoteFloor = floor => {
+      const prefix = ta.value && !ta.value.endsWith('\n') ? '\n' : '';
+      ta.value += `${prefix}>>${floor}F\n`;
+      ta.focus();
+    };
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
@@ -612,10 +912,11 @@
           repliesBox.append(buildPostRow(created, {
             floor: nextFloor,
             opLogin: topic.user?.login,
-            issueUrl: created.html_url || `${C.repo}/issues/${topic.number}`
+            issueUrl: created.html_url || `${C.repo}/issues/${topic.number}`,
+            onQuote: quoteFloor
           }));
           topic.comments = (topic.comments || 0) + 1;
-          if (metaEl) metaEl.textContent = `${topic.state === 'closed' ? '已结帖' : '讨论中'} · ${topic.comments} 回复`;
+          if (metaEl) metaEl.textContent = `${topic.state === 'closed' ? '[已结串]' : '[讨论中]'} · ${topic.comments} 回复`;
           status.textContent = `已回复至 ${nextFloor}F！`;
         } catch (err) {
           status.textContent = err.status === 403 || err.status === 404
@@ -629,24 +930,24 @@
 
       try {
         await navigator.clipboard?.writeText(text);
-        status.textContent = '已复制回复内容并打开 GitHub 页面，粘贴提交后点「刷新」即可同步显示你的头像与楼层。';
+        status.textContent = '已复制回复内容并打开 GitHub 页面，粘贴提交后点「刷新线程」即可同步显示你的头像与楼层。';
       } catch {
-        status.textContent = '已打开 GitHub 页面，提交后点「刷新」即可同步显示你的头像与楼层。';
+        status.textContent = '已打开 GitHub 页面，提交后点「刷新线程」即可同步显示你的头像与楼层。';
       }
       window.open(`${C.repo}/issues/${topic.number}#new_comment_field`, '_blank', 'noopener');
     });
 
-    return row;
+    return { row, quoteFloor };
   }
 
-  async function loadComments(topic, repliesBox) {
+  async function loadComments(topic, repliesBox, quoteFloor) {
     if (repliesBox.dataset.loaded === '1') return;
     repliesBox.dataset.loaded = '1';
     if (!topic.comments) {
-      repliesBox.replaceChildren(el('div', '目前还没有跟帖回复，欢迎抢沙发。', 'replies-note'));
+      repliesBox.replaceChildren(el('div', '目前还没有跟帖回复，欢迎抢 2F 沙发。', 'replies-note'));
       return;
     }
-    repliesBox.replaceChildren(el('div', `正在加载 ${topic.comments} 条跟帖回复……`, 'replies-note'));
+    repliesBox.replaceChildren(el('div', `正在接收 ${topic.comments} 条跟帖回复……`, 'replies-note'));
     try {
       const rows = await req(`${C.api}/issues/${topic.number}/comments?per_page=30`);
       if (!Array.isArray(rows) || !rows.length) {
@@ -658,7 +959,8 @@
         frag.append(buildPostRow(c, {
           floor: idx + 2,
           opLogin: topic.user?.login,
-          issueUrl: c.html_url || `${C.repo}/issues/${topic.number}`
+          issueUrl: c.html_url || `${C.repo}/issues/${topic.number}`,
+          onQuote: quoteFloor
         }));
       });
       if (topic.comments > rows.length) {
@@ -681,7 +983,7 @@
     const state = $('#forum-state');
     const box = $('#threads');
     if (!state || !box) return;
-    state.textContent = '正在接收渡口揭示板主题……';
+    state.textContent = '正在同步 /ferry/ 揭示板讨论串……';
     try {
       let topics = [];
       for (let page = 1; topics.length < 8; page++) {
@@ -704,33 +1006,36 @@
           avatar_url: safeAvatarUrl(t.user.avatar_url)
         } : null;
         by.append(makeAvatar(opUser, 'avatar-sm'));
-        by.append(el('span', `${opUser?.login || 'GitHub 用户'} · ${C.date(t.created_at)}`, 'sum-user'));
+        by.append(el('span', `${opUser?.login || 'Anonymous'} · ${C.date(t.created_at)}`, 'sum-user'));
         center.append(by);
 
-        const meta = el('small', `${t.state === 'closed' ? '已结帖' : '讨论中'} · ${t.comments} 回复`, 'sum-meta');
+        const meta = el('small', `${t.state === 'closed' ? '[已结串]' : '[讨论中]'} · ${t.comments} 回复`, 'sum-meta');
         s.append(num, center, meta);
         d.append(s);
 
         const inner = el('div', '', 'thread-body');
+        const repliesBox = el('div', '', 'thread-replies');
+        const composer = buildReplyComposer(t, repliesBox, meta);
         inner.append(buildPostRow(t, {
           floor: 1,
           opLogin: t.user?.login,
-          issueUrl: `${C.repo}/issues/${t.number}`
+          issueUrl: `${C.repo}/issues/${t.number}`,
+          onQuote: composer.quoteFloor,
+          reactId: `issue-${t.number}`
         }));
-        const repliesBox = el('div', '', 'thread-replies');
         inner.append(repliesBox);
-        inner.append(buildReplyComposer(t, repliesBox, meta));
+        inner.append(composer.row);
         d.append(inner);
 
         d.addEventListener('toggle', () => {
-          if (d.open) loadComments(t, repliesBox);
+          if (d.open) loadComments(t, repliesBox, composer.quoteFloor);
         });
         frag.append(d);
       }
       box.replaceChildren(frag);
       state.textContent = topics.length
-        ? `已同步最近更新的 ${Math.min(topics.length, 8)} 个主题（点击展开查看楼层与头像回复）`
-        : '目前还没有主题，可以点击上方「＋ 发新帖」发第一帖。';
+        ? `已同步最近更新的 ${Math.min(topics.length, 8)} 个讨论串（点击展开楼层、引用 >>XF 与马西猫表态）`
+        : '目前还没有主题，可以点击上方「＋ Start a Thread / 开新串」发第一帖。';
     } catch {
       state.textContent = '暂时读不到帖子（可能是网络受限或接口限流）。可直接前往 GitHub Issues 查看与反馈。';
     }
@@ -775,7 +1080,7 @@
     if (statusEl) statusEl.textContent = '暂未完成同步，显示随盘存档';
   });
 
-  // --- Retro Win9x Visitor Counter (Vercount JSON API, zero third-party script) ---
+  // --- Visitor Counter (Vercount JSON API, zero third-party script) ---
   async function loadVisitCounter() {
     const uvEl = $('#visit-uv');
     const pvEl = $('#visit-pv');
