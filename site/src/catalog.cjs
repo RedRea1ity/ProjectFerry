@@ -144,17 +144,21 @@ const FerryCatalog = (() => {
     return `<div class="ticker-group">${items}<span class="ticker-sep" aria-hidden="true">///</span></div><div class="ticker-group" aria-hidden="true">${items}<span class="ticker-sep">///</span></div>`;
   }
 
+  let headConfig = null;
+  function setHead(cfg) { headConfig = cfg || null; }
+
   function head(list, labels = {}) {
+    const cfg = headConfig || {};
     const r = list.find(x => x.kind === 'app');
     if (!r) return `<p>暂未找到桌面版。<a href="${repo}/releases">查看所有发行 ↗</a></p>`;
-    const a = r.assets.find(x => /^ProjectFerry\.exe$/i.test(x.name));
+    const a = r.assets.find(x => new RegExp(cfg.assetRe || '^ProjectFerry\\.exe$', 'i').test(x.name));
     const stable = list.find(x => x.kind === 'app' && !x.pre);
     const badge = versionBadge(r, labels);
     const warn = r.pre && (/不稳定|实验|alpha/i.test(badge) || /alpha/i.test(r.tag));
     return [
       `<div class="ib-post-head">`,
       `  <span class="ib-pin">[置顶发车]</span>`,
-      `  <strong class="ib-subject">摆渡计划 · Windows 双轨汉化黑作坊</strong>`,
+      `  <strong class="ib-subject">${esc(cfg.subject || '摆渡计划 · Windows 双轨汉化黑作坊')}</strong>`,
       `  <span class="ib-name">RedRea1ity</span>`,
       `  <span class="ib-capcode">## 站长 / Janny</span>`,
       `  <time class="ib-time" datetime="${esc(r.at)}">${date(r.at)} UTC+8</time>`,
@@ -162,20 +166,22 @@ const FerryCatalog = (() => {
       `  <span class="stamp${warn ? ' stamp-warn' : ''}">${r.pre ? '预发布 · ' : ''}${esc(badge)}</span>`,
       `</div>`,
       `<div class="ib-quote">`,
-      `  <p class="greentext">&gt;be me，电脑里躺着一万个没人汉化的奇异搞笑生肉老游戏</p>`,
-      `  <p class="greentext">&gt;通用游戏 × Minecraft 模组双轨汉化，不买 API 也能零额度导出双语表手翻回录</p>`,
-      `  <p class="greentext">&gt;别人熬夜翻的字一个都不敢碰；没人翻的我拿 AI 顶两天班，正主回来我自己滚（自我削除谢谢喵）</p>`,
-      `  <p class="greentext">&gt;mfw 点完检测先留原档，真炸了还能原地读档而不是在 /ferry/ 赛博哭丧</p>`,
+      ...(cfg.green || [
+        '&gt;be me，电脑里躺着一万个没人汉化的奇异搞笑生肉老游戏',
+        '&gt;通用游戏 × Minecraft 模组双轨汉化，不买 API 也能零额度导出双语表手翻回录',
+        '&gt;别人熬夜翻的字一个都不敢碰；没人翻的我拿 AI 顶两天班，正主回来我自己滚（自我削除谢谢喵）',
+        '&gt;mfw 点完检测先留原档，真炸了还能原地读档而不是在 /ferry/ 赛博哭丧'
+      ]).map(line => `  <p class="greentext">${line}</p>`),
       `</div>`,
       `<div class="actions">`,
-      `  <a class="mainbtn" id="current-download" href="${a ? esc(dl(r, a)) : tagLink(r.tag)}">${a ? '↓ 立即提货 Windows 免安装版 (EXE)' : '查看本版可用附件 ↗'}</a>`,
+      `  <a class="mainbtn" id="current-download" href="${a ? esc(dl(r, a)) : tagLink(r.tag)}">${a ? (cfg.btn || '↓ 立即提货 Windows 免安装版 (EXE)') : (cfg.emptyBtn || '查看本版可用附件 ↗')}</a>`,
       `  <a class="ib-btn" href="${tagLink(r.tag)}">[翻看本版发版日志 ↗]</a>`,
       `  ${stable && stable.tag !== r.tag ? `<span class="stable">不敢上实验贼船？ <a href="${tagLink(stable.tag)}">&gt;&gt; 退守最近正式版 ${esc(stable.tag)}</a></span>` : ''}`,
       `</div>`,
       `<aside class="slip">`,
-      `  <div class="sliptop"><span>FILE: ${a ? esc(a.name) : '未附 Windows EXE'}</span> <small>${a ? size(a.size) : '—'} · ${date(r.at)} UTC+8</small></div>`,
+      `  <div class="sliptop"><span>FILE: ${a ? esc(a.name) : (cfg.empty || '未附 Windows EXE')}</span> <small>${a ? size(a.size) : '—'} · ${date(r.at)} UTC+8</small></div>`,
       `  <dl>`,
-      `    <div><dt>文件</dt><dd>${a ? esc(a.name) : '未附 Windows EXE'}</dd></div>`,
+      `    <div><dt>文件</dt><dd>${a ? esc(a.name) : (cfg.empty || '未附 Windows EXE')}</dd></div>`,
       `    <div><dt>容量</dt><dd>${a ? size(a.size) : '—'}</dd></div>`,
       `    <div><dt>入库</dt><dd>${date(r.at)} <small>UTC+8</small></dd></div>`,
       `  </dl>`,
@@ -201,6 +207,6 @@ const FerryCatalog = (() => {
       : '<p>README 暂无对应条目，请查阅本版发行记录。</p>';
   }
 
-  return { repo, api, esc, date, normalize, readNotes, readLabels, versionBadge, broadcast, head, chain, noteHTML };
+  return { repo, api, esc, date, normalize, readNotes, readLabels, versionBadge, setHead, broadcast, head, chain, noteHTML };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatalog;

@@ -1,0 +1,142 @@
+{
+  "when": "2026.12.12",
+  "rows": [
+    {
+      "tag": "v1.0.7",
+      "kind": "app",
+      "at": "2026-12-10T09:39:16Z",
+      "pre": false,
+      "title": "SCiPNET v1.0.7",
+      "assets": [
+        {
+          "name": "SCiPNET-v1.0.7-release.apk",
+          "size": 2225580,
+          "sha": "e83f6aae142ceac9cbb09d90fa9c2a047400d51de4048634f839385ef07c11f5"
+        }
+      ],
+      "summary": "新增 CloudFront（WIKIDOT.combined.js）未就绪或离线时的原生交互兜底，支持 .collapsible-block-link 折叠块、.yui-nav 标签切换与脚注跳转。"
+    },
+    {
+      "tag": "v1.0.6-hotfix",
+      "kind": "app",
+      "at": "2026-12-02T06:38:03Z",
+      "pre": false,
+      "title": "SCiPNET v1.0.6-hotfix",
+      "assets": [
+        {
+          "name": "SCiPNET-v1.0.6-hotfix-release.apk",
+          "size": 2209200,
+          "sha": "d83cca2a6210e48d453fcb071aa78018d63251c38e8db5e560a8fa7c6b674caf"
+        }
+      ],
+      "summary": "修复此前 onReceivedError 将同域下任意子资源错误（图片/CSS/字体/重定向 ERR_ABORTED）误判为 iframe 失败，并按域名粗匹配导致同域正常互动模块（scp-wiki-cn.wdfiles.com/local--html/...、local--code/...）被隐藏隔离的问题。"
+    },
+    {
+      "tag": "v1.0.6",
+      "kind": "app",
+      "at": "2026-12-02T06:05:00Z",
+      "pre": false,
+      "title": "SCiPNET v1.0.6",
+      "assets": [
+        {
+          "name": "SCiPNET-v1.0.6-release.apk",
+          "size": 2209192,
+          "sha": "ef8fad1a19258179df967c4d41adde8fa6596c4c7c7d48e5da85a9fbe811e0b0"
+        }
+      ],
+      "summary": "参照 2019 经典离线阅读器习惯，在阅读器顶部操作条与纯净版正文底部新增「评论 / 文档讨论区」入口，自动解析页面讨论串地址与评论数（兼容已离线缓存的旧档案）。"
+    },
+    {
+      "tag": "v1.0.5-alpha",
+      "kind": "app",
+      "at": "2026-12-01T14:46:57Z",
+      "pre": true,
+      "title": "SCiPNET v1.0.5-alpha",
+      "assets": [
+        {
+          "name": "SCiPNET-v1.0.5-alpha-release.apk",
+          "size": 2160044,
+          "sha": "2da93eff222f2ddc6aebbfd43644ce37bb340faa92bee254843cf90b0fe3cb4c"
+        }
+      ],
+      "summary": "修复登录 Wikidot 后，首页右上角用户名按钮被左侧副标题挤压导致逐字竖排换行、撑高顶部导航栏的问题。"
+    },
+    {
+      "tag": "v1.0.5",
+      "kind": "app",
+      "at": "2026-12-01T13:36:16Z",
+      "pre": false,
+      "title": "SCiPNET v1.0.5",
+      "assets": [
+        {
+          "name": "SCiPNET-v1.0.5-release.apk",
+          "size": 2160044,
+          "sha": "15c9caf3f646693d1a95248964f32781a2dc0313ac40ae8a194d804910d6a88d"
+        }
+      ],
+      "summary": "在检索栏正下方新增 标签中心 / 组合筛选 入口，以及直达官方 /tag-guide（标签指导）、/tag-search（官方标签搜索）与 /system:page-tags-list（全站标签云）的快捷入口。"
+    },
+    {
+      "tag": "v1.0.4",
+      "kind": "app",
+      "at": "2026-12-01T10:12:23Z",
+      "pre": false,
+      "title": "SCiPNET v1.0.4",
+      "assets": [
+        {
+          "name": "SCiPNET-v1.0.4-release.apk",
+          "size": 2143660,
+          "sha": "d4091366c1b1f937d847edb822e7f9c55f5739dcfab8092601d48411580e2d72"
+        }
+      ],
+      "summary": "Add SCiPNET // RAISA cold-boot animation with smooth fade-out transition, custom RAISA Wikidot connection error screen, wdfiles HTTPS image upgrade & iframe error isolation, and dark-mode inline box contrast fix."
+    },
+    {
+      "tag": "v1.0.3",
+      "kind": "app",
+      "at": "2026-12-01T08:53:32Z",
+      "pre": false,
+      "title": "SCiPNET v1.0.3",
+      "assets": [
+        {
+          "name": "SCiPNET-v1.0.3-release.apk",
+          "size": 2127052,
+          "sha": "58815e470da9b8ab93893a0cccb9c8ac32de5168fd699971ee238af1e9c46a5c"
+        }
+      ],
+      "summary": "Add main-site style 100-entry catalog range filters (001-099, 100-199...), fix embedded interactive button/sub-page navigation & external/HTTP images, add article link back-stack support, and integrate GitHub Releases in-app updater."
+    },
+    {
+      "tag": "v1.0.2",
+      "kind": "app",
+      "at": "2026-12-01T08:53:16Z",
+      "pre": false,
+      "title": "SCiPNET v1.0.2",
+      "assets": [
+        {
+          "name": "SCiPNET-v1.0.2-release.apk",
+          "size": 2110200,
+          "sha": "569eb97a75ad3f4ec338421d786da68084ebaafd931f73c9295b50a22d5c3450"
+        }
+      ],
+      "summary": "Fix original CSS container overflow/right blank strip, compact Find-in-Page bar, remove top inset gap, and polish instant transitions."
+    },
+    {
+      "tag": "v1.0.0",
+      "kind": "app",
+      "at": "2026-12-01T08:52:46Z",
+      "pre": false,
+      "title": "SCiPNET v1.0.0",
+      "assets": [
+        {
+          "name": "SCiPNET-v1.0.0-release.apk",
+          "size": 2110200,
+          "sha": "4c77e78773eaf812662d676733bd479184cf7c1dda8e4d7b303b0b58cfcc5733"
+        }
+      ],
+      "summary": "Initial SCiPNET // RAISA Android release with decoupled global sites/branches, original complex CSS WebView & clean reader, and Wikidot sign-in."
+    }
+  ],
+  "notes": {},
+  "labels": {}
+}

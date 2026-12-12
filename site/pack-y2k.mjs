@@ -1,66 +1,157 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import C from './src/catalog.cjs';
+import { BOARD_SITES, BOARD_SKIN } from './boards.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-const uriCache = new Map();
 const MIME = {
   '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg'
 };
-const inline = (file, mime) => {
-  if (uriCache.has(file)) return uriCache.get(file);
-  const resolvedMime = mime || MIME[path.extname(file).toLowerCase()] || 'image/png';
-  const uri = `data:${resolvedMime};base64,${fs.readFileSync(path.join(root, 'public', file)).toString('base64')}`;
-  uriCache.set(file, uri);
-  return uri;
-};
 
 const notes = `ProjectFerry banner/workbench/Charon-Marsey art: Copyright (c) 2026 摆渡计划 / ProjectFerry contributors.\nBoard stickers: Trails character portraits (Rean/Estelle, Falcom / falcom.wiki) re-captioned as non-commercial parody memes; green postbox robot (Areyoucrazytom's avatar via RoboHash / moegirl Tentacle.jpg); Twemoji glyphs (CC BY 4.0, twitter/twemoji). All rights remain with their respective owners. SCP Foundation, SCP-2565 (Alison Eckhart) and SCP-3045 concepts are CC BY-SA 3.0 (scp-wiki.wikidot.com); kiseki-lang rules are Apache-2.0 (Vincent-the-gamer/skills). All four repositories belong to RedRea1ity.\n${read('project-license.txt')}\nNo third-party runtime, typeface or tracking script is fetched.`;
 
-const snapshot = JSON.parse(read('src/snapshot.json'));
-const labels = snapshot.labels || {};
-const current = snapshot.rows.find(x => x.kind === 'app');
-if (!current || !snapshot.notes[current.tag]) {
-  console.warn('No matching README notes or desktop release.');
+/** Evaluate catalog.cjs with this board's repo/api baked in, so both the
+ *  build-time renderers and the inlined browser copy agree on link targets. */
+function catalogFor(site) {
+  const src = read('src/catalog.cjs')
+    .replace("const repo = 'https://github.com/RedRea1ity/ProjectFerry';", () => `const repo = '${site.repo}';`)
+    .replace("const api = 'https://api.github.com/repos/RedRea1ity/ProjectFerry';", () => `const api = '${site.api}';`);
+  const ctx = { module: { exports: {} } };
+  vm.runInNewContext(src, ctx, { filename: 'catalog.cjs' });
+  const C = ctx.module.exports;
+  if (!C) throw Error('catalog.cjs did not expose FerryCatalog');
+  C.setHead(site.head);
+  return { C, src };
 }
 
-const iconDataUri = inline('ferry-icon.png', 'image/png');
+/**
+ * Build one self-contained index.html.
+ * @param {object} opts
+ * @param {object} opts.snapshot  release/README snapshot for this board
+ * @param {string} [opts.board]   board key; omit / 'ferry' for the main hub
+ * @returns {string} the complete HTML
+ */
+export function buildPage({ snapshot, board = 'ferry' }) {
+  const site = BOARD_SITES[board];
+  if (!site) throw Error(`unknown board: ${board}`);
+  const { C, src: catalogSrc } = catalogFor(site);
+  const uriCache = new Map();
+  const inline = (file, mime) => {
+    if (uriCache.has(file)) return uriCache.get(file);
+    const resolvedMime = mime || MIME[path.extname(file).toLowerCase()] || 'image/png';
+    const uri = `data:${resolvedMime};base64,${fs.readFileSync(path.join(root, 'public', file)).toString('base64')}`;
+    uriCache.set(file, uri);
+    return uri;
+  };
 
-const css = [
-  read('src/depot.css'),
-  read('src/dispatch.css'),
-  read('src/gallery.css')
-].join('\n').replaceAll('../public/ferry-icon.png', () => iconDataUri);
-
-const html = read('index.html')
-  .replace('<!-- broadcast-items -->', () => C.broadcast(snapshot.rows, snapshot.notes, labels))
-  .replace('<!-- release-head -->', () => C.head(snapshot.rows, labels))
-  .replace('<!-- release-chain -->', () => C.chain(snapshot.rows, snapshot.notes, labels))
-  .replace('<!-- readme-notes -->', () => C.noteHTML(snapshot.notes, current?.tag))
-  .replace('<!-- snapshot-date -->', () => C.esc(snapshot.when))
-  .replace('<link rel="stylesheet" href="./src/depot.css">', () => `<style>${css}</style>`)
-  .replaceAll('./ferry-icon.png', () => iconDataUri)
-  .replace('<script type="module" src="./src/depot.js"></script>', () => `<!-- ${notes} -->\n<script id="ferry-snapshot" type="application/json">${JSON.stringify(snapshot).replaceAll('<', '\\u003c')}</script>\n<script>${read('src/catalog.cjs')}\n${read('src/depot.js')}\n${read('src/player.js')}</script>`);
-
-const page = html.replace(
-  /src="\.\/([a-z0-9._-]+\.(?:webp|png|svg|jpg|jpeg))"/gi,
-  (full, file) => {
-    const assetPath = path.join(root, 'public', file);
-    if (!fs.existsSync(assetPath)) return full;
-    return `src="${inline(file)}"`;
+  const labels = snapshot.labels || {};
+  const current = snapshot.rows.find(x => x.kind === 'app');
+  if (!current || !snapshot.notes[current.tag]) {
+    console.warn(`${board}: no matching README notes or desktop release.`);
   }
-);
 
-const dest = process.env.FERRY_SITE_OUT ? path.resolve(process.env.FERRY_SITE_OUT) : path.resolve(root, '../../outputs/ferry-y2k');
-fs.mkdirSync(dest, { recursive: true });
-fs.writeFileSync(path.join(dest, 'index.html'), page);
-console.log(`${snapshot.rows.length} releases; primary: ${current?.tag}; ${Buffer.byteLength(page)} bytes`);
+  const iconDataUri = inline('ferry-icon.png', 'image/png');
+  const css = [
+    read('src/depot.css'),
+    read('src/dispatch.css'),
+    read('src/gallery.css')
+  ].join('\n').replaceAll('../public/ferry-icon.png', () => iconDataUri);
 
-fs.mkdirSync(path.join(dest, 'media'), { recursive: true });
-for (const track of ['weather-night.mp3', 'bonus-jiese.mp3']) {
-  fs.copyFileSync(path.join(root, 'public', 'media', track), path.join(dest, 'media', track));
+  const inlineJs = `${catalogSrc}\n${read('src/depot.js')}\n${read('src/player.js')}`;
+
+  let html = read('index.html')
+    .replace('<!-- broadcast-items -->', () => C.broadcast(snapshot.rows, snapshot.notes, labels))
+    .replace('<!-- release-head -->', () => C.head(snapshot.rows, labels))
+    .replace('<!-- release-chain -->', () => C.chain(snapshot.rows, snapshot.notes, labels))
+    .replace('<!-- readme-notes -->', () => C.noteHTML(snapshot.notes, current?.tag))
+    .replace('<!-- snapshot-date -->', () => C.esc(snapshot.when))
+    .replace('<link rel="stylesheet" href="./src/depot.css">', () => `<style>${css}</style>`)
+    .replaceAll('./ferry-icon.png', () => iconDataUri)
+    .replace('<script type="module" src="./src/depot.js"></script>', () => `<!-- ${notes} -->\n<script id="ferry-snapshot" type="application/json">${JSON.stringify(snapshot).replaceAll('<', '\\u003c')}</script>\n<script>${inlineJs}</script>`);
+
+  if (board !== 'ferry') html = applyBoardSkin(html, site, board);
+
+  return html.replace(
+    /src="\.\/([a-z0-9._-]+\.(?:webp|png|svg|jpg|jpeg))"/gi,
+    (full, file) => {
+      const assetPath = path.join(root, 'public', file);
+      if (!fs.existsSync(assetPath)) return full;
+      return `src="${inline(file)}"`;
+    }
+  );
+}
+
+/** Same skin, different board: identity text, default BBS board, cross-site nav. */
+function applyBoardSkin(html, site, board) {
+  const skin = BOARD_SKIN[board] || {};
+  let out = html
+    .replace('<body id="top">', () => `<body id="top" data-home-board="${board}" data-site="${site.repo}">`)
+    .replace(/<title>.*?<\/title>/, () => `<title>${site.title}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, () => `$1${site.description}$2`)
+    .replace('<h1 id="title">/ferry/ - 摆渡计划</h1>', () => `<h1 id="title">${site.h1}</h1>`)
+    .replace(/<p class="board-kicker">.*?<\/p>/, () => `<p class="board-kicker">${site.kicker}</p>`);
+
+  if (skin.umbrella) out = out.replace(/<p class="board-umbrella">.*?<\/p>/s, () => `<p class="board-umbrella">${skin.umbrella}</p>`);
+  if (skin.motto) out = out.replace(/<p class="motto">.*?<\/p>/s, () => `<p class="motto">${skin.motto}</p>`);
+  if (skin.footer) out = out.replace('<strong>/index/ · RedRea1ity 地下综合发布所（主推 /ferry/ 摆渡计划）</strong>', () => `<strong>${skin.footer}</strong>`);
+  if (skin.boardTag) out = out.replace('<span>[/f/ FERRY STICKY]</span>', () => `<span>${skin.boardTag}</span>`);
+  if (skin.intro) out = out.replace(/<p class="greentext">&gt;be me，本来只想给一万个生肉发船票[^\n]*<\/p>/, () => `<p class="greentext">${skin.intro}</p>`);
+  if (skin.intro2) out = out.replace(/<p>于是单板发布所就地扩建成.*?<\/p>/s, () => `<p>${skin.intro2}</p>`);
+  // Replace the hub-only Charon lore / devlog with this board's own voice.
+  if (skin.lore_head) {
+    const lore = `<aside class="charon-lore" aria-label="分站设定档案">\n` +
+      `                <div class="charon-lore-head">\n` +
+      `                  <strong>${skin.lore_head}</strong>\n` +
+      `                  <span>${skin.lore_class || ''}</span>\n` +
+      `                </div>\n` +
+      (skin.lore_lines || []).map(line => `                <p class="greentext">${line}</p>`).join('\n') +
+      `\n              </aside>`;
+    out = out.replace(/<aside class="charon-lore"[\s\S]*?<\/aside>/, () => lore);
+  }
+  if (skin.notebook) out = out.replace(/<p class="notebook-copy">[\s\S]*?<\/p>/, () => `<p class="notebook-copy">${skin.notebook}</p>`);
+  out = out.replace('https://github.com/RedRea1ity/ProjectFerry#readme', () => `${site.repo}#readme`);
+  // The sticky/main-push card stays the hub's /ferry/ OP on every site: the
+  // hub is the designated flagship. Sibling sites keep their own board voice.
+  if (skin.boardTag) out = out.replace('<span>[/f/ FERRY STICKY]</span>', () => `<span>${skin.boardTag}</span>`);
+
+  for (const [key, target] of Object.entries(site.nav)) {
+    out = out.replace(
+      new RegExp(`<a href="#(?:index|top|scipnet|alison|bzzip|forum)" data-board="${key}"`),
+      () => `<a href="${target}" data-board="${key}"`);
+  }
+  // Repoint hub-hardcoded HTML links (repo / releases / issue entry points) at
+  // this board's repo. The inlined JS after the snapshot script keeps its own
+  // BOARDS map, where /ferry/ must still point at the main hub.
+  const cut = out.indexOf('<script id="ferry-snapshot"');
+  if (cut > 0) {
+    out = out.slice(0, cut).replaceAll('https://github.com/RedRea1ity/ProjectFerry', site.repo) + out.slice(cut);
+  }
+  return out;
+}
+
+export function writeSite(dest, page) {
+  fs.mkdirSync(dest, { recursive: true });
+  fs.writeFileSync(path.join(dest, 'index.html'), page);
+  fs.mkdirSync(path.join(dest, 'media'), { recursive: true });
+  for (const track of ['weather-night.mp3', 'bonus-jiese.mp3']) {
+    fs.copyFileSync(path.join(root, 'public', 'media', track), path.join(dest, 'media', track));
+  }
+}
+
+// CLI entry: unchanged behaviour for the main hub; FERRY_SITE_BOARD picks a sibling.
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const board = process.env.FERRY_SITE_BOARD || 'ferry';
+  const site = BOARD_SITES[board];
+  const snapshot = JSON.parse(read(site.snapshot));
+  const page = buildPage({ snapshot, board });
+  const dest = process.env.FERRY_SITE_OUT
+    ? path.resolve(process.env.FERRY_SITE_OUT)
+    : path.resolve(root, '../../outputs/ferry-y2k');
+  writeSite(dest, page);
+  const primary = snapshot.rows.find(x => x.kind === 'app')?.tag || '—';
+  console.log(`${board}: ${snapshot.rows.length} releases; primary: ${primary}; ${Buffer.byteLength(page)} bytes`);
 }

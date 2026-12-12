@@ -75,7 +75,14 @@
   };
   let activeBoard = 'ferry';
   try {
-    const savedBoard = localStorage.getItem('ferry-bbs-board');
+    const home = document.body?.dataset?.homeBoard;
+    if (home && BOARDS[home]) activeBoard = home;
+  } catch {}
+  // Per-site memory: a board picked on the hub must not leak into a sibling site.
+  const boardKey = document.body?.dataset?.homeBoard
+    ? `ferry-bbs-board-${document.body.dataset.homeBoard}` : 'ferry-bbs-board';
+  try {
+    const savedBoard = localStorage.getItem(boardKey);
     if (BOARDS[savedBoard]) activeBoard = savedBoard;
   } catch {}
   const C = new Proxy(FerryCatalog, {
@@ -1162,7 +1169,7 @@
   function setBoard(key) {
     if (!BOARDS[key] || key === activeBoard) return;
     activeBoard = key;
-    try { localStorage.setItem('ferry-bbs-board', key); } catch {}
+    try { localStorage.setItem(boardKey, key); } catch {}
     syncBoardChrome();
     const note = BOARD_NOTES[key];
     if (note) showToast(note.icon, note.text);

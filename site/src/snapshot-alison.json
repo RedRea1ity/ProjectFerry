@@ -1,0 +1,102 @@
+{
+  "when": "2026.12.12",
+  "rows": [
+    {
+      "tag": "kiseki-v1.3.0",
+      "kind": "app",
+      "at": "2026-12-12T07:05:25Z",
+      "pre": false,
+      "title": "轨言轨语生成器 v1.3.0 (自动路由中转站 & 潮汐宇宙适配)",
+      "assets": [
+        {
+          "name": "kiseki-lang-v1.3.0.apk",
+          "size": 263239,
+          "sha": "78f108a5b977fbb27d16af9510ffd50e71d87f61b881120478406d95dd34db19"
+        },
+        {
+          "name": "kiseki-lang-windows-v1.3.0.exe",
+          "size": 78059451,
+          "sha": "767bfb08718d91f9633ea8e9a889707b5f1850560c1d6cb3a66541926a5aa00c"
+        }
+      ],
+      "summary": "新增「自动路由 (auto)」默认协议 + 潮汐宇宙 (TideVerse) / New-API / One-API 预设"
+    },
+    {
+      "tag": "kiseki-v1.2.1",
+      "kind": "other",
+      "at": "2026-12-12T05:44:19Z",
+      "pre": false,
+      "title": "轨言轨语生成器 v1.2.1 (Hotfix: 修复中转站 HTML/缺少 /v1 查模型报错)",
+      "assets": [
+        {
+          "name": "kiseki-lang-v1.2.1.apk",
+          "size": 255047,
+          "sha": "335f7cad330edfb5090659f88ff79ac619ef1caf0c6bd7d7e2acf7f33ffdeafa"
+        },
+        {
+          "name": "kiseki-lang-windows-v1.2.1.exe",
+          "size": 78052465,
+          "sha": "84ac3aa1ac7658150485b149877178608d80f7dbd3115aeab6ade1484bb17a95"
+        }
+      ],
+      "summary": "修复填写未带 /v1 的中转站/OneAPI/NewAPI 地址时，/models 返回前端 SPA 页面 <!doctype html> 导致 Value <!doctype of type java.lang.String cannot be converted to JSONObject 报错的问题："
+    },
+    {
+      "tag": "kiseki-v1.2.0",
+      "kind": "other",
+      "at": "2026-12-11T13:03:20Z",
+      "pre": false,
+      "title": "轨言轨语生成器 v1.2.0（多厂商 AI / 查模型 / 连通与生成测试 / 三模式切换）",
+      "assets": [
+        {
+          "name": "kiseki-lang-v1.2.0.apk",
+          "size": 250951,
+          "sha": "e478006d5b6beaf249950660ac6683d5592b39680306a49ab5e8399244e471be"
+        },
+        {
+          "name": "kiseki-lang-windows-v1.2.0.exe",
+          "size": 78050019,
+          "sha": "f8fcd88a79de4c14382e2c90b4630e4988ea35afbe4b4fab499bfe1cbc805032"
+        }
+      ],
+      "summary": "三种生成模式自由切换："
+    },
+    {
+      "tag": "kiseki-v1.1.1",
+      "kind": "other",
+      "at": "2026-12-10T14:15:40Z",
+      "pre": false,
+      "title": "轨言轨语生成器 v1.1.1 (1.1-hotfix)",
+      "assets": [
+        {
+          "name": "kiseki-lang-v1.1.1.apk",
+          "size": 238663,
+          "sha": "193d73b435533a4c842a055d3cbcb11cb17ffa03a448fbac3bc9c73f8b4c37fc"
+        },
+        {
+          "name": "kiseki-lang-windows-v1.1.1.exe",
+          "size": 78034850,
+          "sha": "d66519db2887020aadf4bd7ff844c83e93b7bd9ac18040b16f7564a60ced9a4c"
+        }
+      ],
+      "summary": "新增：Android 与 Windows 控制面板顶部均新增「🔄 检查更新」按钮，支持自动检测 kiseki-v* 轨言轨语主线最新 Release 并一键跳转下载。"
+    },
+    {
+      "tag": "alison-v1.1.1",
+      "kind": "other",
+      "at": "2026-12-10T14:15:13Z",
+      "pre": false,
+      "title": "艾莉森·埃尔卡特 v1.1.1 (1.1-hotfix)",
+      "assets": [
+        {
+          "name": "alison-eckhart-v1.1.1.apk",
+          "size": 263239,
+          "sha": "cc9f55759162431aa076f247eea5956fcdfa1a30024ebd9a804d4fe77a09d4a0"
+        }
+      ],
+      "summary": "新增：App 顶部新增「🔄 检查更新」按钮，支持自动检测 \u0007lison-v* 艾莉森主线最新 Release 并一键跳转下载覆盖安装。"
+    }
+  ],
+  "notes": {},
+  "labels": {}
+}
