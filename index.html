@@ -891,6 +891,74 @@ html:not(.fx-on) .ticker-group[aria-hidden="true"] {
   font-size: 13px;
 }
 
+.charon-lore {
+  margin: 8px 0 10px;
+  padding: 8px 10px;
+  background: var(--well-bg);
+  border: 1px dashed var(--crimson);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.charon-lore-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 5px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--post-border);
+}
+
+.charon-lore-head strong {
+  color: var(--subject);
+  font-size: 12.5px;
+}
+
+.charon-lore-head span {
+  padding: 1px 5px;
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
+  color: var(--muted);
+  font: 700 10.5px Consolas, monospace;
+}
+
+.charon-lore p {
+  margin: 2px 0;
+}
+
+.friend-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 14px;
+  padding: 7px 10px;
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
+  border-left: 3px solid var(--crimson);
+  font: 12.5px/1.4 Consolas, "Microsoft YaHei", monospace;
+}
+
+.friend-tag {
+  padding: 1px 6px;
+  background: var(--crimson);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.friend-desc {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.friend-url {
+  color: var(--link);
+  overflow-wrap: anywhere;
+}
+
 .band {
   margin-top: 14px;
 }
@@ -2633,6 +2701,17 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                   </button>
                 </figure>
               </div>
+              <aside class="charon-lore" aria-label="看板娘卡戎人设档案">
+                <div class="charon-lore-head">
+                  <strong>[LORE / 看板娘设定] 卡戎 (Charon) · 本地化冥河摆渡人</strong>
+                  <span>CLASS: 赛博成精EXE</span>
+                </div>
+                <p class="greentext">&gt;be me，重度死宅，半夜对着满硬盘没有汉化的奇异搞笑生肉两眼一黑</p>
+                <p class="greentext">&gt;气到颅内冒烟，含泪连夜发狠徒手狂搓出「摆渡计划」</p>
+                <p class="greentext">&gt;凌晨四点天老爷实在看不下去了，当场显灵往代码里劈了一道功德闪电</p>
+                <p class="greentext">&gt;下一秒黑窗口化形成人——头顶 L10N 绿发卡、套着宽袖水色道袍、扛着木桨、戴着客服耳麦的看板娘「卡戎」就此降临</p>
+                <p class="greentext">&gt;使命：超度一万个想打游戏却卡死在生肉门槛的倒霉蛋过河看懂剧情 <span class="spoiler" tabindex="0">（谁再敢不备份直接原盘写回，卡戎就拿手里那根木桨敲谁天灵盖）</span></p>
+              </aside>
               <p class="notebook-copy">本质是个非科班人员拿 AI 硬搓出来的工具：本来只想给 MC 整合包补中文，后来想起盘里躺着一万个没人碰的奇异搞笑老游戏，干脆把吉里吉里、RPG Maker、Godot、Leaf LVNS3、PC-98 磁盘、土星/PS1/PS2 光盘以至 <code>jvav</code> 功能机、塞班、黑莓一股脑全塞进来了。注：塞班黑莓安卓指的是桌面端能拆这些镜像包，不是叫你在诺基亚 N95 上装本软件。</p>
               <p class="greentext">&gt;顺带一提，这页本来上课水作业就想走 4chan 超——级混乱风，中间生出多余感情改了 Win9x，现在兜兜转转终于还是发配回地下匿名版了。we are so back.</p>
               <details class="excerpt">
@@ -2762,6 +2841,12 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
         </div>
       </section>
     </main>
+
+    <section class="friend-links" aria-label="友情链接">
+      <span class="friend-tag">[LINKS / 友情链接]</span>
+      <span class="friend-desc">是的欢迎来到野马乡→</span>
+      <a class="friend-url" href="https://equilorevideo.com/#/" target="_blank" rel="noopener">https://equilorevideo.com/#/ ↗</a>
+    </section>
 
     <footer>
       <div class="status-cell status-brand">
