@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#141517">
-  <meta name="description" content="红现实的摆渡计划地下发布所 (/ferry/)。奇异搞笑生肉急救黑作坊：下载桌面汉化工作台，翻阅历代黑历史，在地下匿名版吹水报错。">
-  <title>/ferry/ - 摆渡计划 · 奇异搞笑生肉汉化匿名版</title>
+  <meta name="description" content="红现实的地下综合发布所：主推摆渡计划（奇异搞笑生肉汉化工作台），兼 SCiPNET 基金会终端、艾莉森模因污染双主线、bzzip 蜜蜂整蛊压缩器。四仓库分部总目录、成品提货、历代黑历史与 GitHub Issues 匿名揭示板。">
+  <title>/index/ - 红现实地下综合发布所 · 主推 /ferry/ 摆渡计划</title>
   <link rel="icon" href="./ferry-icon.png">
   <script>try{var t=localStorage.getItem('ferry-theme');if(t==='wpl')t='tomorrow';if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
   <link rel="stylesheet" href="./src/depot.css">
@@ -15,25 +15,39 @@
 
   <nav class="board-nav" aria-label="板块与样式导航">
     <div class="board-links">
-      <span class="nav-brackets">[</span>
-      <a href="#top" data-board="ferry" title="回到板块首页">/ferry/</a> /
-      <a href="#archive" data-board="app" title="筛选桌面本体">/l10n/</a> /
-      <a href="#archive" data-board="bridge" title="筛选 MC 桥接模组">/mc/</a> /
-      <a href="#notebook" data-board="pc98" title="PC-98 / 古董磁盘镜像">/pc98/</a> /
-      <a href="#notebook" data-board="jvav" title="J2ME 功能机 jvav">/jvav/</a> /
-      <a href="#notebook" data-board="symbian" title="塞班 / 黑莓 / 诺基亚">/symbian/</a> /
-      <a href="#notebook" data-board="saturn" title="土星 / PS1 / PS2 / N64">/saturn/</a> /
-      <a href="#notebook" data-board="rawbin" title="原始二进制与自翻码表">/rawbin/</a> /
-      <a href="#notebook" data-board="kusoge" title="奇异搞笑电波老游">/kusoge/</a> /
-      <a href="#forum" data-board="bbs" title="GitHub Issues 匿名吹水版">/bbs/</a>
-      <span class="nav-brackets">]</span>
+      <div class="board-primary">
+        <span class="nav-brackets">[</span>
+        <a href="#index" data-board="index" title="全仓库分部总目录">/index/</a> /
+        <a href="#top" data-board="ferry" title="置顶主推板：摆渡计划">/ferry/</a> /
+        <a href="#scipnet" data-board="scipnet" title="SCiPNET 基金会档案终端">/scipnet/</a> /
+        <a href="#alison" data-board="alison" title="艾莉森模因污染 × 轨言轨语">/alison/</a> /
+        <a href="#bzzip" data-board="bzzip" title="bzzip 蜜蜂整蛊压缩器">/bzzip/</a> /
+        <a href="#forum" data-board="bbs" title="GitHub Issues 匿名吹水版">/bbs/</a>
+        <span class="nav-brackets">]</span>
+        <span class="nav-umbrella">// REDREA1ITY 综合发布所</span>
+      </div>
+      <div class="board-sub">
+        <span class="nav-sublabel">/ferry/ 子板：</span>
+        <span class="nav-brackets">[</span>
+        <a href="#archive" data-board="app" title="筛选桌面本体">/l10n/</a> /
+        <a href="#archive" data-board="bridge" title="筛选 MC 桥接模组">/mc/</a> /
+        <a href="#notebook" data-board="pc98" title="PC-98 / 古董磁盘镜像">/pc98/</a> /
+        <a href="#notebook" data-board="jvav" title="J2ME 功能机 jvav">/jvav/</a> /
+        <a href="#notebook" data-board="symbian" title="塞班 / 黑莓 / 诺基亚">/symbian/</a> /
+        <a href="#notebook" data-board="saturn" title="土星 / PS1 / PS2 / N64">/saturn/</a> /
+        <a href="#notebook" data-board="rawbin" title="原始二进制与自翻码表">/rawbin/</a> /
+        <a href="#notebook" data-board="kusoge" title="奇异搞笑电波老游">/kusoge/</a>
+        <span class="nav-brackets">]</span>
+      </div>
     </div>
     <div class="board-right">
       <a href="#player">[阴间BGM]</a>
       <a href="#downloads">[提货]</a>
+      <a href="#index">[分部目录]</a>
       <a href="#archive">[黑历史]</a>
       <a href="#forum">[匿名吹水]</a>
       <a href="https://github.com/RedRea1ity/ProjectFerry" target="_blank" rel="noopener">[源码 ↗]</a>
+      <a href="https://github.com/RedRea1ity?tab=repositories" target="_blank" rel="noopener">[全部仓库 ↗]</a>
       <label class="theme-picker">
         <span>Style:</span>
         <select id="theme-select" aria-label="切换论坛配色主题">
@@ -61,12 +75,14 @@
       </div>
 
       <div class="board-title-block">
-        <p class="board-kicker">/ferry/ :: 4CH/8CH STYLE :: UNMODERATED KUSOGE L10N DOCK</p>
+        <p class="board-kicker">/index/ :: REDREA1ITY ALL-BOARD RELEASE DOCK :: 4CH/8CH STYLE :: UNMODERATED</p>
         <h1 id="title">/ferry/ - 摆渡计划</h1>
         <p class="motto">人无语言则茫然无依，故为摆渡。 <span class="motto-sub">· Where words fail, we ferry.</span> <span class="spoiler" tabindex="0">（其实是因为电脑里一万个奇异搞笑生肉没人翻）</span></p>
+        <p class="board-umbrella">本板已从 /ferry/ 单板发车所升格为 <strong>红现实 gayhub 全仓库综合发布所</strong>：楼上置顶串仍是主推 <a href="#downloads">/ferry/ 摆渡计划</a>，其余分部请到 <a href="#index">/index/ 领船票</a>。<span class="spoiler" tabindex="0">（页面寄居在 ProjectFerry 的 gh-pages 里，别问为什么总部门牌写着别人的名字）</span></p>
       </div>
 
       <div class="chaos-stats" aria-label="站点状态梗栏">
+        <span>[BOARDS: 04 分部]</span>
         <span>[ENGINES: 35+ 邪典引擎]</span>
         <span>[BUILD: ALPHA/随时炸膛]</span>
         <span>[SANITY: 0%]</span>
@@ -102,6 +118,7 @@
       <div class="board-rules">
         <p class="rule-alert">[!] 本站无后台无审核无免责，纯静态直连 GitHub Releases &amp; Issues；Alpha 版主打「能跑就行，炸了随缘」，不备份原档直接写回炸了的 <span class="spoiler" tabindex="0">请自行拎着坏档跳进冥河，卡戎不负责捞</span>。</p>
         <p class="rule-warn">[!] 严禁智熄操作：别把 API 密钥、<code>ferry_config.json</code> 或整部商业生肉贴进公共揭示板（贴了直接全网公用）；报错请甩版本号 + 引擎 + 脱敏报告，<span class="spoiler" tabindex="0">只发一句「打不开救命」的直接喂马西猫</span>。</p>
+        <p class="rule-info">[i] 本站已升格为全仓库综合发布所：/index/ 是分部总目录，/ferry/ 仍是置顶主推；楼下匿名版可切换分部，发帖会写进对应仓库的 Issues，切板不清空本地身份。</p>
         <p id="board-toast" class="board-toast" role="status" aria-live="polite">&gt;be me，2026 年还在硬啃 1997 年无汉化电波老游 (ﾟ∀。) 点上面三只卡戎马西猫或板块简称听发癫播报。</p>
       </div>
     </section>
@@ -278,6 +295,140 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
         </div>
       </section>
 
+      <!-- All-Repository Board Index: /ferry/ is pinned, three other branches follow -->
+      <section class="band repoboard" id="index" aria-labelledby="index-title">
+        <div class="section-bar">
+          <span class="chapter">/index/ :: ALL BOARDS</span>
+          <h2 id="index-title">全仓库分部总览 · 摆渡之外还有三摊烂活</h2>
+          <div class="dashes"></div>
+        </div>
+
+        <div class="repo-intro">
+          <p class="greentext">&gt;be me，本来只想给一万个奇异搞笑生肉发船票，回头一看 gayhub 里还堆着三个没门牌的仓库</p>
+          <p>于是单板发布所就地升格成 <strong>RedRea1ity 全仓库综合发布页</strong>。以下分部按仓库真实 README 与 Release 抄录，<strong>不吹牛、不代发、不镜像别人的正文</strong>；/ferry/ 的置顶发车串在楼上，先拿主推再逛分部。</p>
+          <p class="repo-legend">[公开仓库 04] · [有成品可提货 03] · [仅源码 01] · [纯静态无后台 01] · <span class="spoiler" tabindex="0">全部由同一个人半夜发癫搓出来，作者本人已蹬熄火</span></p>
+        </div>
+
+        <div class="repo-grid">
+          <!-- Pinned primary board -->
+          <article class="repo-card is-primary" id="ferry-index" aria-labelledby="repo-ferry-title">
+            <div class="repo-head">
+              <div class="repo-stamps">
+                <span class="repo-stamp stamp-primary">[置顶主推 / PINNED]</span>
+                <span class="repo-stamp">[Python · Windows]</span>
+                <span class="repo-stamp">[MIT]</span>
+              </div>
+              <img class="repo-sticker" src="./ferry-icon.png" width="64" height="64" alt="摆渡计划图标：卡戎马西猫渡船">
+            </div>
+            <h3 id="repo-ferry-title" class="repo-title">/ferry/ · 摆渡计划 ProjectFerry</h3>
+            <p class="repo-quote greentext">&gt;be me，满硬盘奇异搞笑生肉没人翻，含泪搓出双轨汉化工作台</p>
+            <ul class="repo-points">
+              <li>通用游戏 × Minecraft 模组双轨，译文只写独立资源包、原 JAR 不动</li>
+              <li>35+ 邪典引擎与镜像格式：PC-98 / 土星 / PS1 / KRKR / Ren'Py / jvav / 塞班…</li>
+              <li>零额度也能导出 <code>ferry_tl.tsv</code> 双语表手翻回录，控制码与占位符不跟着翻</li>
+              <li>认出已有人工汉化默认让位，正主回来自动撤掉自己写的条目（自我削除谢谢喵）</li>
+            </ul>
+            <p class="repo-latest" data-latest="ProjectFerry">发行档案见下方 /ferry/catalog · 楼上置顶串实时同步</p>
+            <div class="repo-actions">
+              <a class="repo-dl" href="#downloads">↑ 拿船票 / 回置顶发车串</a>
+              <a class="repo-btn" href="#archive">[历代黑历史 ↓]</a>
+              <a class="repo-btn" href="https://github.com/RedRea1ity/ProjectFerry" target="_blank" rel="noopener">[源码 ↗]</a>
+              <a class="repo-btn" href="https://github.com/RedRea1ity/ProjectFerry#readme" target="_blank" rel="noopener">[说明书 ↗]</a>
+            </div>
+            <p class="repo-note">[!] Alpha 版主打「能跑就行」，动手前先复制原档副本，<span class="spoiler" tabindex="0">炸档卡戎只递单程船票不负责打捞青春</span></p>
+            <div class="marsey-react-bar" data-react-id="repo-ferry" aria-label="马西猫表情回应"></div>
+          </article>
+
+          <!-- SCiPNET -->
+          <article class="repo-card" id="scipnet" aria-labelledby="repo-scipnet-title">
+            <div class="repo-head">
+              <div class="repo-stamps">
+                <span class="repo-stamp">[分部 /scipnet/]</span>
+                <span class="repo-stamp">[Kotlin · Android]</span>
+                <span class="repo-stamp">[RAISA 终端]</span>
+              </div>
+              <img class="repo-sticker" src="./marsey-charon-smug.webp" width="64" height="64" alt="得意斜眼的卡戎马西猫贴纸">
+            </div>
+            <h3 id="repo-scipnet-title" class="repo-title">SCiPNET // RAISA 基金会档案终端</h3>
+            <p class="repo-quote greentext">&gt;be me，只想躺床上正经读 SCP 档案，结果自己写了个 13 站终端</p>
+            <ul class="repo-points">
+              <li>13 个阅读语言站 × 17 个归属分部彻底解耦，中文译文不再和中分原创混一锅</li>
+              <li><code>173</code> / <code>CN-001</code> / <code>040-JP</code> / 完整网址直达，Crom GraphQL 优先、失败回落 Wikidot 搜索</li>
+              <li>智能适配 / 原版渲染 / 纯净阅读三档，自动识别 BHL / Basalt / ACS 复杂 CSS</li>
+              <li>Wikidot 官方直登共享会话（账密只在 wikidot.com 输入）+ Room 离线库与图片本地化</li>
+            </ul>
+            <p class="repo-latest" data-latest="SCiPNET">最新发版 v1.0.7 · 2026.12.10</p>
+            <div class="repo-actions">
+              <a class="repo-dl" data-release="SCiPNET" data-prefix="v" data-asset="release.apk" href="https://github.com/RedRea1ity/SCiPNET/releases/download/v1.0.7/SCiPNET-v1.0.7-release.apk">↓ 提货 v1.0.7 · SCiPNET-v1.0.7-release.apk (2.12 MiB)</a>
+              <a class="repo-btn" href="https://github.com/RedRea1ity/SCiPNET/releases" target="_blank" rel="noopener">[全部发版 ↗]</a>
+              <a class="repo-btn" href="https://github.com/RedRea1ity/SCiPNET" target="_blank" rel="noopener">[源码 ↗]</a>
+              <a class="repo-btn" href="https://github.com/RedRea1ity/SCiPNET#readme" target="_blank" rel="noopener">[档案说明 ↗]</a>
+            </div>
+            <p class="repo-note">客户端只做抓取呈现与本地缓存，条目正文归 SCP 基金会 Wiki 及各原作者/译者（CC BY-SA 3.0），<span class="spoiler" tabindex="0">不镜像不分发正文，别来函问我要 Keter 档案</span></p>
+            <div class="marsey-react-bar" data-react-id="repo-scipnet" aria-label="马西猫表情回应"></div>
+          </article>
+
+          <!-- Alison vs Kiseki -->
+          <article class="repo-card is-warn" id="alison" aria-labelledby="repo-alison-title">
+            <div class="repo-head">
+              <div class="repo-stamps">
+                <span class="repo-stamp">[分部 /alison/]</span>
+                <span class="repo-stamp">[Python · PC + Android]</span>
+                <span class="repo-stamp stamp-keter">[Keter]</span>
+              </div>
+              <img class="repo-sticker" src="./marsey-charon-panic.webp" width="64" height="64" alt="瀑布蓝泪大哭的卡戎马西猫贴纸">
+            </div>
+            <h3 id="repo-alison-title" class="repo-title">ALISON vs KISEKI // 艾莉森模因污染</h3>
+            <p class="repo-quote greentext">&gt;be me，同时放出两套认知危害模因，然后看它们在群聊台面下互殴</p>
+            <ul class="repo-points">
+              <li>双主线独立分支、Release 标签前缀与内置更新通道：<code>alison-v*</code> / <code>kiseki-v*</code>，互不串台</li>
+              <li>Android 通知栏快捷磁贴、选中文字浮动菜单、系统分享菜单、独立暗色终端四种对线手法</li>
+              <li>轨言轨语离线 25,000+ 词库 + 可选 OpenAI 兼容模型回退，5 大场景自动识别</li>
+              <li>PC 托盘双开热键错开（<code>Alt+Shift+K</code> / <code>Alt+Shift+E</code>），可在 QQ / 微信 / Discord 同台对线</li>
+            </ul>
+            <p class="repo-latest" data-latest="alison-vs-kiseki" data-prefixes="alison-v,kiseki-v">最新发版 kiseki-v1.2.1 / alison-v1.1.1</p>
+            <div class="repo-actions">
+              <a class="repo-dl" data-release="alison-vs-kiseki" data-prefix="kiseki-v" data-asset=".exe" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases/download/kiseki-v1.2.1/kiseki-lang-windows-v1.2.1.exe">↓ 提货 kiseki-v1.2.1 · Windows EXE (74.42 MiB)</a>
+              <a class="repo-dl" data-release="alison-vs-kiseki" data-prefix="kiseki-v" data-asset=".apk" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases/download/kiseki-v1.2.1/kiseki-lang-v1.2.1.apk">↓ 提货 kiseki-v1.2.1 · APK (0.24 MiB)</a>
+              <a class="repo-dl" data-release="alison-vs-kiseki" data-prefix="alison-v" data-asset=".apk" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases/download/alison-v1.1.1/alison-eckhart-v1.1.1.apk">↓ 提货 alison-v1.1.1 · APK (0.25 MiB)</a>
+              <a class="repo-btn" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases" target="_blank" rel="noopener">[全部收容物 ↗]</a>
+              <a class="repo-btn" href="https://github.com/RedRea1ity/alison-vs-kiseki" target="_blank" rel="noopener">[源码 ↗]</a>
+            </div>
+            <p class="repo-note">项目编号 SCP-2565-CN-KISEKI，等级 Euclid → <strong>Keter</strong>；特殊收容措施 <span class="spoiler" tabindex="0">没有那个必要，看来演员们都到齐了呢</span></p>
+            <div class="marsey-react-bar" data-react-id="repo-alison" aria-label="马西猫表情回应"></div>
+          </article>
+
+          <!-- bzzip -->
+          <article class="repo-card" id="bzzip" aria-labelledby="repo-bzzip-title">
+            <div class="repo-head">
+              <div class="repo-stamps">
+                <span class="repo-stamp">[分部 /bzzip/]</span>
+                <span class="repo-stamp">[Python · PySide6]</span>
+                <span class="repo-stamp">[整蛊物]</span>
+              </div>
+              <img class="repo-sticker" src="./marsey-charon-shill.webp" width="64" height="64" alt="死鱼眼递出船票的卡戎马西猫贴纸">
+            </div>
+            <h3 id="repo-bzzip-title" class="repo-title">bzzip // 蜜蜂主题整蛊压缩器</h3>
+            <p class="repo-quote greentext">&gt;be me，把「一个挺好用的压缩软件」发给朋友，等他压到第十次</p>
+            <ul class="repo-points">
+              <li>7-Zip 风格 GUI（目录树 + 文件列表 + 工具栏），10 个模块靠依赖注入串起来</li>
+              <li>命中「蜜蜂 / 蜂蜜 / bee / honey / hive」即触发内容乱码与按概率损坏压缩包</li>
+              <li>累积退化：同一内容每多压一次失真一点，到阈值（默认 10 次）直接变空文件</li>
+              <li>话痨助手 bzzip 在日志面板里跟你聊蜜蜂；全部操作本地执行，不联网</li>
+            </ul>
+            <p class="repo-latest">暂无公开发行 · 只有源码，自己 clone 自己挨整</p>
+            <div class="repo-actions">
+              <a class="repo-btn" href="https://github.com/RedRea1ity/bzzip" target="_blank" rel="noopener">[源码 ↗]</a>
+              <a class="repo-btn" href="https://github.com/RedRea1ity/bzzip#readme" target="_blank" rel="noopener">[整蛊说明 ↗]</a>
+            </div>
+            <p class="repo-note">[!] 异常触发会<strong>真的破坏文件内容</strong>，别拿毕业论文压；<span class="spoiler" tabindex="0">玩笑结束记得告诉对方真相，并把「实验性压缩算法」关掉</span></p>
+            <div class="marsey-react-bar" data-react-id="repo-bzzip" aria-label="马西猫表情回应"></div>
+          </article>
+        </div>
+
+        <p class="repo-footnote">分部卡片里的版本号与附件名在联网时会自动跟 GitHub Releases 对齐；断网就用上面写死的快照，<span class="spoiler" tabindex="0">反正作者蹬熄火了，机器人还在替他值班</span>。</p>
+      </section>
+
       <!-- Release Archive & Catalog -->
       <section class="band archive" id="archive" aria-labelledby="arc-title">
         <div class="section-bar">
@@ -309,19 +460,28 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
       <!-- Live Imageboard Forum (GitHub Issues Mirror) -->
       <section class="band forum" id="forum" aria-labelledby="bbs-title">
         <div class="section-bar">
-          <span class="chapter">/ferry/bbs</span>
-          <h2 id="bbs-title">渡口地下匿名版 · GitHub Issues 实时镜像</h2>
+          <span class="chapter">/index/bbs</span>
+          <h2 id="bbs-title">全分部地下匿名版 · GitHub Issues 实时镜像</h2>
           <div class="dashes"></div>
         </div>
 
         <div class="bbs-shell">
           <div class="boardbar">
-            <span class="boardbar-title">BOARD: /ferry/ — 吹水 / 报错 / 赛博求救串 (所有发帖实时写进 GitHub Issues)</span>
+            <span class="boardbar-title" id="bbs-board-title">BOARD: /ferry/ — 吹水 / 报错 / 赛博求救串 (所有发帖实时写进该仓库 GitHub Issues)</span>
             <div class="boardbar-actions">
               <button type="button" id="bbs-refresh" class="win-btn win-btn-sm">[刷新串]</button>
               <button type="button" id="bbs-new-btn" class="win-btn win-btn-sm">[＋ 开新串 / New Thread]</button>
-              <a class="win-btn win-btn-sm" href="https://github.com/RedRea1ity/ProjectFerry/issues/new" target="_blank" rel="noopener">[去 GitHub 原站开喷 ↗]</a>
+              <a class="win-btn win-btn-sm" id="bbs-gh-link" href="https://github.com/RedRea1ity/ProjectFerry/issues/new" target="_blank" rel="noopener">[去 GitHub 原站开喷 ↗]</a>
             </div>
+          </div>
+
+          <div class="bbs-boards" id="bbs-boards" role="group" aria-label="切换分部揭示板">
+            <span class="bbs-boards-label">[分部切换 / SWITCH BOARD]</span>
+            <button type="button" class="bbs-board-btn" data-bbs-board="ferry" aria-pressed="true">/ferry/ 摆渡</button>
+            <button type="button" class="bbs-board-btn" data-bbs-board="scipnet" aria-pressed="false">/scipnet/</button>
+            <button type="button" class="bbs-board-btn" data-bbs-board="alison" aria-pressed="false">/alison/</button>
+            <button type="button" class="bbs-board-btn" data-bbs-board="bzzip" aria-pressed="false">/bzzip/</button>
+            <small>切板后发帖 / 回帖写进所选仓库的 Issues，本地 Tripcode 不受影响。</small>
           </div>
 
           <div id="bbs-userbar" class="bbs-userbar" aria-live="polite">
@@ -368,8 +528,8 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
           <div class="boardfoot">
             <p id="forum-state" role="status">正在连接 GitHub Issues 匿名版……</p>
             <div class="boardlinks">
-              <a href="https://github.com/RedRea1ity/ProjectFerry/issues?q=is%3Aissue" target="_blank" rel="noopener">[翻阅全部历史讨论串 ↗]</a>
-              <span>所有发帖与回复均真实同步至 GitHub Issues（作者网瘾大，看见就回）</span>
+              <a id="bbs-all-link" href="https://github.com/RedRea1ity/ProjectFerry/issues?q=is%3Aissue" target="_blank" rel="noopener">[翻阅本分部全部历史讨论串 ↗]</a>
+              <span>所有发帖与回复均真实同步至当前分部 GitHub Issues（作者已蹬熄火，机器人代收）</span>
             </div>
           </div>
         </div>
@@ -380,19 +540,23 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
       <span class="friend-tag">[LINKS / 友情链接]</span>
       <span class="friend-desc">是的欢迎来到野马乡→</span>
       <a class="friend-url" href="https://equilorevideo.com/#/" target="_blank" rel="noopener">https://equilorevideo.com/#/ ↗</a>
+      <span class="friend-desc">· 分部名册在 gayhub→</span>
+      <a class="friend-url" href="https://github.com/RedRea1ity?tab=repositories" target="_blank" rel="noopener">github.com/RedRea1ity?tab=repositories ↗</a>
     </section>
 
     <footer>
       <div class="status-cell status-brand">
-        <div class="banner88" aria-hidden="true"><span>/f/</span><b>摆渡计划<small>4CH·8CH</small></b></div>
+        <div class="banner88" aria-hidden="true"><span>/i/</span><b>综合发布所<small>4 BOARDS</small></b></div>
         <p>
-          <strong>/ferry/ · ProjectFerry 地下发布所</strong><br>
-          <small>NO WARRANTY. All trademarks belong to their respective owners. 动手前先备份原档，炸档卡戎只负责递单程船票。</small>
+          <strong>/index/ · RedRea1ity 地下综合发布所（置顶主推 /ferry/ 摆渡计划）</strong><br>
+          <small>页面寄居 ProjectFerry 的 gh-pages，四个分部均为公开仓库。NO WARRANTY. 各自商标与正文归各自权利人。动手前先备份原档，炸档卡戎只递单程船票。</small>
         </p>
       </div>
       <div class="status-cell micro-badges" aria-hidden="true">
-        <span>[/f/ FERRY]</span>
+        <span>[/f/ FERRY 主推]</span>
+        <span>[04 BOARDS]</span>
         <span>[35+ ENGINES]</span>
+        <span>[SCP-2565]</span>
         <span>[BACKUP OR CRY]</span>
         <span>[MARSEY POWERED]</span>
       </div>
@@ -405,7 +569,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
         <button id="fx-switch" type="button" hidden>CRT特效</button>
         <a class="win-btn win-btn-sm" href="#top">[Top ↑]</a>
       </div>
-      <div class="status-cell byline">本站及项目作者（罪魁祸首）：<strong>红现实</strong></div>
+      <div class="status-cell byline">本站及四分部作者（罪魁祸首）：<strong>红现实</strong> · <a href="https://github.com/RedRea1ity?tab=repositories" target="_blank" rel="noopener">[gayhub 全部仓库 ↗]</a> · <a href="#index">[/index/ ↑]</a></div>
     </footer>
 
     <dialog id="bonus-track" class="win-dialog" aria-labelledby="bonus-title">

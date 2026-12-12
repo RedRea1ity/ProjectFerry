@@ -1111,3 +1111,306 @@ footer p small {
     display: none;
   }
 }
+
+/* ============================================================
+   /index/ All-Board Release Dock — adds a second nav row and the
+   four repository cards. Everything below uses the theme vars so
+   tomorrow / yotsuba / yotsuba-b / lain all stay readable.
+   ============================================================ */
+.board-links {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.board-primary,
+.board-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 4px;
+}
+
+.board-sub {
+  font-size: 11px;
+  opacity: 0.92;
+}
+
+.nav-sublabel {
+  color: var(--muted);
+}
+
+.nav-umbrella {
+  margin-left: 6px;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.board-umbrella {
+  max-width: 880px;
+  margin: 7px auto 0;
+  padding: 5px 9px;
+  background: var(--post-alt);
+  border: 1px dashed var(--post-border);
+  color: var(--muted);
+  font: 12.5px/1.55 Consolas, "Microsoft YaHei", monospace;
+  text-align: center;
+}
+
+.board-umbrella strong {
+  color: var(--ink);
+}
+
+.board-umbrella a {
+  color: var(--link);
+}
+
+.rule-info {
+  color: var(--muted);
+  font-size: 12px;
+  border-left: 3px solid var(--link);
+  padding-left: 8px;
+}
+
+.repo-intro {
+  padding: 8px 12px;
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
+  border-left: 3px solid var(--greentext);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.repo-intro p {
+  margin: 4px 0;
+}
+
+.repo-intro strong {
+  color: var(--ink);
+}
+
+.repo-legend {
+  font: 700 11.5px/1.5 Consolas, "Microsoft YaHei", monospace;
+  color: var(--crimson);
+}
+
+.repo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.repo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
+  border-top: 3px solid var(--crimson);
+}
+
+.repo-card.is-primary {
+  border-top-color: var(--warn-border);
+  box-shadow: inset 0 0 0 1px var(--warn-border);
+}
+
+.repo-card.is-warn {
+  border-top-color: var(--capcode);
+}
+
+.repo-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.repo-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.repo-stamp {
+  padding: 2px 5px;
+  background: var(--post-alt);
+  border: 1px solid var(--post-border);
+  color: var(--muted);
+  font: 700 10.5px/1.3 Consolas, "Microsoft YaHei", monospace;
+  white-space: nowrap;
+}
+
+.repo-stamp.stamp-primary {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-fg);
+}
+
+.repo-stamp.stamp-keter {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #ffffff;
+}
+
+.repo-sticker {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  background: var(--well-bg);
+  border: 1px solid var(--post-border);
+}
+
+.repo-title {
+  margin: 0;
+  color: var(--subject);
+  font: 700 15px/1.3 Tahoma, "Microsoft YaHei", sans-serif;
+}
+
+.repo-quote {
+  margin: 0;
+  font: 12.5px/1.5 Consolas, "Microsoft YaHei", monospace;
+}
+
+.repo-points {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.repo-points li {
+  margin: 3px 0;
+}
+
+.repo-points code {
+  padding: 0 3px;
+  background: var(--well-bg);
+  border: 1px solid var(--post-border);
+  font-family: Consolas, monospace;
+  font-size: 11.5px;
+}
+
+.repo-latest {
+  margin: 0;
+  padding: 3px 6px;
+  background: var(--well-bg);
+  border: 1px dashed var(--post-border);
+  color: var(--muted);
+  font: 11.5px/1.4 Consolas, "Microsoft YaHei", monospace;
+}
+
+.repo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: auto;
+}
+
+.repo-btn,
+.repo-dl {
+  display: inline-block;
+  padding: 4px 7px;
+  background: var(--btn-bg);
+  border: 1px solid var(--post-border);
+  color: var(--btn-ink);
+  font: 12px/1.4 Consolas, "Microsoft YaHei", monospace;
+  text-decoration: none;
+}
+
+.repo-btn:hover,
+.repo-dl:hover {
+  background: var(--btn-hi);
+  border-color: var(--link-hover);
+  color: var(--link-hover);
+}
+
+.repo-dl {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-fg);
+  font-weight: 700;
+}
+
+.repo-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.repo-note strong {
+  color: var(--crimson);
+}
+
+.repo-footnote {
+  margin: 10px 0 0;
+  padding: 6px 10px;
+  background: var(--post-alt);
+  border: 1px solid var(--post-border);
+  color: var(--muted);
+  font: 12px/1.5 Consolas, "Microsoft YaHei", monospace;
+}
+
+.bbs-boards {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  padding: 6px 10px;
+  background: var(--post-alt);
+  border-bottom: 1px solid var(--post-border);
+  font: 12px/1.5 Consolas, "Microsoft YaHei", monospace;
+}
+
+.bbs-boards-label {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.bbs-board-btn {
+  padding: 2px 7px;
+  background: var(--btn-bg);
+  border: 1px solid var(--post-border);
+  color: var(--btn-ink);
+  font: 12px/1.4 Consolas, "Microsoft YaHei", monospace;
+  cursor: pointer;
+}
+
+.bbs-board-btn:hover {
+  background: var(--btn-hi);
+}
+
+.bbs-board-btn[aria-pressed="true"] {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.bbs-boards small {
+  color: var(--muted);
+}
+
+.status-cell.byline a {
+  color: var(--link);
+}
+
+@media (max-width: 560px) {
+  .repo-grid {
+    grid-template-columns: 1fr;
+  }
+  .repo-sticker {
+    width: 44px;
+    height: 44px;
+  }
+  .nav-umbrella {
+    display: none;
+  }
+  .board-sub {
+    font-size: 10.5px;
+  }
+}

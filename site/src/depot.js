@@ -65,7 +65,25 @@
 })();
 
 (() => {
-  const C = FerryCatalog;
+  // One dock, four boards. Forum reads/writes follow the selected board;
+  // the pinned /ferry/ release catalog always uses FerryCatalog.api.
+  const BOARDS = {
+    ferry: { label: '/ferry/', repo: 'https://github.com/RedRea1ity/ProjectFerry', api: 'https://api.github.com/repos/RedRea1ity/ProjectFerry' },
+    scipnet: { label: '/scipnet/', repo: 'https://github.com/RedRea1ity/SCiPNET', api: 'https://api.github.com/repos/RedRea1ity/SCiPNET' },
+    alison: { label: '/alison/', repo: 'https://github.com/RedRea1ity/alison-vs-kiseki', api: 'https://api.github.com/repos/RedRea1ity/alison-vs-kiseki' },
+    bzzip: { label: '/bzzip/', repo: 'https://github.com/RedRea1ity/bzzip', api: 'https://api.github.com/repos/RedRea1ity/bzzip' }
+  };
+  let activeBoard = 'ferry';
+  try {
+    const savedBoard = localStorage.getItem('ferry-bbs-board');
+    if (BOARDS[savedBoard]) activeBoard = savedBoard;
+  } catch {}
+  const C = new Proxy(FerryCatalog, {
+    get(target, key) {
+      if (key === 'repo' || key === 'api') return BOARDS[activeBoard][key];
+      return Reflect.get(target, key);
+    }
+  });
   const $ = s => document.querySelector(s);
   const el = (name, value, cls) => {
     const n = document.createElement(name);
@@ -125,6 +143,10 @@
     ]
   };
   const BOARD_NOTES = {
+    index: { icon: 'shill', text: '>/index/ 分部总目录已展开：摆渡主推在楼上领船票，另外三摊烂活按真实 README 排队。' },
+    scipnet: { icon: 'smug', text: '>/scipnet/ RAISA 终端：13 个语言站 × 17 个分部解耦，正经读档，别在群里发癫。' },
+    alison: { icon: 'panic', text: '>/alison/ Keter 级收容失效：双主线独立发版，切板前先确认精神抗性够不够。' },
+    bzzip: { icon: 'shill', text: '>/bzzip/ 蜜蜂整蛊分部：没有 Release 只有源码，别拿毕业论文压，真的会坏。' },
     ferry: { icon: 'smug', text: '>/ferry/ 首页：先体检，再校对；先留原档，再上船，别逼卡戎下水捞人。' },
     app: { icon: 'shill', text: '>/l10n/ 过滤已开：桌面端通用游戏黑作坊——视觉小说、独立游、掌机与复古镜像。' },
     bridge: { icon: 'smug', text: '>/mc/ 过滤已开：Forge 1.20.1 物品悬浮提示已实机验明正身；聊天栏还在画饼。' },
@@ -134,7 +156,7 @@
     saturn: { icon: 'shill', text: '>/saturn/ 考古区：土星/PS1/PS2 .chd + N64 CIC 硬件 CRC 重算，冷门字库直接丢 Thingy .tbl。' },
     rawbin: { icon: 'panic', text: '>/rawbin/ 盲扫禁区：单文件超过 64MB 或光盘镜像别往 rawbin 里丢，先用 Thingy .tbl 相对搜索。' },
     kusoge: { icon: 'smug', text: '>/kusoge/ 电波老游收容所：专门拯救汉化组永远不会开坑的那一万部奇异搞笑生肉。' },
-    bbs: { icon: 'smug', text: '>/bbs/ 匿名版已直连 GitHub Issues：挂上 GitHub ID 就能顶着头像跟作者对线。' }
+    bbs: { icon: 'smug', text: '>/bbs/ 匿名版可切换四个分部：挂上 GitHub ID 就能顶着头像跟作者（或值班机器人）对线。' }
   };
   const quipIdx = { smug: 0, panic: 0, shill: 0 };
 
@@ -991,7 +1013,7 @@
     const state = $('#forum-state');
     const box = $('#threads');
     if (!state || !box) return;
-    state.textContent = '正在同步 /ferry/ 揭示板讨论串……';
+    state.textContent = `正在同步 ${BOARDS[activeBoard].label} 揭示板讨论串……`;
     try {
       let topics = [];
       for (let page = 1; topics.length < 8; page++) {
@@ -1054,12 +1076,12 @@
   loadAuth();
   renderUserState();
 
-  if (!/^https?:$/.test(location.protocol)) return;
+  const isOnline = /^https?:$/.test(location.protocol);
 
   async function releases() {
     const out = [];
     for (let page = 1; ; page++) {
-      const part = await req(`${C.api}/releases?per_page=100&page=${page}`);
+      const part = await req(`${FerryCatalog.api}/releases?per_page=100&page=${page}`);
       if (!Array.isArray(part)) throw Error('invalid');
       out.push(...part);
       if (part.length < 100) return C.normalize(out);
@@ -1083,10 +1105,74 @@
     }
   }
 
-  refresh().catch(() => {
+  if (isOnline) refresh().catch(() => {
     const statusEl = $('#catalog-status');
     if (statusEl) statusEl.textContent = '暂未完成同步，显示本地快照';
   });
+
+  // --- /index/ release sync: keep the other three boards' download buttons honest ---
+  async function syncBoards() {
+    const nodes = [...document.querySelectorAll('[data-release]')];
+    const repos = [...new Set(nodes.map(n => n.dataset.release))];
+    await Promise.allSettled(repos.map(async repo => {
+      const rs = await req(`https://api.github.com/repos/RedRea1ity/${encodeURIComponent(repo)}/releases?per_page=30`, { token: '' });
+      if (!Array.isArray(rs) || !rs.length) return;
+      const sorted = rs
+        .filter(r => !r.draft && r.tag_name && Number.isFinite(Date.parse(r.published_at)))
+        .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
+      if (!sorted.length) return;
+      const latest = document.querySelector(`[data-latest="${repo}"]`);
+      if (latest) {
+        const prefixes = (latest.dataset.prefixes || '').split(',').map(x => x.trim()).filter(Boolean);
+        const tags = prefixes.length
+          ? prefixes.map(p => sorted.find(x => x.tag_name.startsWith(p))?.tag_name).filter(Boolean)
+          : [sorted[0].tag_name];
+        if (tags.length) latest.textContent = `最新发版 ${[...new Set(tags)].join(' / ')} · ${FerryCatalog.date(sorted[0].published_at).slice(0, 10)}`;
+      }
+      for (const node of nodes.filter(n => n.dataset.release === repo)) {
+        const r = sorted.find(x => x.tag_name.startsWith(node.dataset.prefix || ''));
+        if (!r) continue;
+        const assets = (r.assets || []).filter(a => a.name);
+        const hint = node.dataset.asset || '';
+        const a = assets.find(x => hint && x.name.includes(hint)) || assets[0];
+        if (!a) continue;
+        node.href = `https://github.com/RedRea1ity/${repo}/releases/download/${encodeURIComponent(r.tag_name)}/${encodeURIComponent(a.name)}`;
+        node.textContent = `↓ 提货 ${r.tag_name} · ${a.name} (${(Number(a.size) / 1048576).toFixed(2)} MiB)`;
+      }
+    }));
+  }
+
+  // --- BBS board switcher: chrome + every forum read/write follows activeBoard ---
+  function syncBoardChrome() {
+    const b = BOARDS[activeBoard];
+    document.querySelectorAll('[data-bbs-board]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.bbsBoard === activeBoard));
+    });
+    const title = $('#bbs-board-title');
+    if (title) title.textContent = `BOARD: ${b.label} — 吹水 / 报错 / 赛博求救串 (所有发帖实时写进该仓库 GitHub Issues)`;
+    const gh = $('#bbs-gh-link');
+    if (gh) gh.href = `${b.repo}/issues/new`;
+    const all = $('#bbs-all-link');
+    if (all) all.href = `${b.repo}/issues?q=is%3Aissue`;
+    const composer = $('#new-topic-title');
+    if (composer) composer.placeholder = `例如：[${b.label}] 某某功能炸了 / 求加某某奇怪引擎`;
+  }
+
+  function setBoard(key) {
+    if (!BOARDS[key] || key === activeBoard) return;
+    activeBoard = key;
+    try { localStorage.setItem('ferry-bbs-board', key); } catch {}
+    syncBoardChrome();
+    const note = BOARD_NOTES[key];
+    if (note) showToast(note.icon, note.text);
+    forum();
+  }
+
+  document.querySelectorAll('[data-bbs-board]').forEach(btn => {
+    btn.addEventListener('click', () => setBoard(btn.dataset.bbsBoard));
+  });
+  syncBoardChrome();
+  if (isOnline) syncBoards();
 
   // --- Visitor Counter (Vercount JSON API, zero third-party script) ---
   async function loadVisitCounter() {
@@ -1157,18 +1243,20 @@
       }
     }
   }
-  loadVisitCounter();
+  if (isOnline) loadVisitCounter();
 
-  if ('IntersectionObserver' in window) {
-    const seen = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) {
-        seen.disconnect();
-        forum();
-      }
-    }, { rootMargin: '480px' });
-    const forumEl = $('#forum');
-    if (forumEl) seen.observe(forumEl);
-  } else {
-    forum();
+  if (isOnline) {
+    if ('IntersectionObserver' in window) {
+      const seen = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting)) {
+          seen.disconnect();
+          forum();
+        }
+      }, { rootMargin: '480px' });
+      const forumEl = $('#forum');
+      if (forumEl) seen.observe(forumEl);
+    } else {
+      forum();
+    }
   }
 })();
