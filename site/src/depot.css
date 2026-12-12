@@ -1587,3 +1587,41 @@ b.tag-both {
   .repo-sticker.sticker-scp  { width: 48px; height: 48px; }
   .dossier-head, .kiseki-head { font-size: 11px; }
 }
+
+/* --- Board stickers: memes re-cut from public web assets -------------------
+   Each plate carries its own dark background and caption bar, so it stays
+   legible across tomorrow / yotsuba / yotsuba-b / lain without theme hacks.
+   Sizes are deliberately larger than the old transparent icons: the caption
+   has to survive being scaled down to ~60px. */
+.repo-sticker.sticker-meme {
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  object-fit: cover;
+  background: #080808;
+  border-color: #3a3a3a;
+}
+.repo-sticker.sticker-meme.sticker-main {
+  width: 68px;
+  height: 68px;
+  background: #080808;
+  opacity: 1;
+}
+.repo-sticker.sticker-meme.sticker-sub {
+  width: 40px;
+  height: 40px;
+  background: #080808;
+  opacity: 1;
+}
+.repo-sticker.sticker-meme.sticker-scp {
+  background: #080808;
+  border-color: #3a3a3a;
+}
+.repo-sticker.sticker-meme.sticker-bee {
+  border-color: var(--warn-border);
+}
+@media (max-width: 560px) {
+  .repo-sticker.sticker-meme               { width: 60px; height: 60px; }
+  .repo-sticker.sticker-meme.sticker-main { width: 56px; height: 56px; }
+  .repo-sticker.sticker-meme.sticker-sub  { width: 34px; height: 34px; }
+}
