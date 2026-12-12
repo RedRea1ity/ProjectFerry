@@ -1,32 +1,32 @@
 :root,
 html[data-theme="tomorrow"],
 html[data-theme="wpl"] {
-  --bg: #141517;
-  --bg-alt: #1b1d22;
-  --post-bg: #1e2026;
-  --post-alt: #252830;
-  --post-border: #363944;
-  --ink: #d4d7de;
-  --muted: #9aa1b0;
-  --crimson: #e03e3e;
-  --subject: #ff6b6b;
-  --name: #49b879;
-  --greentext: #9ac952;
-  --quotelink: #ff79c6;
-  --link: #70c8ff;
-  --link-hover: #ff6b6b;
-  --warn-bg: #2e2410;
-  --warn-border: #d99b26;
-  --warn-fg: #ffd466;
-  --capcode: #ff3b3b;
-  --bar-bg: #0f1012;
-  --btn-bg: #282b34;
-  --btn-hi: #3a3e4b;
-  --btn-ink: #e4e7ef;
-  --well-bg: #101114;
+  --bg: #1d1f21;
+  --bg-alt: #232629;
+  --post-bg: #282a2e;
+  --post-alt: #2f3238;
+  --post-border: #3d4149;
+  --ink: #c5c8c6;
+  --muted: #969896;
+  --crimson: #cc6666;
+  --subject: #e06c75;
+  --name: #8abeb7;
+  --greentext: #b5bd68;
+  --quotelink: #cc6666;
+  --link: #81a2be;
+  --link-hover: #cc6666;
+  --warn-bg: #2b2516;
+  --warn-border: #de935f;
+  --warn-fg: #f0c674;
+  --capcode: #e03e3e;
+  --bar-bg: #16181a;
+  --btn-bg: #32363c;
+  --btn-hi: #424750;
+  --btn-ink: #e0e3e6;
+  --well-bg: #181a1c;
   --lcd-bg: #070e09;
   --lcd-fg: #52ff78;
-  --scanline: rgba(0, 0, 0, 0.24);
+  --scanline: rgba(0, 0, 0, 0.22);
   font-family: "MS PGothic", Tahoma, "Microsoft YaHei", "SimSun", sans-serif;
   color: var(--ink);
   background: var(--bg);
@@ -1195,37 +1195,145 @@ footer p small {
   color: var(--crimson);
 }
 
-.repo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 10px;
+.ib-hr {
+  border: 0;
+  border-top: 1px solid var(--post-border);
+  margin: 14px 0;
+}
+
+.board-dir-table {
+  width: 100%;
+  border-collapse: collapse;
   margin-top: 10px;
+  background: var(--well-bg);
+  font: 12px/1.45 Consolas, "Microsoft YaHei", monospace;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.board-dir-table th,
+.board-dir-table td {
+  padding: 5px 8px;
+  border: 1px solid var(--post-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.board-dir-table thead th {
+  background: var(--bar-bg);
+  color: var(--subject);
+  font-weight: 700;
+}
+
+.board-dir-table tbody tr {
+  background: var(--post-bg);
+}
+
+.board-dir-table tbody tr:nth-child(even) {
+  background: var(--post-alt);
+}
+
+.board-dir-table tbody tr.row-sticky {
+  border-left: 3px solid var(--warn-border);
+}
+
+.tbl-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--post-border);
+  background: var(--well-bg);
+  font: 700 10.5px/1.2 Consolas, monospace;
+  color: var(--ink);
+}
+
+.tbl-badge.badge-pin {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-fg);
+}
+
+.tbl-badge.badge-keter {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #ffffff;
+}
+
+.tbl-jump {
+  padding: 0 4px;
+  background: transparent;
+  border: 0;
+  color: var(--link);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.tbl-jump:hover {
+  color: var(--link-hover);
+}
+
+.repo-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
 }
 
 .repo-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px;
+  gap: 6px;
+  padding: 10px 12px;
   background: var(--post-bg);
   border: 1px solid var(--post-border);
-  border-top: 3px solid var(--crimson);
+  border-left: 3px solid var(--crimson);
 }
 
 .repo-card.is-primary {
-  border-top-color: var(--warn-border);
-  box-shadow: inset 0 0 0 1px var(--warn-border);
+  border-left-color: var(--warn-border);
 }
 
 .repo-card.is-warn {
-  border-top-color: var(--capcode);
+  border-left-color: var(--capcode);
 }
 
-.repo-head {
+.repo-fileline {
+  font: 11.5px/1.35 Consolas, "Microsoft YaHei", monospace;
+  color: var(--muted);
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--post-border);
+}
+
+.repo-fileline strong {
+  color: var(--link);
+}
+
+.repo-file-tag {
+  color: var(--crimson);
+  font-weight: 700;
+}
+
+.repo-op-split {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.repo-media-col {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.repo-body-col {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
 }
 
 .repo-stamps {
@@ -1235,7 +1343,7 @@ footer p small {
 }
 
 .repo-stamp {
-  padding: 2px 5px;
+  padding: 1px 5px;
   background: var(--post-alt);
   border: 1px solid var(--post-border);
   color: var(--muted);
@@ -1257,17 +1365,78 @@ footer p small {
 
 .repo-sticker {
   flex: none;
-  width: 56px;
-  height: 56px;
+  width: 96px;
+  height: 96px;
   object-fit: contain;
   background: var(--well-bg);
   border: 1px solid var(--post-border);
+}
+
+.repo-sticker.sticker-marsey {
+  padding: 4px;
+}
+
+.repo-sticker-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.repo-sticker-subpair {
+  display: flex;
+  gap: 4px;
+}
+
+.repo-sticker.sticker-meme {
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  object-fit: cover;
+  background: #080808;
+  border-color: #3a3a3a;
+}
+
+.repo-sticker.sticker-meme.sticker-main {
+  width: 112px;
+  height: 112px;
+  background: #080808;
+  opacity: 1;
+}
+
+.repo-sticker.sticker-meme.sticker-sub {
+  width: 54px;
+  height: 54px;
+  background: #080808;
+  opacity: 1;
+}
+
+.repo-sticker.sticker-meme.sticker-scp {
+  background: #080808;
+  border-color: #3a3a3a;
+}
+
+.repo-sticker.sticker-meme.sticker-bee {
+  border-color: var(--warn-border);
 }
 
 .repo-title {
   margin: 0;
   color: var(--subject);
   font: 700 15px/1.3 Tahoma, "Microsoft YaHei", sans-serif;
+}
+
+@media (max-width: 640px) {
+  .repo-op-split {
+    grid-template-columns: 1fr;
+  }
+  .repo-media-col {
+    flex-direction: row;
+  }
+  .repo-sticker-row {
+    flex-direction: row;
+    align-items: flex-start;
+  }
 }
 
 .repo-quote {
@@ -1418,16 +1587,14 @@ footer p small {
 /* ============================================================
    Per-board voices — each branch speaks its own jargon.
    Foundation dossier (SCiPNET / SCP-3045), kiseki table-talk
-   (SCP-2565-CN-KISEKI), bee hazard tape. Sticker art is pulled
-   from each project's own public repository, not from /ferry/.
-   All colours below come from the four theme variable sets.
+   (SCP-2565-CN-KISEKI), bee hazard tape.
    ============================================================ */
 .repo-card.is-dossier,
 .repo-card.is-bee {
-  border-top-color: var(--link);
+  border-left-color: var(--link);
 }
 .repo-card.is-kiseki {
-  border-top-color: var(--warn-border);
+  border-left-color: var(--warn-border);
 }
 
 .dossier-head {
@@ -1520,41 +1687,6 @@ footer p small {
   border-left: 3px solid var(--warn-border);
 }
 
-/* Two kiseki icons against one Alison icon: the 2:1 split is visible. */
-.repo-sticker-row {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 3px;
-}
-.repo-sticker.sticker-main {
-  width: 52px;
-  height: 52px;
-  box-sizing: border-box;
-  background: var(--well-bg);
-}
-.repo-sticker.sticker-sub {
-  width: 32px;
-  height: 32px;
-  box-sizing: border-box;
-  background: var(--well-bg);
-  opacity: 0.92;
-}
-/* The Foundation emblem is white line-art on transparent: give it a dark plate
-   so it stays legible in the light yotsuba / yotsuba-b themes too. */
-.repo-sticker.sticker-scp {
-  width: 56px;
-  height: 56px;
-  box-sizing: border-box;
-  padding: 3px;
-  background: #101318;
-  border-color: #101318;
-}
-.repo-sticker.sticker-bee {
-  background: var(--well-bg);
-  border-color: var(--warn-border);
-}
-
 .repo-points b[class^="tag-"] {
   display: inline-block;
   margin-right: 3px;
@@ -1582,46 +1714,8 @@ b.tag-both {
 }
 
 @media (max-width: 560px) {
-  .repo-sticker.sticker-main { width: 44px; height: 44px; }
-  .repo-sticker.sticker-sub  { width: 28px; height: 28px; }
-  .repo-sticker.sticker-scp  { width: 48px; height: 48px; }
   .dossier-head, .kiseki-head { font-size: 11px; }
-}
-
-/* --- Board stickers: memes re-cut from public web assets -------------------
-   Each plate carries its own dark background and caption bar, so it stays
-   legible across tomorrow / yotsuba / yotsuba-b / lain without theme hacks.
-   Sizes are deliberately larger than the old transparent icons: the caption
-   has to survive being scaled down to ~60px. */
-.repo-sticker.sticker-meme {
-  width: 76px;
-  height: 76px;
-  padding: 0;
-  object-fit: cover;
-  background: #080808;
-  border-color: #3a3a3a;
-}
-.repo-sticker.sticker-meme.sticker-main {
-  width: 68px;
-  height: 68px;
-  background: #080808;
-  opacity: 1;
-}
-.repo-sticker.sticker-meme.sticker-sub {
-  width: 40px;
-  height: 40px;
-  background: #080808;
-  opacity: 1;
-}
-.repo-sticker.sticker-meme.sticker-scp {
-  background: #080808;
-  border-color: #3a3a3a;
-}
-.repo-sticker.sticker-meme.sticker-bee {
-  border-color: var(--warn-border);
-}
-@media (max-width: 560px) {
-  .repo-sticker.sticker-meme               { width: 60px; height: 60px; }
-  .repo-sticker.sticker-meme.sticker-main { width: 56px; height: 56px; }
-  .repo-sticker.sticker-meme.sticker-sub  { width: 34px; height: 34px; }
+  .repo-sticker.sticker-meme               { width: 76px; height: 76px; }
+  .repo-sticker.sticker-meme.sticker-main { width: 88px; height: 88px; }
+  .repo-sticker.sticker-meme.sticker-sub  { width: 52px; height: 52px; }
 }

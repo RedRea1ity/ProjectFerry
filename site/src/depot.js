@@ -100,7 +100,7 @@
 
   // --- Theme Switcher ---
   const THEME_COLORS = {
-    tomorrow: '#141517',
+    tomorrow: '#1d1f21',
     yotsuba: '#ffffee',
     'yotsuba-b': '#eef2ff',
     lain: '#0b0e0b'
@@ -127,27 +127,27 @@
   const toastEl = $('#board-toast');
   const QUIPS = {
     smug: [
-      '>be me，导出 ferry_tl.tsv 自己手翻完标题画面，零额度一键重打包成功。kino. 这把稳了，8u 别来抢 2L。',
-      '>别人熬夜翻的字我一个都不敢碰；有正主汉化就自我削除谢谢喵。',
-      '>24×24 点阵新字直接给你现渲写进 KNJ_ALL.KNJ 了，这把稳得一批。'
+      '>be me，导出 ferry_tl.tsv 自己手翻完标题画面，零额度一键重打包成功。kino. 别来抢 OP 沙发。',
+      '>别人熬夜翻的字一个都不敢碰；正主回来自己滚（自我削除谢谢喵）。',
+      '>24×24 点阵新字直接给你现渲写进 KNJ_ALL.KNJ 了，这把稳了。'
     ],
     panic: [
-      '>没备份原游戏目录直接按写回，结果 1997 年老光盘镜像当场冒烟…… IT\'S SO OVER，鉴定为典中典',
+      '>没备份原游戏目录直接按写回，结果 1997 年老光盘镜像当场冒烟…… IT\'S SO OVER',
       '>把 {LV_FN} 和控制码一起喂给机翻？恭喜，女主从头到尾都叫「□□」了。',
       '>正在塞班/黑莓古董二进制里打捞 Shift-JIS 乱码，谁把我的 3.5 寸软盘拔了？！'
     ],
     shill: [
-      '>/ferry/ 招工：别只当视奸怪，拿船票把盘里吃灰生肉拖进来测一遍，插眼等更，楼主别太监。',
+      '>/ferry/ 招工：别只当 lurker，拿船票把盘里吃灰生肉拖进来测一遍。',
       '>Alpha 测试版不保证每台古董实机都肯开机认盘，副本试写完速去 /bbs/ 报信。',
       '>已经硬塞了 35 种奇异搞笑引擎进去了，作者半夜想起来哪台老古董还会继续塞。'
     ]
   };
   const BOARD_NOTES = {
-    index: { icon: 'shill', text: '>【吧务】/index/ 分部总目录已展开：主推在 1L 领船票，另外三摊按各自 README 排队，别串台（典）。' },
-    scipnet: { icon: 'smug', text: '>【RAISA 档案摘录】/scipnet/ 已归档：13 语言站 × 17 分部解耦，Level 3 权限，别在群里发癫，访问记录已保存 [数据删除]。' },
-    alison: { icon: 'panic', text: '>【访谈 2565-K】/alison/ 台面下双线互殴：轨言轨语占 2 席、艾莉森 1 席。现在还不是说的时候。' },
-    bzzip: { icon: 'shill', text: '>【SCP-3045 特殊收容措施】/bzzip/ 与 /scipnet/ 同属基金会；严禁用于任何直接提及蜜蜂的媒体文件，别拿毕业论文压。' },
-    ferry: { icon: 'smug', text: '>/ferry/ 1L：先体检再校对，先留原档再上船，别逼卡戎下水捞人（不备份的原帖直接沉）。' },
+    index: { icon: 'shill', text: '>/index/ 全仓库目录已展开：主推在置顶串领船票，另外三块分板按各自 README 排队，别串台。' },
+    scipnet: { icon: 'smug', text: '>【RAISA 档案摘录】/scipnet/ 已归档：13 语言站 × 17 分部解耦，Level 3 权限，访问记录已保存 [数据删除]。' },
+    alison: { icon: 'panic', text: '>【访谈 2565-K】/alison/ 台面下双线对撞：轨迹表情包占 2 席、艾莉森 1 席。没有那个必要。' },
+    bzzip: { icon: 'shill', text: '>【SCP-3045 特殊收容措施】/bzzip/ 与 /scipnet/ 同属基金会；严禁用于任何直接提及蜜蜂的媒体文件。' },
+    ferry: { icon: 'smug', text: '>/ferry/ 置顶：先体检再校对，先留原档再上船，别逼卡戎下水捞人（不备份直接 Sage）。' },
     app: { icon: 'shill', text: '>/l10n/ 过滤已开：桌面端通用游戏黑作坊——视觉小说、独立游、掌机与复古镜像。' },
     bridge: { icon: 'smug', text: '>/mc/ 过滤已开：Forge 1.20.1 物品悬浮提示已实机验明正身；聊天栏还在画饼。' },
     pc98: { icon: 'panic', text: '>/pc98/ 电波区：.hdi/.fdi/.nhd 镜像 + 内置点阵字库修补，务必先复制副本！' },
@@ -156,7 +156,7 @@
     saturn: { icon: 'shill', text: '>/saturn/ 考古区：土星/PS1/PS2 .chd + N64 CIC 硬件 CRC 重算，冷门字库直接丢 Thingy .tbl。' },
     rawbin: { icon: 'panic', text: '>/rawbin/ 盲扫禁区：单文件超过 64MB 或光盘镜像别往 rawbin 里丢，先用 Thingy .tbl 相对搜索。' },
     kusoge: { icon: 'smug', text: '>/kusoge/ 电波老游收容所：专门拯救汉化组永远不会开坑的那一万部奇异搞笑生肉。' },
-    bbs: { icon: 'smug', text: '>/bbs/ 匿名版可切四个分部对线，挂 GitHub ID 顶着头像跟机器人对线；别拿换板当换马甲，一眼丁真。' }
+    bbs: { icon: 'smug', text: '>/bbs/ 匿名版可切四个分部对线，挂 GitHub ID 顶着头像发串；别拿换板当换马甲 (no samefagging)。' }
   };
   const quipIdx = { smug: 0, panic: 0, shill: 0 };
 
@@ -642,9 +642,9 @@
         outBtn.addEventListener('click', clearAuth);
         ops.append(writeBtn, switchBtn, outBtn);
       } else {
-        meta.append(el('strong', 'Anonymous（无名路人 · 未绑定 GitHub Tripcode）'));
+        meta.append(el('strong', 'Anonymous（未绑定 GitHub Tripcode）'));
         meta.append(el('small', '挂上 GitHub ID 或 Token 后，讨论串与回帖栏将展示你的 GitHub 头像与用户名。'));
-        const loginBtn = el('button', '[绑定 GitHub 身份…]', 'win-btn');
+        const loginBtn = el('button', '[绑定 GitHub Tripcode…]', 'win-btn');
         loginBtn.id = 'bbs-login-btn';
         loginBtn.type = 'button';
         loginBtn.addEventListener('click', openLoginDialog);
@@ -1005,7 +1005,7 @@
       repliesBox.replaceChildren(frag);
     } catch {
       repliesBox.dataset.loaded = '0';
-      repliesBox.replaceChildren(el('div', '楼层加载寄了，直接去 GitHub 原站翻，别在这儿干等（吧务不管）。', 'replies-note'));
+      repliesBox.replaceChildren(el('div', '楼层加载失败，请直接点上方链接去 GitHub 原站查看。', 'replies-note'));
     }
   }
 
@@ -1013,7 +1013,7 @@
     const state = $('#forum-state');
     const box = $('#threads');
     if (!state || !box) return;
-    state.textContent = `正在从 ${BOARDS[activeBoard].label} 捞帖（吧务已撤，机器人代劳）……`;
+    state.textContent = `正在从 ${BOARDS[activeBoard].label} 同步 Issues 讨论串……`;
     try {
       let topics = [];
       for (let page = 1; topics.length < 8; page++) {
@@ -1064,10 +1064,10 @@
       }
       box.replaceChildren(frag);
       state.textContent = topics.length
-        ? `已捞到最近更新的 ${Math.min(topics.length, 8)} 串（点开看楼层、>>引用、马西猫表态）。别在主贴下面刷楼，去对应串里对线`
-        : '目前 0 帖，点上方「＋ 开新串 / 占 1L」发第一帖，插眼等更。';
+        ? `已同步最近更新的 ${Math.min(topics.length, 8)} 串（点开看楼层、>>引用与马西猫表态）。`
+        : '目前 0 帖，点上方「＋ Start a Thread / 开新串」发第一帖。';
     } catch {
-      state.textContent = '读不到帖子（网络受限或接口限流，急也没用）。可直接去 GitHub Issues 对线。';
+      state.textContent = '读不到帖子（网络受限或接口限流）。可直接前往 GitHub Issues 查看。';
     }
   }
 
@@ -1107,7 +1107,7 @@
 
   if (isOnline) refresh().catch(() => {
     const statusEl = $('#catalog-status');
-    if (statusEl) statusEl.textContent = '没同步上，退回本地快照，8u 先凑合看';
+    if (statusEl) statusEl.textContent = '暂未同步上 GitHub，退回本地快照';
   });
 
   // --- /index/ release sync: keep the other three boards' download buttons honest ---
@@ -1150,13 +1150,13 @@
       btn.setAttribute('aria-pressed', String(btn.dataset.bbsBoard === activeBoard));
     });
     const title = $('#bbs-board-title');
-    if (title) title.textContent = `BOARD: ${b.label} — 灌水 / 对线 / 赛博求救串 (发帖直接写进该仓库 Issues，删帖别找吧务)`;
+    if (title) title.textContent = `BOARD: ${b.label} — 吹水 / 对线 / Bug 求救串 (直连该仓库 Issues)`;
     const gh = $('#bbs-gh-link');
     if (gh) gh.href = `${b.repo}/issues/new`;
     const all = $('#bbs-all-link');
     if (all) all.href = `${b.repo}/issues?q=is%3Aissue`;
     const composer = $('#new-topic-title');
-    if (composer) composer.placeholder = `例如：【求助】${b.label} 某功能炸了 / 求加某某奇怪引擎（不带版本号的会被沉帖）`;
+    if (composer) composer.placeholder = `例如：【求助】${b.label} 某功能炸了 / 求加某某奇怪引擎（记得带版本号）`;
   }
 
   function setBoard(key) {
@@ -1171,6 +1171,12 @@
 
   document.querySelectorAll('[data-bbs-board]').forEach(btn => {
     btn.addEventListener('click', () => setBoard(btn.dataset.bbsBoard));
+  });
+  document.querySelectorAll('[data-jump-board]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setBoard(btn.dataset.jumpBoard);
+      $('#forum')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   });
   syncBoardChrome();
   if (isOnline) syncBoards();

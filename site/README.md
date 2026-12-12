@@ -1,10 +1,10 @@
 # /index/ · 红现实全仓库综合发布所（置顶主推 /ferry/）
 
-本目录是 RedRea1ity GitHub Pages 综合发布页的可编辑源文件。视觉是 4chan × 8ch 匿名版皮，文案走中文贴吧粪坑风（8u / 典孝急乐绷麻 / 插眼 / 加精 / 吧务已撤 / 对线 / 伸手党）；置顶主推仍是 /ferry/ 摆渡计划，另设 /scipnet/、/alison/、/bzzip/ 三个分部。输出为自包含的 `index.html` + `media/` 音轨，无需框架、字体服务或运行时密钥。
+本目录是 RedRea1ity GitHub Pages 综合发布页的可编辑源文件。视觉与文案统一采用纯正 **4chan × 8chan 地下匿名版**风格（顶部板块导航 + 分部速查表 `.board-dir-table` + 叠层 `File:` / `No.XXXX` OP 串 + `>绿字` / 黑条 `.spoiler` + `Tomorrow` / `Yotsuba` / `Yotsuba B` / `Lain` 配色）；置顶主推仍是 `/ferry/` 摆渡计划，另设 `/scipnet/`、`/alison/`、`/bzzip/` 三个分部。输出为自包含的 `index.html` + `media/` 音轨，无需框架、字体服务或运行时密钥。
 
 - `index.html` 是页面模板：分部导航（主行 `/index/` + 四分部，次行 `/ferry/` 子板）、轮播梗图 Banner、/ferry/ 专属的卡戎马西猫贴纸互动条、置顶发车串、`/index/` 分部总览、版本黑历史图录、可切分部的 GitHub Issues 匿名揭示板、页脚署名（`ferry-icon.png` 上保留多次连击彩蛋）。
 - **四个分部各说各的黑话，不复用摆渡的介绍与素材**：`/ferry/` 生肉 / 备份 / 船票 / 卡戎；`/scipnet/` RAISA 档案体（Item #、Object Class、Level 3 权限、`[数据删除]` 黑条）；`/alison/` 轨言轨语谜语人术式（台面下、那个人、报菜名、导力暗金面板、访谈记录 2565-K）；`/bzzip/` SCP-3045 收容档案（TEMPEST 认证、测试日志 3045.1、严禁用于任何直接提及蜜蜂的媒体文件）。**bzzip 与 SCiPNET 完全同属 SCP 基金会宇宙**，卡片与页脚均显式标注。分部贴纸全部改用**网上现捡的素材二次加工**，基金会两摊直接请出中文 SCP 圈的「绿皮邮筒」瞳图，不再复用各仓库自带图标。
-- `/alison/` 卡按 **轨 2 : 艾 1** 配比：两张轨线表情包（戏剧面具 / 齿轮）+ 一张艾莉森线表情包（生化危害标记）、3 条轨线要点 + 1 条双线要点 + 1 条艾线要点、两个 `kiseki-v*` 提货链接 + 一个 `alison-v*` 链接。作者本人不玩轨，此比例按仓库 README 的双主线结构照抄，不额外编设定。
+- `/alison/` 卡按 **轨 2 : 艾 1** 配比：两张真实轨迹梗图表情包（黎恩 SD 拔刀「没有那个必要」+ 艾丝蒂尔指点「台面下·报菜名」）+ 一张艾莉森线表情包（生化危害标记）、3 条轨线要点 + 1 条双线要点 + 1 条艾线要点、两个 `kiseki-v*` 提货链接 + 一个 `alison-v*` 链接。作者本人不玩轨，此比例按仓库 README 的双主线结构照抄，不额外编设定。
 - `src/depot.css`、`src/dispatch.css`、`src/gallery.css` 定义 4 套即时切换的论坛主题（`8ch Tomorrow`、`4ch Yotsuba`、`4ch Yotsuba B`、`8ch /lain/`）、黑条剧透 `.spoiler`、`>绿字` / `>>楼层` 样式、图录 `/catalog` 网格视图与点击展开缩略图交互。`depot.css` 末尾的「/index/ All-Board Release Dock」与「Per-board voices」两段是综合发布所专用样式，全部复用四套主题共用的 CSS 变量，无新增外部资源。
 - `src/depot.js` 负责多主题切换、Banner 轮播、马西猫互动与本地表情回应、隐蔽连击彩蛋、CRT 特效开关、版本筛选与图录切换、真实版本滚动广播、访问统计（Vercount 纯 JSON 接口），以及支持 `>绿字`/`>>引用`、GitHub 头像与**四分部切换**的 Issues 匿名揭示板；`src/player.js` 负责电波播放器与彩蛋音轨。`BOARDS` 常量集中管理四个仓库的 repo/api，切板后发帖、回帖、外链全部跟随所选分部；`/ferry/catalog` 发行档案固定拉 ProjectFerry 的 Releases。
 - `src/catalog.cjs` 处理公开发行、README 更新日志与版本稳定性标注，生成置顶发车串、Blotter 大字报广播与版本更新链。
@@ -26,7 +26,8 @@
 |---|---|---|
 | `ferry-icon.png`、`ferry-*.webp`、`marsey-charon-*.webp`、`workbench.png` | ProjectFerry 自有 | 摆渡计划插画 / 图标，MIT，见 `project-license.txt`（仅站点 favicon、封面 CD 与页头互动条使用） |
 | `stamp-scipnet.png`、`stamp-bzzip.png` | 「绿皮邮筒」＝ SCP 基金会中国分部站长 Areyoucrazytom（午夜红瞳）的头像，由 [RoboHash](https://robohash.org/) 生成；本页取萌娘共享 `Tentacle.jpg` | 中文 SCP 圈「瞳图」表情包本体。两张分别配「SCP，该杀」「长而无物」；bzzip 版将邮筒染成蜂蜜色，呼应 SCP-3045 蜜蜂主题与「压到空文件」 |
-| `stamp-ferry.png`、`stamp-kiseki-1.png`、`stamp-kiseki-2.png`、`stamp-alison.png` | [Twemoji](https://github.com/twitter/twemoji) 帆船 ⛵ / 戏剧面具 🎭 / 齿轮 ⚙️ / 生化危害 ☣️，CC BY 4.0 | 由 72×72 开源 PNG 放大后加深底与配字（生肉过河 / 台面下 / 报菜名 / 模因污染）；轨 2 : 艾 1 配比不变 |
+| `stamp-kiseki-1.png`、`stamp-kiseki-2.png` | Falcom《轨迹》系列角色素材（`Rean_Schwarzer_SD_(Hajimari).png` 与 `Estelle_Bright_(Falcom_Academy).png`，取自 [falcom.wiki](https://falcom.wiki)） | 220×220 本地合成表情包：黎恩拔刀配「没有那个必要」（`/alison/ 轨线·黎急疯`）与艾丝蒂尔指点配「台面下·报菜名」（`/alison/ 轨线·谜语人`），非商业玩梗引用 |
+| `stamp-alison.png`、`stamp-ferry.png` | [Twemoji](https://github.com/twitter/twemoji) 生化危害 ☣️ / 帆船 ⛵，CC BY 4.0 | 220×220 深底配字表情包（`stamp-alison.png` 用于 `/alison/` 艾莉森线，`/ferry/` 分部卡主贴图直接使用 `marsey-charon-smug.webp`） |
 
 - 绿皮邮筒形象源头为 RoboHash 的机器人素材集（CC BY，作者 Zikri Kader 等）；`Tentacle.jpg` 取自萌娘共享，萌娘百科页面标注「内容不可商用」。本页为**非商业个人玩梗发布页**，仅作低分辨率引用并显式署名；**未使用**橘猫照片（权利人已声明其不适用 CC 协议）。
 - SCP Foundation、SCP-2565（Alison Eckhart）、SCP-3045 概念：CC BY-SA 3.0，来源 SCP 基金会 Wiki；SCiPNET 仓库另附 `LICENSE-SCP-CC-BY-SA-3.0.md`。
