@@ -169,16 +169,16 @@ function applyBoardVisuals(html, site, board) {
       `                  <figcaption class="ib-fileline">\n` +
       `                    File: <a href="#notebook" class="thumb-toggle">${base(v.shot1)}</a> (920×555) <span class="thumb-state">[点击放大]</span>\n` +
       `                  </figcaption>\n` +
-      `                  <button type="button" class="thumb-btn" aria-label="放大或缩小项目界面示意">\n` +
-      `                    <img width="920" height="555" loading="lazy" src="./${v.shot1}" alt="${site.h1} 界面示意">\n` +
+      `                  <button type="button" class="thumb-btn" aria-label="放大或缩小项目梗图">\n` +
+      `                    <img width="920" height="555" loading="lazy" src="./${v.shot1}" alt="${site.h1} 匿名版梗图板">\n` +
       `                  </button>\n` +
       `                </figure>\n` +
       `                <figure class="ib-thumb ib-thumb-sm" data-expandable>\n` +
       `                  <figcaption class="ib-fileline">\n` +
       `                    File: <a href="#notebook" class="thumb-toggle">${base(v.shot2)}</a> (1024×1024) <span class="thumb-state">[点击放大]</span>\n` +
       `                  </figcaption>\n` +
-      `                  <button type="button" class="thumb-btn" aria-label="放大或缩小项目设定档案">\n` +
-      `                    <img width="1024" height="1024" loading="lazy" src="./${v.shot2}" alt="${site.h1} 设定档案">\n` +
+      `                  <button type="button" class="thumb-btn" aria-label="放大或缩小项目贴纸墙">\n` +
+      `                    <img width="1024" height="1024" loading="lazy" src="./${v.shot2}" alt="${site.h1} 项目贴纸墙">\n` +
       `                  </button>\n` +
       `                </figure>\n` +
       `              </div>`)

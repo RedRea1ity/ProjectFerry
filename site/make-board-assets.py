@@ -418,6 +418,232 @@ def bonus2(board: str, srcs):
 
 
 
+def cutout(src: Image.Image, bg, tolerance=34):
+    """Knock out the flat portrait background; keep character edges intact."""
+    rgba = src.convert("RGB").convert("RGBA")
+    px = rgba.load()
+    seen = set()
+    stack = []
+    for x in range(rgba.width):
+        stack.extend(((x, 0), (x, rgba.height - 1)))
+    for y in range(rgba.height):
+        stack.extend(((0, y), (rgba.width - 1, y)))
+    while stack:
+        x, y = stack.pop()
+        if (x, y) in seen or not (0 <= x < rgba.width and 0 <= y < rgba.height):
+            continue
+        seen.add((x, y))
+        r, g, b, _ = px[x, y]
+        if max(abs(r - bg[0]), abs(g - bg[1]), abs(b - bg[2])) > tolerance:
+            continue
+        px[x, y] = (r, g, b, 0)
+        stack.extend(((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))
+    return rgba
+
+
+def portrait(src: Image.Image):
+    return cutout(src.crop((0, 0, 220, 145)), (29, 31, 33))
+
+
+def postbox_cutout(src: Image.Image, color=None):
+    rgba = cutout(src, (28, 31, 34), 42)
+    if color:
+        wash = Image.new("RGBA", rgba.size, hexrgb(color) + (0,))
+        solid = Image.new("RGBA", rgba.size, hexrgb(color) + (255,))
+        solid.putalpha(rgba.getchannel("A"))
+        rgba = Image.blend(rgba, solid, 0.42)
+    return rgba
+
+
+def paste_center(im: Image.Image, src: Image.Image, center, size):
+    asset = fit(src, size, contain=True)
+    im.paste(asset, (int(center[0] - asset.width / 2), int(center[1] - asset.height / 2)), asset)
+
+
+def speech(draw, box, copy, accent, tail="left", size=34):
+    draw.rectangle(box, fill="#f2f0df", outline="#050607", width=4)
+    x0, y0, x1, y1 = box
+    if tail == "left":
+        draw.polygon([(x0 + 42, y1 - 3), (x0 + 18, y1 + 34), (x0 + 96, y1 - 3)],
+                     fill="#f2f0df", outline="#050607")
+    else:
+        draw.polygon([(x1 - 96, y1 - 3), (x1 - 18, y1 + 34), (x1 - 42, y1 - 3)],
+                     fill="#f2f0df", outline="#050607")
+    text_center(draw, (x0 + 12, y0 + 6, x1 - 12, y1 - 6), copy, font(size), "#17191b", 3)
+
+
+def forum_banner(board: str, srcs):
+    """Identical BBS banner frame on all boards; only the IP cast changes."""
+    tentacle, bee, package, honey, rean, estelle = srcs
+    accent = {"scipnet": "#7ee787", "alison": "#f3c969", "bzzip": "#ffc857"}[board]
+    im = canvas((600, 150), "#181a1c")
+    d = ImageDraw.Draw(im)
+    # Same coordinates everywhere: title block left, cast right, rule below.
+    d.rectangle((0, 0, 599, 149), outline="#53575e", width=2)
+    d.rectangle((0, 126, 599, 149), fill="#0f1113")
+    d.line((0, 126, 599, 126), fill=hexrgb(accent), width=2)
+    title = {"scipnet": "/scipnet/", "alison": "/alison/", "bzzip": "/bzzip/"}[board]
+    subtitle = {"scipnet": "SCP 基金会档案终端", "alison": "ALISON vs KISEKI",
+                "bzzip": "SCP-3045 · 异常压缩"}[board]
+    d.text((18, 14), title, font=font(42, mono=True), fill="#e6e8e8")
+    d.text((20, 70), subtitle, font=font(22), fill=hexrgb(accent))
+    d.text((20, 103), "RedRea1ity // Releases + Issues", font=font(13, mono=True), fill="#858b8d")
+    if board == "scipnet":
+        paste_center(im, postbox_cutout(tentacle), (490, 66), (126, 116))
+        paste_center(im, postbox_cutout(tentacle), (380, 70), (92, 96))
+    elif board == "alison":
+        paste_center(im, portrait(rean), (368, 68), (100, 108))
+        paste_center(im, portrait(estelle), (470, 68), (100, 108))
+        paste_center(im, postbox_cutout(tentacle, "#ff6fb5"), (558, 70), (70, 90))
+    else:
+        paste_center(im, postbox_cutout(tentacle, "#ffc857"), (398, 68), (98, 108))
+        paste_center(im, bee, (486, 55), (62, 62))
+        paste_center(im, package, (552, 72), (68, 68))
+    d = ImageDraw.Draw(im)
+    d.text((10, 130), "NO WARRANTY // LURK MOAR // BACKUP FIRST", font=font(11, mono=True), fill="#898f91")
+    d.text((535, 130), "[ /index/ ]", font=font(11, mono=True), fill="#cc6666")
+    return scanlines(im, 12, 4)
+
+
+def forum_hero(board: str, srcs):
+    """A greentext shitpost attachment, not a fabricated application screenshot."""
+    tentacle, bee, package, honey, rean, estelle = srcs
+    accent = {"scipnet": "#7ee787", "alison": "#f3c969", "bzzip": "#ffc857"}[board]
+    im = canvas((1024, 1024), "#202225")
+    d = ImageDraw.Draw(im)
+    # Imageboard attachment framing; deliberately plain and identical.
+    d.rectangle((8, 8, 1015, 1015), outline="#50545a", width=3)
+    d.rectangle((8, 8, 1015, 54), fill="#111315")
+    d.text((24, 19), f"FILE: {board}_greentext.png", font=font(20, mono=True), fill="#b8bcbe")
+    d.text((806, 19), "1024x1024", font=font(16, mono=True), fill="#767c80")
+    d.line((8, 938, 1015, 938), fill="#50545a", width=2)
+    d.text((24, 958), ">be me", font=font(34, mono=True), fill="#b5bd68")
+    d.text((24, 1000), ">mfw another anonymous release thread", font=font(18, mono=True), fill="#8e9589")
+    if board == "scipnet":
+        paste_center(im, postbox_cutout(tentacle), (285, 420), (450, 450))
+        paste_center(im, postbox_cutout(tentacle), (730, 410), (240, 250))
+        d = ImageDraw.Draw(im)
+        speech(d, (460, 110, 932, 236), "正文呢？\n[数据删除]", "#7ee787", "right", 38)
+        d.text((492, 300), ">只做呈现，不做镜像", font=font(32, mono=True), fill="#b5bd68")
+        d.text((492, 348), ">Crom 挂了还有 Wikidot", font=font(25, mono=True), fill="#b5bd68")
+        d.text((492, 396), ">13 语言站 × 17 分部", font=font(25, mono=True), fill="#b5bd68")
+        d.rectangle((440, 756, 952, 894), fill="#111715", outline="#3f6c49", width=2)
+        d.text((466, 776), "RAISA // SHIFT LOG", font=font(22, mono=True), fill="#7ee787")
+        d.text((466, 818), "调档请走对应仓库 Issues", font=font(27), fill="#d8e5da")
+        d.text((466, 858), "访问记录已保存", font=font(19, mono=True), fill="#8d9b90")
+    elif board == "alison":
+        paste_center(im, portrait(rean), (270, 430), (450, 450))
+        paste_center(im, portrait(estelle), (675, 430), (450, 450))
+        paste_center(im, postbox_cutout(tentacle, "#ff6fb5"), (890, 786), (180, 180))
+        d = ImageDraw.Draw(im)
+        speech(d, (46, 84, 418, 214), "没有那个必要", "#f3c969", "left", 42)
+        speech(d, (530, 84, 966, 236), "台面下\n报菜名", "#f3c969", "right", 38)
+        d.text((70, 700), ">轨 2", font=font(58, mono=True), fill="#f3c969")
+        d.text((70, 770), ">艾 1", font=font(42, mono=True), fill="#ff8fc8")
+        d.text((300, 722), ">25,000+ 词库离线跑", font=font(26, mono=True), fill="#b5bd68")
+        d.text((300, 768), ">同词必传染", font=font(26, mono=True), fill="#b5bd68")
+        d.text((300, 814), ">现在还不是说的时候", font=font(26, mono=True), fill="#b5bd68")
+    else:
+        paste_center(im, postbox_cutout(tentacle, "#ffc857"), (280, 420), (420, 420))
+        paste_center(im, bee, (744, 206), (190, 190))
+        paste_center(im, honey, (842, 440), (210, 210))
+        paste_center(im, package, (698, 722), (220, 220))
+        d = ImageDraw.Draw(im)
+        speech(d, (432, 82, 962, 242), "我的论文呢？\n0 B", "#ffc857", "right", 46)
+        d.text((470, 318), ">第 1 次：正常", font=font(27, mono=True), fill="#b5bd68")
+        d.text((470, 364), ">第 5 次：内容简化", font=font(27, mono=True), fill="#b5bd68")
+        d.text((470, 410), ">第 10 次：长而无物", font=font(27, mono=True), fill="#b5bd68")
+        d.rectangle((462, 504, 956, 574), fill="#2a1608", outline="#a96c16", width=2)
+        d.text((484, 520), "警告：bee / honey 触发异常", font=font(27), fill="#ffd7a0")
+        d.text((512, 616), "4.2 MB  ──────▶  0 B", font=font(32, mono=True), fill="#ffc857")
+        d.text((512, 676), "测试后连外设一并销毁", font=font(25), fill="#d6b36b")
+    return scanlines(im, 10, 4)
+
+
+def meme_sheet(board: str, srcs):
+    """A 2x2 pasted meme sheet, with the same plain frame on every board."""
+    tentacle, bee, package, honey, rean, estelle = srcs
+    accent = {"scipnet": "#7ee787", "alison": "#f3c969", "bzzip": "#ffc857"}[board]
+    im = canvas((920, 555), "#e8e4d5")
+    d = ImageDraw.Draw(im)
+    d.rectangle((5, 5, 914, 549), outline="#6b6b63", width=2)
+    d.rectangle((5, 5, 914, 42), fill="#25282a")
+    d.text((18, 13), f"/{board}/ // PASTED MEMES", font=font(18, mono=True), fill="#e7e8e3")
+    d.text((748, 14), "saved from internet", font=font(14, mono=True), fill="#a3a7a5")
+    cells = [(24, 58, 444, 280), (476, 58, 896, 280), (24, 302, 444, 524), (476, 302, 896, 524)]
+    for i, box in enumerate(cells):
+        d.rectangle(box, fill="#1d2022", outline="#77786e", width=2)
+        d.text((box[0] + 8, box[1] + 7), f"0{i + 1}.png", font=font(12, mono=True), fill="#9da19e")
+    if board == "scipnet":
+        paste_center(im, postbox_cutout(tentacle), (235, 190), (260, 190))
+        paste_center(im, postbox_cutout(tentacle), (686, 190), (260, 190))
+        paste_center(im, postbox_cutout(tentacle), (235, 432), (260, 190))
+        paste_center(im, postbox_cutout(tentacle), (686, 432), (260, 190))
+        copy = ["SCP，该杀", "调档 Level 3", "数据删除", "正文不镜像"]
+        tags = ["瞳图 · 绿邮筒", "ACCESS GRANTED", "[REDACTED]", "CC BY-SA 3.0"]
+    elif board == "alison":
+        paste_center(im, portrait(rean), (235, 188), (300, 210))
+        paste_center(im, portrait(estelle), (686, 188), (300, 210))
+        paste_center(im, postbox_cutout(tentacle, "#ff6fb5"), (235, 430), (260, 190))
+        paste_center(im, portrait(rean), (620, 428), (220, 170))
+        paste_center(im, portrait(estelle), (790, 428), (220, 170))
+        copy = ["没有那个必要", "台面下·报菜名", "模因污染", "轨 2 : 艾 1"]
+        tags = ["黎急疯", "谜语人", "SCP-2565", "比例不要领反"]
+    else:
+        paste_center(im, postbox_cutout(tentacle, "#ffc857"), (235, 190), (270, 190))
+        paste_center(im, bee, (686, 182), (210, 180))
+        paste_center(im, honey, (235, 430), (220, 190))
+        paste_center(im, package, (686, 430), (220, 190))
+        copy = ["长而无物", "bee 检测", "蜂蜜", "0 B"]
+        tags = ["ITERATION 10", "智能内容预检", "危险物", "FINAL OUTPUT"]
+    d = ImageDraw.Draw(im)
+    for box, caption, tag in zip(cells, copy, tags):
+        x0, y0, x1, y1 = box
+        d.rectangle((x0 + 2, y1 - 58, x1 - 2, y1 - 2), fill="#090b0c")
+        text_center(d, (x0 + 4, y1 - 55, x1 - 4, y1 - 24), caption, font(28), "#f4f3e9")
+        text_center(d, (x0 + 4, y1 - 24, x1 - 4, y1 - 5), tag, font(14, mono=True), hexrgb(accent))
+    return scanlines(im, 8, 4)
+
+
+def sticker_wall(board: str, srcs):
+    """A chaotic desktop of IP stickers: same wall, different characters."""
+    tentacle, bee, package, honey, rean, estelle = srcs
+    accent = {"scipnet": "#7ee787", "alison": "#f3c969", "bzzip": "#ffc857"}[board]
+    im = canvas((1024, 1024), "#292b2e")
+    d = ImageDraw.Draw(im)
+    for x in range(0, 1024, 32):
+        d.line((x, 0, x, 1024), fill="#303336", width=1)
+    for y in range(0, 1024, 32):
+        d.line((0, y, 1024, y), fill="#303336", width=1)
+    d.rectangle((8, 8, 1015, 1015), outline="#5d6063", width=3)
+    d.rectangle((8, 8, 1015, 54), fill="#121416")
+    d.text((24, 19), f"/{board}/ // STICKER WALL", font=font(20, mono=True), fill="#c4c7c5")
+    d.text((844, 19), "100% PASTE", font=font(16, mono=True), fill=hexrgb(accent))
+    if board == "scipnet":
+        for cx, cy, size, angle in [(250, 260, 330, -9), (700, 280, 280, 8), (430, 690, 380, 5)]:
+            paste_center(im, postbox_cutout(tentacle).rotate(angle, expand=True), (cx, cy), (size, size))
+        copy = [("SCP，该杀", (88, 476)), ("调档 Level 3", (610, 468)), ("数据删除", (108, 900))]
+    elif board == "alison":
+        for src, cx, cy, size, angle in [(portrait(rean), 230, 260, 380, -8),
+                                         (portrait(estelle), 710, 280, 380, 7),
+                                         (postbox_cutout(tentacle, "#ff6fb5"), 500, 760, 300, -5)]:
+            paste_center(im, src.rotate(angle, expand=True), (cx, cy), (size, size))
+        copy = [("没有那个必要", (66, 470)), ("台面下·报菜名", (580, 492)), ("模因污染", (666, 904))]
+    else:
+        for src, cx, cy, size, angle in [(postbox_cutout(tentacle, "#ffc857"), 250, 260, 350, -8),
+                                         (bee, 740, 240, 270, 9), (honey, 270, 760, 290, 6),
+                                         (package, 760, 740, 280, -7)]:
+            paste_center(im, src.rotate(angle, expand=True), (cx, cy), (size, size))
+        copy = [("长而无物", (74, 474)), ("bee 检测", (610, 430)), ("TEMPEST", (610, 904))]
+    d = ImageDraw.Draw(im)
+    for caption, (x, y) in copy:
+        bb = d.textbbox((0, 0), caption, font=font(36))
+        w = bb[2] - bb[0]
+        d.rectangle((x - 10, y - 7, x + w + 10, y + 48), fill="#f2f0df", outline="#050607", width=3)
+        d.text((x, y), caption, font=font(36), fill="#17191b")
+    return scanlines(im, 8, 4)
+
+
 def chiptune(path: Path, notes, bpm=96, seconds=8, noisy=False):
     """Small original 8-bit loop; no ferry music is reused on sibling sites."""
     rate = 22050
@@ -468,11 +694,11 @@ def main():
         }
         for i, (src, caption, tag) in enumerate(specs[board], 1):
             sticker(src, caption, tag, accent).save(dest / f"sticker-{i}.png", optimize=True)
-        banner(board, srcs).save(dest / "banner.webp", quality=88, method=6)
+        forum_banner(board, srcs).save(dest / "banner.webp", quality=88, method=6)
         cover(board, srcs).save(dest / "cover.png", optimize=True)
-        hero(board, srcs).save(dest / "hero.webp", quality=88, method=6)
-        shot1(board, srcs).save(dest / "shot-1.png", optimize=True)
-        shot2(board, srcs).save(dest / "shot-2.png", optimize=True)
+        forum_hero(board, srcs).save(dest / "hero.webp", quality=88, method=6)
+        meme_sheet(board, srcs).save(dest / "shot-1.png", optimize=True)
+        sticker_wall(board, srcs).save(dest / "shot-2.png", optimize=True)
         bonus1(board, srcs).save(dest / "bonus-1.webp", quality=88, method=6)
         bonus2(board, srcs).save(dest / "bonus-2.webp", quality=88, method=6)
         theme_notes = {

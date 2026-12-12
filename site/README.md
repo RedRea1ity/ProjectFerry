@@ -36,7 +36,7 @@
 | `stamp-scipnet.png`、`stamp-bzzip.png` | 「绿皮邮筒」＝ SCP 基金会中国分部站长 Areyoucrazytom（午夜红瞳）的头像，由 [RoboHash](https://robohash.org/) 生成；本页取萌娘共享 `Tentacle.jpg` | 中文 SCP 圈「瞳图」表情包本体。两张分别配「SCP，该杀」「长而无物」；bzzip 版将邮筒染成蜂蜜色，呼应 SCP-3045 蜜蜂主题与「压到空文件」 |
 | `stamp-kiseki-1.png`、`stamp-kiseki-2.png` | Falcom《轨迹》系列角色素材（`Rean_Schwarzer_SD_(Hajimari).png` 与 `Estelle_Bright_(Falcom_Academy).png`，取自 [falcom.wiki](https://falcom.wiki)） | 220×220 本地合成表情包：黎恩拔刀配「没有那个必要」（`/alison/ 轨线·黎急疯`）与艾丝蒂尔指点配「台面下·报菜名」（`/alison/ 轨线·谜语人`），非商业玩梗引用 |
 | `stamp-alison.png` | 同 `stamp-scipnet.png` 的「绿皮邮筒」瞳图，本地色相偏移成粉红「被污染」版 | `/alison/` 艾莉森线「模因污染」，与基金会两摊共用邮筒形象 |
-| `public/boards/<board>/*` | 绿邮筒原图取自萌娘共享 `Tentacle.jpg`（RoboHash 素材集，CC BY，作者 Zikri Kader 等；萌娘页面标注不可商用）；Twemoji 蜜蜂/蜂蜜/压缩包 CC BY 4.0；轨迹角色沿用上表 Falcom 素材 | `make-board-assets.py` 本地合成：每站 banner、封面、三连贴纸、hero、界面示意、设定档、彩蛋与原创 8-bit WAV。分站不再使用摆渡插画；非商业个人玩梗引用，显式署名 |
+| `public/boards/<board>/*` | 绿邮筒原图取自萌娘共享 `Tentacle.jpg`（RoboHash 素材集，CC BY，作者 Zikri Kader 等；萌娘页面标注不可商用）；Twemoji 蜜蜂/蜂蜜/压缩包 CC BY 4.0；轨迹角色沿用上表 Falcom 素材 | `make-board-assets.py` 本地合成：每站 banner、封面、三连贴纸、匿名版绿字附件、梗图板、贴纸墙、彩蛋与原创 8-bit WAV。三站 banner 使用同一版式坐标，不伪造软件界面；差异只来自 IP 角色、梗和口号。分站不再使用摆渡插画；非商业个人玩梗引用，显式署名 |
 | `stamp-ferry.png` | [Twemoji](https://github.com/twitter/twemoji) 帆船 ⛵，CC BY 4.0 | 备用，`/ferry/` 分部卡主贴图实际使用 `marsey-charon-smug.webp` |
 
 - 绿皮邮筒形象源头为 RoboHash 的机器人素材集（CC BY，作者 Zikri Kader 等）；`Tentacle.jpg` 取自萌娘共享，萌娘百科页面标注「内容不可商用」。本页为**非商业个人玩梗发布页**，仅作低分辨率引用并显式署名；**未使用**橘猫照片（权利人已声明其不适用 CC 协议）。
