@@ -13,7 +13,7 @@ const FerryCatalog = (() => {
 
   const date = t => new Date(Date.parse(t) + 8 * 3600000).toISOString().slice(0, 16).replace('T', ' ').replaceAll('-', '.');
   const size = n => `${(n / 1048576).toFixed(2)} MiB`;
-  const tagLink = t => `${repo}/releases/tag/${encodeURIComponent(t)}`;
+  const tagLink = (t, rUrl) => `${rUrl || repo}/releases/tag/${encodeURIComponent(t)}`;
   const text = s => String(s || '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
@@ -232,13 +232,21 @@ const FerryCatalog = (() => {
     ].filter(Boolean).join('');
   }
 
-  function chain(list, notes = {}, labels = {}) {
-    return list.map((r, i) => {
-      const kinds = { app: /^kiseki[-/]/i.test(r.tag) ? '轨言轨语' : '工作台', bridge: '桥接', alison: '艾莉森线', other: '其他' };
-      const desc = annotation[r.tag] || notes[r.tag]?.[0] || r.summary || '查看发行页中的文件与记录。';
+  function chain(list, notes = {}, labels = {}, opts = {}) {
+    const targetRepo = opts.repo || repo;
+    const board = opts.board || (/SCiPNET$/i.test(targetRepo) ? 'scipnet' : /alison-vs-kiseki$/i.test(targetRepo) ? 'alison' : /bzzip$/i.test(targetRepo) ? 'bzzip' : 'ferry');
+    const descs = board === 'ferry' ? annotation : {};
+    return (Array.isArray(list) ? list : []).map((r, i) => {
+      const appLabel = board === 'scipnet'
+        ? 'RAISA APK'
+        : (board === 'alison' || /^kiseki[-/]/i.test(r.tag))
+          ? '轨言轨语'
+          : board === 'bzzip' ? '源码归档' : '工作台';
+      const kinds = { app: appLabel, bridge: '桥接', alison: '艾莉森线', other: '其他' };
+      const desc = descs[r.tag] || notes[r.tag]?.[0] || r.summary || '查看发行页中的文件与记录。';
       const qual = labels && labels[r.tag] ? ` · ${labels[r.tag]}` : '';
       const warn = r.pre && (/不稳定|实验|alpha/i.test(qual) || /alpha/i.test(r.tag));
-      return `<li data-kind="${r.kind}"><span class="disc-no" aria-hidden="true">#${String(list.length - i).padStart(2, '0')}</span><div class="record"><div class="record-title"><a href="${tagLink(r.tag)}">${esc(r.tag)}</a><span class="label ${r.kind}${r.pre ? ' pre' : ''}${warn ? ' is-warn' : ''}">[${kinds[r.kind] || '其他'} · ${r.pre ? '预发布' : '正式'}${esc(qual)}]</span></div><p>${esc(desc)}</p></div><time datetime="${esc(r.at)}">${date(r.at)}</time></li>`;
+      return `<li data-kind="${esc(r.kind)}"><span class="disc-no" aria-hidden="true">#${String(list.length - i).padStart(2, '0')}</span><div class="record"><div class="record-title"><a href="${tagLink(r.tag, targetRepo)}" target="_blank" rel="noopener">${esc(r.tag)}</a><span class="label ${esc(r.kind)}${r.pre ? ' pre' : ''}${warn ? ' is-warn' : ''}">[${kinds[r.kind] || '其他'} · ${r.pre ? '预发布' : '正式'}${esc(qual)}]</span></div><p>${esc(desc)}</p></div><time datetime="${esc(r.at)}">${date(r.at)}</time></li>`;
     }).join('');
   }
 

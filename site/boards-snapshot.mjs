@@ -24,13 +24,12 @@ const ctx = { module: { exports: {} } };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'src/catalog.cjs'), 'utf8'), ctx, { filename: 'catalog.cjs' });
 const C = ctx.module.exports;
 
-// Which tag is the "desktop/app" head for each board; catalog.normalize only
-// recognises /^v?\d+\./ so prefixed tags need an explicit promotion.
-const APP_RULE = {
-  ferry: () => null,
-  scipnet: () => null,
-  alison: rows => rows.find(r => /^kiseki-v/i.test(r.tag)),
-  bzzip: () => null
+// Normalize per-board release kinds (keeps all kiseki-v* as 'app' and alison-v* as 'alison').
+const PROMOTE_KINDS = {
+  alison: rows => rows.forEach(r => {
+    if (/^kiseki-v/i.test(r.tag)) r.kind = 'app';
+    else if (/^alison-v/i.test(r.tag)) r.kind = 'alison';
+  })
 };
 
 async function readme(repoName) {
@@ -53,8 +52,8 @@ for (const key of BOARD_KEYS) {
     readme(repoName)
   ]);
   const rows = C.normalize(releases);
-  const promoted = APP_RULE[key]?.(rows);
-  if (promoted) rows.forEach(r => { r.kind = r === promoted ? 'app' : 'other'; });
+  PROMOTE_KINDS[key]?.(rows);
+  const promoted = rows.find(r => r.kind === 'app');
   const snapshot = {
     when: C.date(new Date().toISOString()).slice(0, 10),
     rows,

@@ -26,6 +26,25 @@ export const BOARD_SITES = {
         '&gt;mfw 点完检测先留原档，真炸了还能原地读档而不是在 /ferry/ 赛博哭丧'
       ]
     },
+    visuals: {
+      emotes: {
+        up: 'marsey-charon-smug.webp',
+        down: 'marsey-charon-panic.webp',
+        r1: 'marsey-charon-shill.webp',
+        r2: 'marsey-charon-panic.webp',
+        r3: 'marsey-charon-smug.webp',
+        guest: 'marsey-charon-smug.webp'
+      },
+      votes: {
+        up: { emote: 'up', label: '顶 · 已过河', base: 19 },
+        down: { emote: 'down', label: '踩 · 炸档红温', base: 4 }
+      },
+      reacts: [
+        { id: 'ticket', emote: 'r1', label: '发船票 BASED', base: 14 },
+        { id: 'panic', emote: 'r2', label: '红温了 OVER', base: 5 },
+        { id: 'smug', emote: 'r3', label: '已过河 KINO', base: 23 }
+      ]
+    },
     nav: {}
   },
 
@@ -791,5 +810,40 @@ export const BOARD_SKIN = {
     badges: ['[/bzzip/ 3045]', '[CLASS: SAFE]', '[TEMPEST]', '[ITER 10 -> 0B]', '[SOURCE ONLY]', '[HONEY POSTBOX]'],
     footerDisclaimer: 'NO WARRANTY. 与 /scipnet/ 同属 SCP 基金会宇宙；SCP-3045 原设遵循 CC BY-SA 3.0（scp-wiki.wikidot.com/scp-3045）。蜂蜜绿邮筒源自 RoboHash / 萌娘共享非商业玩梗；蜜蜂/蜂蜜/包裹图标源自 Twemoji CC BY 4.0。请勿用于重要生产文件。',
     reactPrompt: '蜂蜜绿邮筒表态'
+  }
+};
+
+export const ARCHIVE_META = {
+  ferry: {
+    chapter: '/ferry/catalog :: ARCHIVE :: BUMP LIMIT',
+    title: '历代版本黑历史 · 赛博考古档案',
+    intro: '按入库时间倒序排列（北京时间 UTC+8），黄标=早期测试随时炸膛，蓝框=MC 桥接。回报 Bug 前先核对是不是老掉牙旧版。',
+    empty: '这条线上还没有公开发行。',
+    filters: [
+      { pick: 'all', label: '[全部]' },
+      { pick: 'app', label: '[桌面本体]' },
+      { pick: 'bridge', label: '[MC 桥接]' }
+    ]
+  },
+  scipnet: {
+    chapter: BOARD_SKIN.scipnet.archiveChapter,
+    title: BOARD_SKIN.scipnet.archiveTitle,
+    intro: BOARD_SKIN.scipnet.archiveIntro,
+    empty: 'SCiPNET 仓库暂无公开发行记录。',
+    filters: null
+  },
+  alison: {
+    chapter: BOARD_SKIN.alison.archiveChapter,
+    title: BOARD_SKIN.alison.archiveTitle,
+    intro: BOARD_SKIN.alison.archiveIntro,
+    empty: '当前主线暂无公开发行物。',
+    filters: BOARD_SKIN.alison.archiveFilters
+  },
+  bzzip: {
+    chapter: BOARD_SKIN.bzzip.archiveChapter,
+    title: BOARD_SKIN.bzzip.archiveTitle,
+    intro: BOARD_SKIN.bzzip.archiveIntro,
+    empty: '遵循 SCP-3045 收容规程，本分部无二进制安装包公开发行（仅克隆仓库源码自测）。',
+    filters: null
   }
 };

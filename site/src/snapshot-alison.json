@@ -23,7 +23,7 @@
     },
     {
       "tag": "kiseki-v1.2.1",
-      "kind": "other",
+      "kind": "app",
       "at": "2026-12-12T05:44:19Z",
       "pre": false,
       "title": "轨言轨语生成器 v1.2.1 (Hotfix: 修复中转站 HTML/缺少 /v1 查模型报错)",
@@ -43,7 +43,7 @@
     },
     {
       "tag": "kiseki-v1.2.0",
-      "kind": "other",
+      "kind": "app",
       "at": "2026-12-11T13:03:20Z",
       "pre": false,
       "title": "轨言轨语生成器 v1.2.0（多厂商 AI / 查模型 / 连通与生成测试 / 三模式切换）",
@@ -63,7 +63,7 @@
     },
     {
       "tag": "kiseki-v1.1.1",
-      "kind": "other",
+      "kind": "app",
       "at": "2026-12-10T14:15:40Z",
       "pre": false,
       "title": "轨言轨语生成器 v1.1.1 (1.1-hotfix)",
@@ -83,7 +83,7 @@
     },
     {
       "tag": "alison-v1.1.1",
-      "kind": "other",
+      "kind": "alison",
       "at": "2026-12-10T14:15:13Z",
       "pre": false,
       "title": "艾莉森·埃尔卡特 v1.1.1 (1.1-hotfix)",

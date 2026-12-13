@@ -99,12 +99,33 @@
     return n;
   };
 
+  const homeBoard = document.body?.dataset?.homeBoard || 'ferry';
   const snapshotEl = $('#ferry-snapshot');
   const snapshot = snapshotEl ? JSON.parse(snapshotEl.textContent) : { when: '', rows: [], notes: {}, labels: {} };
+  const allSnapEl = $('#ferry-all-snapshots');
+  const allSnapshots = allSnapEl ? JSON.parse(allSnapEl.textContent) : { [homeBoard]: snapshot };
 
-  // --- Inlined Mascot / Emote Asset Helper ---
+  function normalizeRowsForBoard(boardKey, rows) {
+    if (!Array.isArray(rows)) return [];
+    if (boardKey !== 'alison') return rows;
+    return rows.map(r => {
+      if (/^kiseki[-/]/i.test(r.tag)) return { ...r, kind: 'app' };
+      if (/^alison[-/]/i.test(r.tag)) return { ...r, kind: 'alison' };
+      return r;
+    });
+  }
+  for (const k of Object.keys(allSnapshots)) {
+    allSnapshots[k].rows = normalizeRowsForBoard(k, allSnapshots[k].rows || []);
+  }
+
+  // --- Inlined Multi-Board Mascot / Emote Asset Helper ---
+  const REACT_PACKS = null;
+  const ARCHIVE_META = null;
   const getMarseySrc = key => document.querySelector(`img[data-marsey="${key}"]`)?.src || '';
-  const getEmoteSrc = key => document.querySelector(`img[data-emote="${key}"]`)?.src || getMarseySrc(key);
+  const getEmoteSrc = (key, boardKey = homeBoard) =>
+    document.querySelector(`img[data-emote="${boardKey}:${key}"]`)?.src ||
+    document.querySelector(`img[data-emote="${key}"]`)?.src ||
+    getMarseySrc(key);
 
   // --- Theme Switcher ---
   const THEME_COLORS = {
@@ -285,23 +306,28 @@
   function saveReacts(map) {
     try { localStorage.setItem(REACT_KEY, JSON.stringify(map)); } catch {}
   }
-  function mountReactions(container, targetId) {
+  function mountReactions(container, targetId, boardKey) {
     if (!container) return;
+    const rawBk = boardKey || container.dataset.reactBoard || homeBoard;
+    const bk = (rawBk && rawBk !== 'home' && REACT_PACKS?.[rawBk]) ? rawBk : homeBoard;
+    const pack = REACT_PACKS?.[bk] || { votes: VOTE_DEF, reacts: REACT_DEFS, hint: REACT_HINT };
+    const voteDef = pack.votes || VOTE_DEF;
+    const reactList = pack.reacts || REACT_DEFS;
     const saved = readReacts();
     const active = saved[targetId] || {};
     const frag = document.createDocumentFragment();
 
     // Upvote / Downvote pair (mutually exclusive)
-    if (VOTE_DEF && VOTE_DEF.up && VOTE_DEF.down) {
+    if (voteDef && voteDef.up && voteDef.down) {
       const pair = el('div', '', 'vote-pair');
-      const upDef = VOTE_DEF.up;
-      const downDef = VOTE_DEF.down;
+      const upDef = voteDef.up;
+      const downDef = voteDef.down;
       const mkVote = (kind, def, arrow) => {
         const activeVote = active.vote === kind;
         const btn = el('button', '', `vote-btn is-${kind}`);
         btn.type = 'button';
         btn.setAttribute('aria-pressed', String(activeVote));
-        const src = getEmoteSrc(def.emote);
+        const src = getEmoteSrc(def.emote, bk);
         if (src) {
           const img = document.createElement('img');
           img.src = src;
@@ -336,12 +362,12 @@
       frag.append(pair, el('span', '', 'react-sep'));
     }
 
-    for (const def of REACT_DEFS) {
+    for (const def of reactList) {
       const pressed = !!active[def.id];
       const pill = el('button', '', 'react-pill');
       pill.type = 'button';
       pill.setAttribute('aria-pressed', String(pressed));
-      const src = getEmoteSrc(def.emote || def.marsey);
+      const src = getEmoteSrc(def.emote || def.marsey, bk);
       if (src) {
         const img = document.createElement('img');
         img.src = src;
@@ -359,24 +385,26 @@
         saveReacts(cur);
         pill.setAttribute('aria-pressed', String(next));
         count.textContent = String(def.base + (next ? 1 : 0));
-        if (next && def.id === 'breach') window.__alisonBreach?.bump?.();
+        if (next && def.id === 'breach' && homeBoard === 'alison') window.__alisonBreach?.bump?.();
       });
       frag.append(pill);
     }
     container.replaceChildren(frag);
   }
   document.querySelectorAll('.marsey-react-bar[data-react-id]').forEach(bar => {
-    mountReactions(bar, bar.dataset.reactId);
+    mountReactions(bar, bar.dataset.reactId, bar.dataset.reactBoard);
   });
 
-  // --- Release Filter, Catalog Mode & Broadcast Ticker ---
+  // --- Multi-Project Release Archive, Filters, Catalog Mode & Broadcast Ticker ---
   let pick = 'all';
+  let archiveBoard = homeBoard;
+  const archiveFetched = Object.create(null);
   const filters = $('#filters');
   const chainEl = $('#chain');
   const viewToggle = $('#view-toggle');
 
   if (filters) {
-    filters.hidden = false;
+    filters.hidden = !filters.querySelector('button');
     filters.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (b) {
@@ -416,6 +444,90 @@
     filters?.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === pick)));
   }
 
+  function renderArchive(boardKey = archiveBoard) {
+    const snap = allSnapshots[boardKey] || { when: '', rows: [], notes: {}, labels: {} };
+    const meta = ARCHIVE_META?.[boardKey];
+    const bInfo = BOARDS[boardKey] || BOARDS[homeBoard];
+
+    document.querySelectorAll('[data-arc-board]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.arcBoard === boardKey));
+    });
+
+    if (meta) {
+      const ch = $('#archive .chapter');
+      if (ch && meta.chapter) ch.textContent = meta.chapter;
+      const tit = $('#arc-title');
+      if (tit && meta.title) tit.textContent = meta.title;
+      const intro = $('#archive-intro-text');
+      if (intro && meta.intro) intro.textContent = meta.intro;
+      const empty = $('#archive-empty');
+      if (empty && meta.empty) empty.textContent = meta.empty;
+      if (filters) {
+        if (Array.isArray(meta.filters) && meta.filters.length) {
+          const frag = document.createDocumentFragment();
+          for (const f of meta.filters) {
+            const btn = el('button', f.label);
+            btn.type = 'button';
+            btn.dataset.pick = f.pick;
+            btn.setAttribute('aria-pressed', String(f.pick === 'all'));
+            frag.append(btn);
+          }
+          filters.replaceChildren(frag);
+          filters.hidden = false;
+        } else {
+          filters.replaceChildren();
+          filters.hidden = true;
+        }
+      }
+    }
+
+    const allLink = $('#archive-all-link');
+    if (allLink && bInfo) allLink.href = `${bInfo.repo}/releases`;
+
+    pick = 'all';
+    if (chainEl) {
+      chainEl.innerHTML = FerryCatalog.chain(snap.rows || [], snap.notes || {}, snap.labels || {}, {
+        repo: bInfo.repo,
+        board: boardKey
+      });
+    }
+    filter();
+
+    const statusEl = $('#catalog-status');
+    if (statusEl) {
+      statusEl.textContent = archiveFetched[boardKey]
+        ? `${bInfo.label} 已与 GitHub 发行目录同步`
+        : `${bInfo.label} 本地快照 · ${snap.when || '—'}`;
+    }
+  }
+
+  async function setArchiveBoard(boardKey) {
+    if (!BOARDS[boardKey]) return;
+    archiveBoard = boardKey;
+    renderArchive(boardKey);
+    if (!isOnline || archiveFetched[boardKey]) return;
+    try {
+      const rs = await fetchBoardReleases(boardKey);
+      let notes = allSnapshots[boardKey]?.notes || {};
+      let labels = allSnapshots[boardKey]?.labels || {};
+      try {
+        const md = await fetchBoardReadme(boardKey);
+        notes = C.readNotes(md);
+        labels = C.readLabels(md);
+      } catch {}
+      const prevRows = allSnapshots[boardKey]?.rows || [];
+      const finalRows = (!rs.length && prevRows.length && boardKey !== 'bzzip') ? prevRows : rs;
+      allSnapshots[boardKey] = {
+        when: FerryCatalog.date(new Date().toISOString()).slice(0, 10),
+        rows: finalRows,
+        notes,
+        labels
+      };
+      archiveFetched[boardKey] = true;
+      if (archiveBoard === boardKey) renderArchive(boardKey);
+    } catch {}
+  }
+
   function syncTickerSpeed() {
     const track = $('#broadcast-track');
     if (!track) return;
@@ -431,10 +543,15 @@
     if (track) track.innerHTML = C.broadcast(rows, notes, labels);
     const headEl = $('#release-head');
     if (headEl) headEl.innerHTML = C.head(rows, labels);
-    if (chainEl) chainEl.innerHTML = C.chain(rows, notes, labels);
+    allSnapshots[homeBoard] = {
+      when: snapshot.when || FerryCatalog.date(new Date().toISOString()).slice(0, 10),
+      rows: normalizeRowsForBoard(homeBoard, rows),
+      notes,
+      labels
+    };
+    if (archiveBoard === homeBoard) renderArchive(homeBoard);
     const notesEl = $('#readme-notes');
     if (notesEl) notesEl.innerHTML = C.noteHTML(notes, rows.find(x => x.kind === 'app')?.tag);
-    filter();
     requestAnimationFrame(syncTickerSpeed);
   }
   syncTickerSpeed();
@@ -561,10 +678,10 @@
     renderUserState();
   }
 
-  function makeAvatar(user, sizeClass = '') {
+  function makeAvatar(user, sizeClass = '', boardKey = activeBoard) {
     const box = el('span', '', `avatar-box${sizeClass ? ' ' + sizeClass : ''}${user ? '' : ' avatar-guest'}`);
     if (!user) {
-      const guestMarsey = getEmoteSrc('guest') || getMarseySrc('smug');
+      const guestMarsey = getEmoteSrc('guest', boardKey) || getMarseySrc('smug');
       if (guestMarsey) {
         const img = document.createElement('img');
         img.src = guestMarsey;
@@ -597,7 +714,7 @@
 
   function makeAuthorCol(user, opts = {}) {
     const col = el('div', '', 'post-author');
-    col.append(makeAvatar(user, 'avatar-lg'));
+    col.append(makeAvatar(user, 'avatar-lg', opts.boardKey || activeBoard));
     if (user && user.login) {
       const link = el('a', user.login, 'post-author-name');
       link.href = profileUrl(user.login);
@@ -657,7 +774,8 @@
     if (!target) return;
     const col = makeAuthorCol(ghUser, {
       isMe: !!ghUser,
-      modeBadge: ghUser ? (ghUser.mode === 'token' ? '直发' : 'GitHub') : ''
+      modeBadge: ghUser ? (ghUser.mode === 'token' ? '直发' : 'GitHub') : '',
+      boardKey: activeBoard
     });
     if (!ghUser) {
       const btn = el('button', '[绑定 GitHub]', 'win-btn win-btn-sm');
@@ -673,7 +791,7 @@
     if (bar) {
       bar.replaceChildren();
       const card = el('div', '', 'bbs-user-card');
-      card.append(makeAvatar(ghUser));
+      card.append(makeAvatar(ghUser, '', activeBoard));
       const meta = el('div', '', 'bbs-user-meta');
       const ops = el('div', '', 'bbs-user-ops');
 
@@ -902,7 +1020,8 @@
   });
 
   // --- Imageboard Post Floor Builder ---
-  function buildPostRow(post, { floor, opLogin, issueUrl, onQuote, reactId }) {
+  function buildPostRow(post, { floor, opLogin, issueUrl, onQuote, reactId, boardKey }) {
+    const bk = boardKey || activeBoard;
     const u = post.user ? {
       login: String(post.user.login || 'GitHub 用户'),
       avatar_url: safeAvatarUrl(post.user.avatar_url)
@@ -913,7 +1032,7 @@
     const isMe = !!ghUser && u.login.toLowerCase() === ghUser.login.toLowerCase();
 
     const row = el('article', '', `post-row${floor === 1 ? ' post-op' : ' post-reply'}`);
-    row.append(makeAuthorCol(u, { isOwner, isOp, isMe }));
+    row.append(makeAuthorCol(u, { isOwner, isOp, isMe, boardKey: bk }));
 
     const main = el('div', '', 'post-main');
     const head = el('div', '', 'post-head');
@@ -938,7 +1057,7 @@
     main.append(head, renderFormattedBody(post.body));
     if (reactId) {
       const reactBar = el('div', '', 'marsey-react-bar');
-      mountReactions(reactBar, reactId);
+      mountReactions(reactBar, reactId, bk);
       main.append(reactBar);
     }
     row.append(main);
@@ -1006,7 +1125,8 @@
             opLogin: topic.user?.login,
             issueUrl: created.html_url || `${C.repo}/issues/${topic.number}`,
             onQuote: quoteFloor,
-            reactId: created.id ? `comment-${created.id}` : ''
+            reactId: created.id ? `comment-${created.id}` : '',
+            boardKey: activeBoard
           }));
           topic.comments = (topic.comments || 0) + 1;
           if (metaEl) metaEl.textContent = `${topic.state === 'closed' ? '[已结串]' : '[讨论中]'} · ${topic.comments} 回复`;
@@ -1054,7 +1174,8 @@
           opLogin: topic.user?.login,
           issueUrl: c.html_url || `${C.repo}/issues/${topic.number}`,
           onQuote: quoteFloor,
-          reactId: c.id ? `comment-${c.id}` : `issue-${topic.number}-f${idx + 2}`
+          reactId: c.id ? `comment-${c.id}` : `issue-${topic.number}-f${idx + 2}`,
+          boardKey: activeBoard
         }));
       });
       if (topic.comments > rows.length) {
@@ -1115,7 +1236,8 @@
           opLogin: t.user?.login,
           issueUrl: `${C.repo}/issues/${t.number}`,
           onQuote: composer.quoteFloor,
-          reactId: `issue-${t.number}`
+          reactId: `issue-${t.number}`,
+          boardKey: activeBoard
         }));
         inner.append(repliesBox);
         inner.append(composer.row);
@@ -1127,8 +1249,9 @@
         frag.append(d);
       }
       box.replaceChildren(frag);
+      const hintLabel = REACT_PACKS?.[activeBoard]?.hint || REACT_HINT;
       state.textContent = topics.length
-        ? `已同步最近更新的 ${Math.min(topics.length, 8)} 串（点开看楼层、>>引用与${REACT_HINT}）。`
+        ? `已同步最近更新的 ${Math.min(topics.length, 8)} 串（点开看楼层、>>引用与${hintLabel}）。`
         : '目前 0 帖，点上方「＋ Start a Thread / 开新串」发第一帖。';
     } catch {
       state.textContent = '读不到帖子（网络受限或接口限流）。可直接前往 GitHub Issues 查看。';
@@ -1142,17 +1265,16 @@
 
   const isOnline = /^https?:$/.test(location.protocol);
 
-  async function releases() {
+  async function fetchBoardReleases(boardKey) {
+    const api = (BOARDS[boardKey] || BOARDS[homeBoard]).api;
     const out = [];
     for (let page = 1; ; page++) {
-      const part = await req(`${FerryCatalog.api}/releases?per_page=100&page=${page}`);
+      const part = await req(`${api}/releases?per_page=100&page=${page}`);
       if (!Array.isArray(part)) throw Error('invalid');
       out.push(...part);
-      if (part.length < 100) return C.normalize(out);
+      if (part.length < 100) return normalizeRowsForBoard(boardKey, C.normalize(out));
     }
   }
-
-  const homeBoard = document.body?.dataset?.homeBoard || 'ferry';
 
   function decodeB64Utf8(b64) {
     const bin = atob(String(b64 || '').replace(/\s/g, ''));
@@ -1161,37 +1283,29 @@
     return new TextDecoder('utf-8').decode(bytes);
   }
 
-  async function fetchHomeReadme() {
-    if (homeBoard === 'ferry') {
+  async function fetchBoardReadme(boardKey) {
+    if (boardKey === 'ferry') {
       try {
         return await req('https://raw.githubusercontent.com/RedRea1ity/ProjectFerry/main/README.md', { raw: true, token: '' });
       } catch {}
     }
-    const meta = await req(`${FerryCatalog.api}/readme`, { token: '' });
+    const api = (BOARDS[boardKey] || BOARDS[homeBoard]).api;
+    const meta = await req(`${api}/readme`, { token: '' });
     if (!meta?.content) throw Error('readme unavailable');
     return decodeB64Utf8(meta.content);
   }
 
   async function refresh() {
     const [rs, ms] = await Promise.allSettled([
-      releases(),
-      fetchHomeReadme()
+      fetchBoardReleases(homeBoard),
+      fetchBoardReadme(homeBoard)
     ]);
     let rows = rs.status === 'fulfilled' ? rs.value : snapshot.rows;
-    if (homeBoard === 'alison' && Array.isArray(rows)) {
-      const lead = rows.find(x => /^kiseki-v/i.test(x.tag));
-      if (lead) rows = rows.map(x => ({ ...x, kind: x === lead ? 'app' : (/^alison-v/i.test(x.tag) ? 'alison' : x.kind) }));
-    }
     if (!rows.length && snapshot.rows.length && homeBoard !== 'bzzip') rows = snapshot.rows;
+    if (rs.status === 'fulfilled') archiveFetched[homeBoard] = true;
     const notes = ms.status === 'fulfilled' ? C.readNotes(ms.value) : snapshot.notes;
     const labels = ms.status === 'fulfilled' ? C.readLabels(ms.value) : (snapshot.labels || {});
     display(rows, notes, labels);
-    const statusEl = $('#catalog-status');
-    if (statusEl) {
-      statusEl.textContent =
-        (rs.status === 'fulfilled' ? '已与 GitHub 发行目录同步' : `发行目录暂未连通，显示 ${snapshot.when} 本地快照`) +
-        (ms.status === 'fulfilled' ? '' : '；README 使用本地摘录');
-    }
   }
 
   if (isOnline) refresh().catch(() => {
@@ -1253,6 +1367,7 @@
     activeBoard = key;
     try { localStorage.setItem(boardKey, key); } catch {}
     syncBoardChrome();
+    renderUserState();
     const note = BOARD_NOTES[key];
     if (note) showToast(note.emote || note.icon, note.text);
     forum();
@@ -1267,6 +1382,16 @@
       $('#forum')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+  document.querySelectorAll('[data-arc-board]').forEach(btn => {
+    btn.addEventListener('click', () => setArchiveBoard(btn.dataset.arcBoard));
+  });
+  document.querySelectorAll('[data-jump-archive]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setArchiveBoard(btn.dataset.jumpArchive);
+      $('#archive')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  renderArchive(homeBoard);
   syncBoardChrome();
   if (isOnline) syncBoards();
 
@@ -1366,7 +1491,7 @@
       'a', 'button', 'input', 'textarea', 'select', 'option', 'label',
       'code', 'pre', 'script', 'style', 'noscript', 'time', 'dialog',
       '.board-nav', '.actions', '.repo-actions', '.slip', '.disc-deck',
-      '.bbs-boards', '.boardbar', '.boardlinks', '.friend-links',
+      '.bbs-boards', '.archive-boards', '.boardbar', '.boardlinks', '.friend-links',
       '.archive-controls', '.sync-status', '.footlinks', '.byline',
       '.marsey-react-bar', '.marsey-strip', '#alison-breach-hud',
       '#threads summary', '.board-dir-table', '.ib-time', '.ib-postno'

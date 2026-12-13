@@ -1524,7 +1524,8 @@ footer p small {
   font: 12px/1.5 Consolas, "Microsoft YaHei", monospace;
 }
 
-.bbs-boards {
+.bbs-boards,
+.archive-boards {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -1533,6 +1534,11 @@ footer p small {
   background: var(--post-alt);
   border-bottom: 1px solid var(--post-border);
   font: 12px/1.5 Consolas, "Microsoft YaHei", monospace;
+}
+
+.archive-boards {
+  border: 1px solid var(--post-border);
+  margin-bottom: 8px;
 }
 
 .bbs-boards-label {
@@ -1560,7 +1566,8 @@ footer p small {
   font-weight: 700;
 }
 
-.bbs-boards small {
+.bbs-boards small,
+.archive-boards small {
   color: var(--muted);
 }
 

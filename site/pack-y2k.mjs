@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { BOARD_SITES, BOARD_SKIN } from './boards.mjs';
+import { BOARD_SITES, BOARD_SKIN, ARCHIVE_META } from './boards.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -70,17 +70,53 @@ export function buildPage({ snapshot, board = 'ferry' }) {
     read('src/gallery.css')
   ].join('\n').replaceAll('../public/ferry-icon.png', () => iconDataUri);
 
-  const inlineJs = `${catalogSrc}\n${read('src/depot.js')}\n${read('src/player.js')}`;
+  const allSnapshots = {};
+  const reactPacks = {};
+  const emoteItems = [];
+  for (const k of Object.keys(BOARD_SITES)) {
+    if (k === board) {
+      allSnapshots[k] = snapshot;
+    } else {
+      try {
+        allSnapshots[k] = JSON.parse(read(BOARD_SITES[k].snapshot));
+      } catch {
+        allSnapshots[k] = { when: '', rows: [], notes: {}, labels: {} };
+      }
+    }
+    const v = BOARD_SITES[k].visuals || {};
+    reactPacks[k] = {
+      votes: v.votes || null,
+      reacts: v.reacts || [],
+      hint: BOARD_SKIN[k]?.reactPrompt || '马西猫表态'
+    };
+    for (const [ek, file] of Object.entries(v.emotes || {})) {
+      emoteItems.push(`<img data-emote="${k}:${ek}" src="./${file}" width="96" height="96" alt="">`);
+      if (k === board) {
+        emoteItems.push(`<img data-emote="${ek}" src="./${file}" width="96" height="96" alt="">`);
+      }
+    }
+  }
+  if (board === 'alison') {
+    emoteItems.push('<img data-emote="acs-euclid" src="./boards/scp/acs-euclid.svg" width="38" height="38" alt="">');
+    emoteItems.push('<img data-emote="acs-keter" src="./boards/scp/acs-keter.svg" width="38" height="38" alt="">');
+  }
+  const emoteBankHtml = `<div id="emote-bank" hidden aria-hidden="true">${emoteItems.join('')}</div>`;
+
+  const inlineJs = `${catalogSrc}\n${read('src/depot.js')}`
+    .replace('const REACT_PACKS = null;', () => `const REACT_PACKS = ${JSON.stringify(reactPacks)};`)
+    .replace('const ARCHIVE_META = null;', () => `const ARCHIVE_META = ${JSON.stringify(ARCHIVE_META)};`) +
+    `\n${read('src/player.js')}`;
 
   let html = read('index.html')
     .replace('<!-- broadcast-items -->', () => C.broadcast(snapshot.rows, snapshot.notes, labels))
     .replace('<!-- release-head -->', () => C.head(snapshot.rows, labels))
-    .replace('<!-- release-chain -->', () => C.chain(snapshot.rows, snapshot.notes, labels))
+    .replace('<!-- release-chain -->', () => C.chain(snapshot.rows, snapshot.notes, labels, { repo: site.repo, board }))
     .replace('<!-- readme-notes -->', () => C.noteHTML(snapshot.notes, current?.tag))
     .replace('<!-- snapshot-date -->', () => C.esc(snapshot.when))
+    .replace('<!-- emote-bank -->', () => emoteBankHtml)
     .replace('<link rel="stylesheet" href="./src/depot.css">', () => `<style>${css}</style>`)
     .replaceAll('./ferry-icon.png', () => iconDataUri)
-    .replace('<script type="module" src="./src/depot.js"></script>', () => `<!-- ${notes} -->\n<script id="ferry-snapshot" type="application/json">${JSON.stringify(snapshot).replaceAll('<', '\\u003c')}</script>\n<script>${inlineJs}</script>`);
+    .replace('<script type="module" src="./src/depot.js"></script>', () => `<!-- ${notes} -->\n<script id="ferry-snapshot" type="application/json">${JSON.stringify(snapshot).replaceAll('<', '\\u003c')}</script>\n<script id="ferry-all-snapshots" type="application/json">${JSON.stringify(allSnapshots).replaceAll('<', '\\u003c')}</script>\n<script>${inlineJs}</script>`);
 
   if (board !== 'ferry') html = applyBoardSkin(html, site, board);
 
@@ -198,8 +234,8 @@ function applyBoardSkin(html, site, board) {
       () => `<a class="doclink" href="${site.repo}#readme"`
     )
     .replace(
-      '<a href="https://github.com/RedRea1ity/ProjectFerry/releases" target="_blank" rel="noopener">[去 GitHub Releases 看全部发版 ↗]</a>',
-      () => `<a href="${site.repo}/releases" target="_blank" rel="noopener">[去 GitHub Releases 看全部发版 ↗]</a>`
+      '<a id="archive-all-link" href="https://github.com/RedRea1ity/ProjectFerry/releases" target="_blank" rel="noopener">[去 GitHub Releases 看全部发版 ↗]</a>',
+      () => `<a id="archive-all-link" href="${site.repo}/releases" target="_blank" rel="noopener">[去 GitHub Releases 看全部发版 ↗]</a>`
     )
     .replace(
       'href="https://github.com/RedRea1ity/ProjectFerry/issues/new"',
@@ -208,7 +244,9 @@ function applyBoardSkin(html, site, board) {
     .replace(
       'href="https://github.com/RedRea1ity/ProjectFerry/issues?q=is%3Aissue"',
       () => `href="${site.repo}/issues?q=is%3Aissue"`
-    );
+    )
+    .replace('data-arc-board="ferry" aria-pressed="true"', 'data-arc-board="ferry" aria-pressed="false"')
+    .replace(`data-arc-board="${board}" aria-pressed="false"`, `data-arc-board="${board}" aria-pressed="true"`);
 
   // In #index table & #ferry-index cross-link card, point /ferry/ anchors to the main ProjectFerry Pages site.
   out = out
@@ -219,10 +257,6 @@ function applyBoardSkin(html, site, board) {
     .replace(
       '<a class="repo-dl" href="#downloads">↑ 回置顶发车串提货</a>',
       () => `<a class="repo-dl" href="${ferryUrl}#downloads" target="_blank" rel="noopener">↗ 去 /ferry/ 主站提货</a>`
-    )
-    .replace(
-      '<a class="repo-btn" href="#archive">[Catalog 档案 ↓]</a>',
-      () => `<a class="repo-btn" href="${ferryUrl}#archive" target="_blank" rel="noopener">[主站 Catalog ↗]</a>`
     );
 
   for (const [key, target] of Object.entries(site.nav)) {
@@ -243,17 +277,7 @@ function applyBoardVisuals(html, site, board) {
   const label = { scipnet: 'RAISA', alison: 'KISEKI', bzzip: 'SCP-3045' }[board];
   const keys = v.stickerKeys || ['smug', 'panic', 'shill'];
 
-  const emoteBankItems = Object.entries(v.emotes || {}).map(([k, f]) =>
-    `<img data-emote="${k}" src="./${f}" width="96" height="96" alt="">`
-  );
-  if (board === 'alison') {
-    emoteBankItems.push('<img data-emote="acs-euclid" src="./boards/scp/acs-euclid.svg" width="38" height="38" alt="">');
-    emoteBankItems.push('<img data-emote="acs-keter" src="./boards/scp/acs-keter.svg" width="38" height="38" alt="">');
-  }
-  const emoteBankHtml = `<div id="emote-bank" hidden aria-hidden="true">${emoteBankItems.join('')}</div>`;
-
   let out = html
-    .replace('<!-- emote-bank -->', () => emoteBankHtml)
     .replace(/<img id="banner-img"[^>]*>/, () =>
       `<img id="banner-img" src="./${v.banner}" width="600" height="150" alt="${site.h1} 项目 Banner">`)
     .replace(/<img draggable="false" class="cover-disc"[^>]*>/, () =>
