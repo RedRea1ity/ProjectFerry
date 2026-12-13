@@ -458,6 +458,7 @@ summary:hover {
   width: max-content;
   white-space: nowrap;
   padding: 5px 0;
+  will-change: transform;
   animation: ticker-scroll var(--ticker-dur, 32s) linear infinite;
 }
 
@@ -509,19 +510,6 @@ summary:hover {
   margin: 0 14px;
   font-size: 11px;
   font-weight: 700;
-}
-
-html:not(.fx-on) .ticker {
-  overflow-x: auto;
-}
-
-html:not(.fx-on) .ticker-track {
-  animation: none;
-  padding: 5px 10px;
-}
-
-html:not(.fx-on) .ticker-group[aria-hidden="true"] {
-  display: none;
 }
 
 @keyframes ticker-scroll {
@@ -1098,16 +1086,6 @@ footer p small {
 
 @media (prefers-reduced-motion: reduce) {
   .fx-on body::before {
-    display: none;
-  }
-  .ticker {
-    overflow-x: auto;
-  }
-  .ticker-track {
-    animation: none !important;
-    padding: 5px 10px;
-  }
-  .ticker-group[aria-hidden="true"] {
     display: none;
   }
 }

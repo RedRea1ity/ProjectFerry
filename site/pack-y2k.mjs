@@ -134,8 +134,10 @@ export function buildPage({ snapshot, board = 'ferry' }) {
 function applyBoardSkin(html, site, board) {
   const skin = BOARD_SKIN[board] || {};
   const ferryUrl = BOARD_SITES.ferry.url;
+  const blotterTag = { scipnet: '/raisa/', alison: '/alison/', bzzip: '/bzzip/' }[board] || `/${board}/`;
   let out = html
     .replace('<body id="top">', () => `<body id="top" data-home-board="${board}" data-site="${site.repo}">`)
+    .replace('■ /index/ 大字报 · BLOTTER', () => `■ ${blotterTag} 大字报 · BLOTTER`)
     .replace(/<title>.*?<\/title>/, () => `<title>${site.title}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${site.description}">`)
     .replace('<h1 id="title">/ferry/ - 摆渡计划</h1>', () => `<h1 id="title">${site.h1}</h1>`)

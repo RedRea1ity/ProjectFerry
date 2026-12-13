@@ -346,6 +346,12 @@ export const BOARD_SITES = {
         '&gt;第 1 次压还挺好用；反复迭代十次后输出「长而无物」，文件里几乎不再有数据',
         '&gt;特殊收容措施：严禁用于任何直接提及蜜蜂的媒体文件；命中 bee/honey 触发概率损坏',
         '&gt;mfw 话痨助手一边聊天一边在后台把我的论文抽干行、抽标点、压到 0 B'
+      ],
+      tickerFallback: [
+        { tag: 'SCP-3045', badge: 'SAFE / TEMPEST', text: '特殊收容措施：任何情况下不得用于任何直接提及蜜蜂的媒体文件', warn: true },
+        { tag: 'bzzip.exe', badge: '仅源码无成品', text: '基金会未配发预编译安装包，请前往仓库 clone 源码隔离测试', warn: true },
+        { tag: 'TEST LOG 3045.1', badge: '10次迭代归零', text: '第 1 次正常 · 第 5 次内容简化 · 第 10 次压到长而无物 (0 B)', warn: false },
+        { tag: '/scipnet/ 同源', badge: '基金会宇宙', text: '与 SCiPNET 同属 SCP 基金会宇宙 · 异常反馈直奔下方 Issues 匿名版', warn: false }
       ]
     },
     visuals: {

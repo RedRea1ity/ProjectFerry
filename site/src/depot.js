@@ -242,7 +242,10 @@
       sub: '>先导出 ferry_tl.tsv 把标题画面改明白，没缺字没出框再谈全篇'
     }
   ];
+  const BANNER_MS = 4500;
   let slideIdx = 0;
+  let bannerTimer = null;
+  let bannerPaused = false;
 
   function renderBanner() {
     if (!bannerBox || !bannerImg || !bannerSlide) return;
@@ -269,12 +272,27 @@
       frag.append(copy);
       bannerSlide.replaceChildren(frag);
     }
-    if (bannerHint) bannerHint.textContent = `[BANNER ${slideIdx + 1}/${SLIDES.length} · CLICK TO CYCLE]`;
+    if (bannerHint) bannerHint.textContent = `[BANNER ${slideIdx + 1}/${SLIDES.length} · AUTO · CLICK]`;
   }
+  function scheduleBanner() {
+    clearInterval(bannerTimer);
+    bannerTimer = setInterval(() => {
+      if (!bannerPaused && !document.hidden) {
+        slideIdx = (slideIdx + 1) % SLIDES.length;
+        renderBanner();
+      }
+    }, BANNER_MS);
+  }
+  bannerBox?.addEventListener('mouseenter', () => { bannerPaused = true; });
+  bannerBox?.addEventListener('mouseleave', () => { bannerPaused = false; });
+  bannerBox?.addEventListener('focusin', () => { bannerPaused = true; });
+  bannerBox?.addEventListener('focusout', () => { bannerPaused = false; });
   bannerBox?.addEventListener('click', () => {
     slideIdx = (slideIdx + 1) % SLIDES.length;
     renderBanner();
+    scheduleBanner();
   });
+  scheduleBanner();
 
   // --- Click-to-Expand Imageboard Thumbnails ---
   document.querySelectorAll('.ib-thumb[data-expandable]').forEach(fig => {
@@ -531,16 +549,32 @@
   function syncTickerSpeed() {
     const track = $('#broadcast-track');
     if (!track) return;
-    const first = track.querySelector('.ticker-group');
-    if (!first) return;
+    const groups = track.querySelectorAll('.ticker-group');
+    const first = groups[0];
+    const second = groups[1];
+    if (!first || !second) return;
+    if (!track.dataset.baseTicker) track.dataset.baseTicker = first.innerHTML;
+    const base = track.dataset.baseTicker;
+    first.innerHTML = base;
+    second.innerHTML = base;
+    const minW = (track.closest('.ticker')?.clientWidth || 900) + 64;
+    let repeats = 1;
+    while (first.getBoundingClientRect().width < minW && repeats < 4) {
+      first.insertAdjacentHTML('beforeend', base);
+      second.insertAdjacentHTML('beforeend', base);
+      repeats++;
+    }
     const w = first.getBoundingClientRect().width || 900;
-    const secs = Math.max(20, Math.min(85, Math.round(w / 52)));
+    const secs = Math.max(16, Math.min(85, Math.round(w / 55)));
     track.style.setProperty('--ticker-dur', `${secs}s`);
   }
 
   function display(rows, notes, labels = {}) {
     const track = $('#broadcast-track');
-    if (track) track.innerHTML = C.broadcast(rows, notes, labels);
+    if (track) {
+      track.innerHTML = C.broadcast(rows, notes, labels);
+      delete track.dataset.baseTicker;
+    }
     const headEl = $('#release-head');
     if (headEl) headEl.innerHTML = C.head(rows, labels);
     allSnapshots[homeBoard] = {
@@ -555,6 +589,7 @@
     requestAnimationFrame(syncTickerSpeed);
   }
   syncTickerSpeed();
+  window.addEventListener('resize', () => requestAnimationFrame(syncTickerSpeed));
 
   // --- Safe Greentext & Quotelink Body Renderer (zero innerHTML) ---
   function appendLineWithQuotes(parent, line) {
@@ -1494,6 +1529,7 @@
       '.bbs-boards', '.archive-boards', '.boardbar', '.boardlinks', '.friend-links',
       '.archive-controls', '.sync-status', '.footlinks', '.byline',
       '.marsey-react-bar', '.marsey-strip', '#alison-breach-hud',
+      '#banner-box', '.ticker',
       '#threads summary', '.board-dir-table', '.ib-time', '.ib-postno'
     ].join(', ');
 

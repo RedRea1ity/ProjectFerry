@@ -132,17 +132,22 @@ const FerryCatalog = (() => {
 
   function broadcast(list, notes = {}, labels = {}) {
     const recent = (Array.isArray(list) ? list : []).slice(0, 6);
-    if (!recent.length) {
-      return '<div class="ticker-group"><span class="ticker-item">暂无公开发行记录，请前往 GitHub Releases 查看。</span></div>';
-    }
-    const items = recent.map(r => {
-      const badge = versionBadge(r, labels);
-      const warn = /不稳定|实验|alpha/i.test(badge) || /alpha/i.test(r.tag);
-      const day = date(r.at).slice(0, 10);
-      const rawDesc = annotation[r.tag] || notes[r.tag]?.[0] || r.summary || '';
-      const shortDesc = clip(rawDesc.replace(/^⚠️?\s*(?:稳定性警示(?:[（(][^）)]*[）)])?[：:]\s*)?/, ''), 42);
-      return `<a class="ticker-item${warn ? ' is-warn' : ''}" href="${tagLink(r.tag)}"><span class="ticker-date">[${day}]</span> <b>${esc(r.tag)}</b><span class="ticker-qual">[${esc(badge)}]</span>${shortDesc ? ` &gt; ${esc(shortDesc)}` : ''}</a>`;
-    }).join('<span class="ticker-sep" aria-hidden="true">///</span>');
+    const items = recent.length
+      ? recent.map(r => {
+          const badge = versionBadge(r, labels);
+          const warn = /不稳定|实验|alpha/i.test(badge) || /alpha/i.test(r.tag);
+          const day = date(r.at).slice(0, 10);
+          const rawDesc = annotation[r.tag] || notes[r.tag]?.[0] || r.summary || '';
+          const shortDesc = clip(rawDesc.replace(/^⚠️?\s*(?:稳定性警示(?:[（(][^）)]*[）)])?[：:]\s*)?/, ''), 42);
+          return `<a class="ticker-item${warn ? ' is-warn' : ''}" href="${tagLink(r.tag)}"><span class="ticker-date">[${day}]</span> <b>${esc(r.tag)}</b><span class="ticker-qual">[${esc(badge)}]</span>${shortDesc ? ` &gt; ${esc(shortDesc)}` : ''}</a>`;
+        }).join('<span class="ticker-sep" aria-hidden="true">///</span>')
+      : ((headConfig?.tickerFallback && headConfig.tickerFallback.length)
+          ? headConfig.tickerFallback
+          : [{ tag: 'ARCHIVE', badge: '仅源码', text: '暂无公开发行记录，请前往 GitHub Releases 或下方 Issues 查看', warn: false }]
+        ).map(entry => {
+          const href = entry.href ? esc(entry.href) : `${repo}#readme`;
+          return `<a class="ticker-item${entry.warn ? ' is-warn' : ''}" href="${href}" target="_blank" rel="noopener"><b>${esc(entry.tag)}</b>${entry.badge ? `<span class="ticker-qual">[${esc(entry.badge)}]</span>` : ''}${entry.text ? ` &gt; ${esc(entry.text)}` : ''}</a>`;
+        }).join('<span class="ticker-sep" aria-hidden="true">///</span>');
 
     return `<div class="ticker-group">${items}<span class="ticker-sep" aria-hidden="true">///</span></div><div class="ticker-group" aria-hidden="true">${items}<span class="ticker-sep">///</span></div>`;
   }
