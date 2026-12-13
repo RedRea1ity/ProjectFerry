@@ -277,6 +277,9 @@ function applyBoardVisuals(html, site, board) {
   const label = { scipnet: 'RAISA', alison: 'KISEKI', bzzip: 'SCP-3045' }[board];
   const keys = v.stickerKeys || ['smug', 'panic', 'shill'];
 
+  const deckFile = v.audioFile || `theme-${board}.wav`;
+  const bonusFile = v.bonusFile || `bonus-${board}.wav`;
+  const bonusLabel = v.bonusLabel || v.audioLabel;
   let out = html
     .replace(/<img id="banner-img"[^>]*>/, () =>
       `<img id="banner-img" src="./${v.banner}" width="600" height="150" alt="${site.h1} 项目 Banner">`)
@@ -321,11 +324,11 @@ function applyBoardVisuals(html, site, board) {
     .replace('src="./bonus-phone.webp"', () => `src="./${v.bonus2}"`)
     .replace('alt="第二张表情包：戴贝雷帽的角色坐在水里举起手机，下方配着一行吐槽"', () => `alt="${site.h1} 隐藏表情包 2"`)
     .replace('<small aria-hidden="true">FERRY // BGM_BOX</small>', () => `<small aria-hidden="true">${label} // BGM_BOX</small>`)
-    .replace('<option value="./media/weather-night.mp3">The Greatest Bits — Wii Weather Forecast Channel (Night) (Instrumental)</option>', () =>
-      `<option value="./media/theme-${board}.wav">${v.audioLabel}</option>`)
-    .replace('src="./media/weather-night.mp3"', () => `src="./media/theme-${board}.wav"`)
-    .replace('<label for="bonus-audio">揽佬 SKAI ISYOURGOD · 戒色</label>', () => `<label for="bonus-audio">${v.audioLabel}</label>`)
-    .replace('src="./media/bonus-jiese.mp3"', () => `src="./media/bonus-${board}.wav"`)
+    .replace('<option value="./media/jelly-bass.mp3">FREE STUFF — JELLY BASS</option>', () =>
+      `<option value="./media/${deckFile}">${v.audioLabel}</option>`)
+    .replace('src="./media/jelly-bass.mp3"', () => `src="./media/${deckFile}"`)
+    .replace('<label for="bonus-audio">揽佬 SKAI ISYOURGOD · 戒色</label>', () => `<label for="bonus-audio">${bonusLabel}</label>`)
+    .replace('src="./media/bonus-jiese.mp3"', () => `src="./media/${bonusFile}"`)
     .replace('[SPOILER] /secret/ - 隐藏发癫彩蛋', () => `[SPOILER] /secret/ - ${site.h1.split(' - ')[0]} 隐藏彩蛋`);
 
   const devlog = {
@@ -363,16 +366,22 @@ function applyBoardVisuals(html, site, board) {
 export function writeSite(dest, page, board = 'ferry') {
   fs.mkdirSync(dest, { recursive: true });
   fs.writeFileSync(path.join(dest, 'index.html'), page);
-  fs.mkdirSync(path.join(dest, 'media'), { recursive: true });
-  if (board === 'ferry') {
-    for (const track of ['weather-night.mp3', 'bonus-jiese.mp3']) {
-      fs.copyFileSync(path.join(root, 'public', 'media', track), path.join(dest, 'media', track));
-    }
-  } else {
-    for (const stem of ['theme', 'bonus']) {
-      fs.copyFileSync(path.join(root, 'public', 'boards', board, `${stem}.wav`),
-        path.join(dest, 'media', `${stem}-${board}.wav`));
-    }
+  const mediaDir = path.join(dest, 'media');
+  fs.mkdirSync(mediaDir, { recursive: true });
+  const v = BOARD_SITES[board]?.visuals;
+  const tracks = board === 'ferry'
+    ? [['media/jelly-bass.mp3', 'jelly-bass.mp3'], ['media/bonus-jiese.mp3', 'bonus-jiese.mp3']]
+    : [
+        [v?.audioSrc || `boards/${board}/theme.wav`, v?.audioFile || `theme-${board}.wav`],
+        [v?.bonusSrc || `boards/${board}/bonus.wav`, v?.bonusFile || `bonus-${board}.wav`]
+      ];
+  const expected = new Map();
+  for (const [srcRel, outName] of tracks) expected.set(outName, srcRel);
+  for (const existing of fs.readdirSync(mediaDir)) {
+    if (!expected.has(existing)) fs.rmSync(path.join(mediaDir, existing), { force: true });
+  }
+  for (const [outName, srcRel] of expected) {
+    fs.copyFileSync(path.join(root, 'public', srcRel), path.join(mediaDir, outName));
   }
 }
 

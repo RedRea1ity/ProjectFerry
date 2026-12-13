@@ -162,7 +162,12 @@ export const BOARD_SITES = {
         { cls: 'slide-4', emote: 'r2', title: 'ROOM VAULT // 离线归档 + 进度记忆', sub: '>何等失态啊，还不把未读档案统统塞进本地 SQLite 保险库' }
       ],
       reactKey: 'scipnet-postbox-reacts-v2',
-      audioLabel: 'RAISA 终端待机电波 · 访问记录已保存',
+      audioSrc: 'media/zhongfen-song.mp3',
+      audioFile: 'zhongfen-song.mp3',
+      bonusSrc: 'media/zhongfen-song.mp3',
+      bonusFile: 'zhongfen-song.mp3',
+      audioLabel: 'Roger — 中分之歌',
+      bonusLabel: 'Roger — 中分之歌',
       discAria: 'RAISA 基金会徽记',
       discTitle: '/raisa/ · /scipnet/'
     },
@@ -294,7 +299,12 @@ export const BOARD_SITES = {
         { cls: 'slide-4', emote: 'r4', title: 'SCP-2565 BREACH // 渐进式收容失效中', sub: '>艾莉森·埃卡尔特正在同化周边正文 —— 但所有链接免疫同化' }
       ],
       reactKey: 'alison-kiseki-reacts-v2',
+      audioSrc: 'boards/alison/theme.wav',
+      audioFile: 'theme-alison.wav',
+      bonusSrc: 'boards/alison/bonus.wav',
+      bonusFile: 'bonus-alison.wav',
       audioLabel: '轨言轨语待机电波 · 台面下·报菜名 (2565-K)',
+      bonusLabel: '轨言轨语待机电波 · 台面下·报菜名 (2565-K)',
       discAria: '提妲像素图标与 AE 徽记',
       discTitle: '/alison/ · 双主线'
     },
@@ -419,7 +429,12 @@ export const BOARD_SITES = {
         { cls: 'slide-4', emote: 'r2', title: 'TEMPEST CERTIFIED // 测试后连外设销毁', sub: '>Safe 不代表不会毁掉你的毕业论文 · 仅限隔离机测试' }
       ],
       reactKey: 'bzzip-postbox-reacts-v2',
-      audioLabel: 'SCP-3045 收容机电波 · 蜂鸣与空文件',
+      audioSrc: 'media/zhongfen-song.mp3',
+      audioFile: 'zhongfen-song.mp3',
+      bonusSrc: 'media/zhongfen-song.mp3',
+      bonusFile: 'zhongfen-song.mp3',
+      audioLabel: 'Roger — 中分之歌',
+      bonusLabel: 'Roger — 中分之歌',
       discAria: 'SCP-3045 蜜蜂与基金会徽记',
       discTitle: '/bzzip/ · SCP-3045'
     },

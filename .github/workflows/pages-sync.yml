@@ -44,7 +44,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -- index.html media/weather-night.mp3 media/bonus-jiese.mp3
+          git rm -f --ignore-unmatch media/weather-night.mp3
+          git add -- index.html media/jelly-bass.mp3 media/bonus-jiese.mp3
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

@@ -811,14 +811,11 @@ def main():
         for fname, (src, bd, bg, is_near) in emote_specs.items():
             make_emote_badge(src, bd, bg, nearest=is_near).save(dest / fname, optimize=True)
 
-        theme_notes = {
-            "scipnet": [440, 523.25, 659.25, 783.99, 659.25, 523.25, 392, 523.25],
-            "alison": [293.66, 369.99, 440, 587.33, 440, 369.99, 329.63, 440],
-            "bzzip": [329.63, 311.13, 293.66, 220, 246.94, 233.08, 220, 164.81],
-        }[board]
-        bonus_notes = list(reversed(theme_notes))
-        chiptune(dest / "theme.wav", theme_notes, bpm=96 if board != "bzzip" else 72, seconds=8, noisy=board == "bzzip")
-        chiptune(dest / "bonus.wav", bonus_notes, bpm=112 if board == "alison" else 84, seconds=6, noisy=board == "bzzip")
+        if board == "alison":
+            theme_notes = [293.66, 369.99, 440, 587.33, 440, 369.99, 329.63, 440]
+            bonus_notes = list(reversed(theme_notes))
+            chiptune(dest / "theme.wav", theme_notes, bpm=96, seconds=8, noisy=False)
+            chiptune(dest / "bonus.wav", bonus_notes, bpm=112, seconds=6, noisy=False)
         print(f"{board}: assets + emotes -> {dest}")
 
 
