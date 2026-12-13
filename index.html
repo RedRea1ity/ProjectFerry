@@ -1730,6 +1730,161 @@ b.tag-both {
   .repo-sticker.sticker-meme.sticker-sub  { width: 52px; height: 52px; }
 }
 
+/* ============================================================
+   RAISA Classification Header (/scipnet/, /bzzip/) &
+   SCP-2565 Progressive Breach HUD (/alison/)
+   ============================================================ */
+.raisa-bar,
+.breach-hud {
+  width: 100%;
+  max-width: 880px;
+  margin: 4px auto 0;
+  padding: 7px 10px;
+  background: var(--well-bg);
+  border: 1px solid var(--post-border);
+  border-left: 4px solid var(--name);
+  text-align: left;
+}
+
+.raisa-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.raisa-bar.is-tempest {
+  border-left-color: var(--warn-border);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--well-bg) 0 14px,
+    var(--warn-bg) 14px 16px
+  );
+}
+
+.raisa-emblem,
+.acs-badge {
+  flex: none;
+  display: block;
+  object-fit: contain;
+  background: #e9ece6;
+  border: 1px solid var(--post-border);
+  padding: 3px;
+}
+
+.raisa-copy,
+.breach-copy {
+  flex: 1;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: 11.5px/1.4 Consolas, "Microsoft YaHei", monospace;
+}
+
+.raisa-copy strong,
+.breach-copy strong {
+  color: var(--subject);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.raisa-copy span,
+.breach-copy span {
+  color: var(--muted);
+}
+
+.raisa-copy b {
+  color: var(--greentext);
+}
+
+.breach-hud {
+  border-left-color: var(--crimson);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.breach-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.breach-pct {
+  flex: none;
+  padding: 3px 8px;
+  background: var(--lcd-bg);
+  color: var(--lcd-fg);
+  border: 1px solid var(--post-border);
+  font: 700 12px/1.2 Consolas, "Microsoft YaHei", monospace;
+}
+
+.breach-meter {
+  width: 100%;
+  height: 8px;
+  background: var(--post-bg);
+  border: 1px solid var(--post-border);
+  overflow: hidden;
+}
+
+.breach-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--name) 0%, var(--warn-border) 55%, var(--crimson) 100%);
+  transition: width 0.25s steps(5, end);
+}
+
+.breach-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.breach-controls button[aria-pressed="true"] {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #ffffff;
+}
+
+.breach-safe-tag {
+  margin-left: auto;
+  padding: 2px 6px;
+  background: var(--post-alt);
+  border: 1px dashed var(--name);
+  color: var(--name);
+  font: 700 10.5px/1.3 Consolas, "Microsoft YaHei", monospace;
+}
+
+/* Progressive visual escalation on /alison/ while links remain clear & intact */
+html[data-breach="2"] .breach-hud {
+  border-left-color: #e06c75;
+}
+html[data-breach="3"] .breach-hud,
+html[data-breach="4"] .breach-hud {
+  border-color: #ff4785;
+  border-left-width: 5px;
+}
+html[data-breach="3"] .breach-pct,
+html[data-breach="4"] .breach-pct {
+  color: #ff8fc8;
+  border-color: #ff4785;
+}
+html[data-breach="4"] body {
+  box-shadow: inset 0 0 0 3px rgba(255, 71, 133, 0.35);
+}
+html[data-breach="4"] .ib-op,
+html[data-breach="4"] .reply-card {
+  border-color: #b95384;
+}
+
+@media (max-width: 560px) {
+  .breach-safe-tag {
+    margin-left: 0;
+  }
+}
+
 [hidden] {
   display: none !important;
 }
@@ -1773,17 +1928,24 @@ b.tag-both {
   overflow-wrap: anywhere;
 }
 
-/* Marsey Reaction Pills */
+/* Vote Pair (Green Postbox / Trails) + Meme Reaction Pills */
 .marsey-react-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px 6px;
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px dashed var(--post-border);
 }
 
+.vote-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vote-btn,
 .react-pill {
   display: inline-flex;
   align-items: center;
@@ -1796,8 +1958,26 @@ b.tag-both {
   cursor: pointer;
 }
 
+.vote-btn {
+  padding: 2px 8px 2px 3px;
+  font-weight: 700;
+}
+
+.vote-btn:hover,
 .react-pill:hover {
   border-color: var(--crimson);
+}
+
+.vote-btn.is-up[aria-pressed="true"] {
+  background: var(--post-alt);
+  border-color: var(--name);
+  color: var(--name);
+}
+
+.vote-btn.is-down[aria-pressed="true"] {
+  background: var(--warn-bg);
+  border-color: var(--crimson);
+  color: var(--crimson);
 }
 
 .react-pill[aria-pressed="true"] {
@@ -1807,14 +1987,30 @@ b.tag-both {
   font-weight: 700;
 }
 
-.react-pill img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
+.vote-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  flex: none;
 }
 
+.react-pill img {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  flex: none;
+}
+
+.vote-btn b,
 .react-pill b {
   color: var(--crimson);
+}
+
+.react-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--post-border);
+  margin: 0 2px;
 }
 
 /* Release Archive ListView & Catalog Mode */
@@ -1947,6 +2143,11 @@ b.tag-both {
 .label.bridge {
   border-color: var(--link);
   color: var(--link);
+}
+
+.label.alison {
+  border-color: #b95384;
+  color: var(--crimson);
 }
 
 /* 4chan /catalog Grid Mode */
@@ -3100,7 +3301,7 @@ b.tag-both {
         <span class="nav-brackets">]</span>
         <span class="nav-umbrella">// REDREA1ITY IMAGEBOARD</span>
       </div>
-      <div class="board-sub">
+      <!-- board-sub --><div class="board-sub">
         <span class="nav-sublabel">/ferry/ 子板：</span>
         <span class="nav-brackets">[</span>
         <a href="#archive" data-board="app" title="筛选桌面本体">/l10n/</a> /
@@ -3112,7 +3313,7 @@ b.tag-both {
         <a href="#notebook" data-board="rawbin" title="原始二进制与自翻码表">/rawbin/</a> /
         <a href="#notebook" data-board="kusoge" title="奇异搞笑电波老游">/kusoge/</a>
         <span class="nav-brackets">]</span>
-      </div>
+      </div><!-- /board-sub -->
     </div>
     <div class="board-right">
       <a href="#player">[BGM]</a>
@@ -3155,14 +3356,15 @@ b.tag-both {
         <p class="board-umbrella">[GLOBAL ANNOUNCEMENT] 本站已从单板 <code>/ferry/</code> 扩建为 <strong>RedRea1ity 全体仓库综合匿名版</strong>：置顶主串仍是 <a href="#downloads">/ferry/ 摆渡计划</a>，其余三块分板在下方 <a href="#index">/index/ 自取</a>。<code>&gt;implying 发错板了？</code> 没发错，四块板共用这套 gh-pages 门牌。<span class="spoiler" tabindex="0">（域名还挂在 ProjectFerry 底下，别问，问就是白嫖 Pages）</span></p>
       </div>
 
-      <div class="chaos-stats" aria-label="站点状态梗栏">
+      <!-- board-banner-notice -->
+      <!-- chaos-stats --><div class="chaos-stats" aria-label="站点状态梗栏">
         <span>[BOARDS: 04 ACTIVE]</span>
         <span>[ENGINES: 35+ 邪典引擎]</span>
         <span>[BUILD: ALPHA/随时炸膛]</span>
         <span>[SANITY: 0%]</span>
         <span>[MOJIBAKE: CRITICAL]</span>
         <span>[JANNIES: 0 (AFK)]</span>
-      </div>
+      </div><!-- /chaos-stats -->
 
       <div class="marsey-strip" role="group" aria-label="卡戎版马西猫社区表情贴纸">
         <button type="button" class="marsey-card" data-marsey-btn="smug">
@@ -3190,12 +3392,12 @@ b.tag-both {
           <div id="broadcast-track" class="ticker-track"><div class="ticker-group"><a class="ticker-item is-warn" href="https://github.com/RedRea1ity/ProjectFerry/releases/tag/v2.0.0-alpha.6.1"><span class="ticker-date">[2026.11.28]</span> <b>v2.0.0-alpha.6.1</b><span class="ticker-qual">[补丁更新 · 早期实验测试版]</span> &gt; 新增 Leaf LVNS3 (LEAFPACK) 适配器（1997 原版《To H…</a><span class="ticker-sep" aria-hidden="true">///</span><a class="ticker-item is-warn" href="https://github.com/RedRea1ity/ProjectFerry/releases/tag/v2.0.0-alpha.6"><span class="ticker-date">[2026.11.28]</span> <b>v2.0.0-alpha.6</b><span class="ticker-qual">[早期实验测试版]</span> &gt; 新增 Adventure Game Studio (AGS)、世嘉土星 (Satu…</a><span class="ticker-sep" aria-hidden="true">///</span><a class="ticker-item is-warn" href="https://github.com/RedRea1ity/ProjectFerry/releases/tag/v2.0.0-alpha.5"><span class="ticker-date">[2026.11.21]</span> <b>v2.0.0-alpha.5</b><span class="ticker-qual">[早期实验测试版 · 比 alpha.4 更不稳定]</span> &gt; 本版为全线覆盖塞班全世代与黑莓全世代的早期实验测试版，新增 .sisx TLV/z…</a><span class="ticker-sep" aria-hidden="true">///</span><a class="ticker-item is-warn" href="https://github.com/RedRea1ity/ProjectFerry/releases/tag/v2.0.0-alpha.4"><span class="ticker-date">[2026.11.21]</span> <b>v2.0.0-alpha.4</b><span class="ticker-qual">[早期测试版]</span> &gt; Java ME / J2ME (&quot;jvav&quot; .jar / .jad)：自动识别 …</a><span class="ticker-sep" aria-hidden="true">///</span><a class="ticker-item is-warn" href="https://github.com/RedRea1ity/ProjectFerry/releases/tag/v2.0.0-alpha.3"><span class="ticker-date">[2026.11.21]</span> <b>v2.0.0-alpha.3</b><span class="ticker-qual">[早期测试版]</span> &gt; Unreal Engine 4 / 5 (unreal)：纯标准库解析并重建 .l…</a><span class="ticker-sep" aria-hidden="true">///</span><a class="ticker-item is-warn" href="https://github.com/RedRea1ity/ProjectFerry/releases/tag/v2.0.0-alpha.2"><span class="ticker-date">[2026.11.21]</span> <b>v2.0.0-alpha.2</b><span class="ticker-qual">[早期测试版]</span> &gt; 通用游戏线扩展到吉里吉里、Godot 与掌机镜像。</a><span class="ticker-sep" aria-hidden="true">///</span></div><div class="ticker-group" aria-hidden="true"><a class="ticker-item is-warn" href="https://github.com/RedRea1ity/ProjectFerry/releases/tag/v2.0.0-alpha.6.1"><span class="ticker-date">[2026.11.28]</span> <b>v2.0.0-alpha.6.1</b><span class="ticker-qual">[补丁更新 · 早期实验测试版]</span> &gt; 新增 Leaf LVNS3 (LEAFPACK) 适配器（1997 原版《To H…</a><span class="ticker-sep" aria-hidden="true">///</span><a class="ticker-item is-warn" href="https://github.com/RedRea1ity/ProjectFerry/releases/tag/v2.0.0-alpha.6"><span class="ticker-date">[2026.11.28]</span> <b>v2.0.0-alpha.6</b><span class="ticker-qual">[早期实验测试版]</span> &gt; 新增 Adventure Game Studio (AGS)、世嘉土星 (Satu…</a><span class="ticker-sep" aria-hidden="true">///</span><a class="ticker-item is-warn" href="https://github.com/RedRea1ity/ProjectFerry/releases/tag/v2.0.0-alpha.5"><span class="ticker-date">[2026.11.21]</span> <b>v2.0.0-alpha.5</b><span class="ticker-qual">[早期实验测试版 · 比 alpha.4 更不稳定]</span> &gt; 本版为全线覆盖塞班全世代与黑莓全世代的早期实验测试版，新增 .sisx TLV/z…</a><span class="ticker-sep" aria-hidden="true">///</span><a class="ticker-item is-warn" href="https://github.com/RedRea1ity/ProjectFerry/releases/tag/v2.0.0-alpha.4"><span class="ticker-date">[2026.11.21]</span> <b>v2.0.0-alpha.4</b><span class="ticker-qual">[早期测试版]</span> &gt; Java ME / J2ME (&quot;jvav&quot; .jar / .jad)：自动识别 …</a><span class="ticker-sep" aria-hidden="true">///</span><a class="ticker-item is-warn" href="https://github.com/RedRea1ity/ProjectFerry/releases/tag/v2.0.0-alpha.3"><span class="ticker-date">[2026.11.21]</span> <b>v2.0.0-alpha.3</b><span class="ticker-qual">[早期测试版]</span> &gt; Unreal Engine 4 / 5 (unreal)：纯标准库解析并重建 .l…</a><span class="ticker-sep" aria-hidden="true">///</span><a class="ticker-item is-warn" href="https://github.com/RedRea1ity/ProjectFerry/releases/tag/v2.0.0-alpha.2"><span class="ticker-date">[2026.11.21]</span> <b>v2.0.0-alpha.2</b><span class="ticker-qual">[早期测试版]</span> &gt; 通用游戏线扩展到吉里吉里、Godot 与掌机镜像。</a><span class="ticker-sep">///</span></div></div>
         </div>
       </div>
-      <div class="board-rules">
+      <!-- board-rules --><div class="board-rules">
         <p class="rule-alert">[!] <strong>Rule 1 (No Warranty)</strong>：本站无后台、无审核、无免责，纯静态直连 GitHub Releases &amp; Issues；Alpha 版主打「能跑就行，炸了随缘」，不备份原档直接写回炸了的 <span class="spoiler" tabindex="0">别发帖哭丧，Anons 只会给你刷 Sage，卡戎不负责捞人</span>。</p>
         <p class="rule-warn">[!] <strong>Rule 2 (Lurk Moar)</strong>：别把 API 密钥、<code>ferry_config.json</code> 或整部商业生肉贴进公共揭示板（贴了直接全网公用）；报错请甩版本号 + 引擎 + 脱敏报告，<span class="spoiler" tabindex="0">只发一句「打不开救命」的直接喂马西猫</span>。</p>
         <p class="rule-info">[i] <strong>Rule 3 (Multi-Board)</strong>：<code>/index/</code> 是全分部目录，<code>/ferry/</code> 仍置顶；楼下匿名版可随时切分部写进对应仓库 Issues，<span class="spoiler" tabindex="0">切板不清 Tripcode，别拿换板当换马甲 (no samefagging)</span>。</p>
         <p id="board-toast" class="board-toast" role="status" aria-live="polite">&gt;be me，2026 年还在硬啃 1997 年无汉化电波老游 (ﾟ∀。) 点上面三只卡戎马西猫或板块简称听发癫播报。</p>
-      </div>
+      </div><!-- /board-rules -->
     </section>
 
     <section class="disc-deck" aria-labelledby="deck-title" id="player">
@@ -3268,7 +3470,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
         <div class="op-replies">
           <article class="ib-reply" id="guide" aria-labelledby="readme">
-            <div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
+            <!-- reply-guide --><div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
                 <strong class="ib-subject">防炸必看 / READ THIS OR GET FILTERED</strong>
@@ -3299,7 +3501,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                   </div>
                 </li>
               </ol>
-            </div>
+            </div><!-- /reply-guide -->
           </article>
 
           <article class="ib-reply" id="notebook" aria-labelledby="dev-title">
@@ -3341,7 +3543,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                 <p class="greentext">&gt;使命：超度一万个想打游戏却卡死在生肉门槛的倒霉蛋过河看懂剧情 <span class="spoiler" tabindex="0">（谁再敢不备份直接原盘写回，卡戎就拿手里那根木桨敲谁天灵盖）</span></p>
               </aside>
               <p class="notebook-copy">本质是个非科班人员拿 AI 硬搓出来的工具：本来只想给 MC 整合包补中文，后来想起盘里躺着一万个没人碰的奇异搞笑老游戏，干脆把吉里吉里、RPG Maker、Godot、Leaf LVNS3、PC-98 磁盘、土星/PS1/PS2 光盘以至 <code>jvav</code> 功能机、塞班、黑莓一股脑全塞进来了。注：塞班黑莓安卓指的是桌面端能拆这些镜像包，不是叫你在诺基亚 N95 上装本软件。</p>
-              <p class="greentext">&gt;顺带一提，这页本来上课水作业就想走 4chan 超——级混乱风，中间生出多余感情改了 Win9x，现在兜兜转转终于还是发配回地下匿名版了。we are so back.</p>
+              <!-- notebook-meta --><p class="greentext">&gt;顺带一提，这页本来上课水作业就想走 4chan 超——级混乱风，中间生出多余感情改了 Win9x，现在兜兜转转终于还是发配回地下匿名版了。we are so back.</p><!-- /notebook-meta -->
               <details class="excerpt">
                 <summary>[展开 README 碎碎念摘录]</summary>
                 <div id="readme-notes"><ul><li>新增 Leaf LVNS3 (LEAFPACK) 适配器（1997 原版《To Heart》等）：支持直接流式读取 Alcohol 120% .mdf/.mds / .iso 光盘镜像（跳过 CD-DA 音轨）及本地安装目录，自动反推 11 字节密钥与 Leaf LZSS 压缩重建，保护 {LV_FN} / {LV_LN} 主角名占位符，并自动将简体中文新字通过 Windows GDI 渲染成 24×24 点阵写回 KNJ_ALL.KNJ 字库。</li><li>修复大体积光盘镜像卡死/爆内存隐患：拦截单文件 &gt;64 MB 或光盘镜像后缀误入 rawbin 二进制盲扫，并将 7 个适配器 probe() 的整文件切片读改为只读文件头字节。</li></ul></div>
@@ -3351,7 +3553,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
           </article>
 
           <article class="ib-reply" aria-label="全平台黑名单点名">
-            <div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
+            <!-- reply-rollcall --><div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
                 <strong class="ib-subject">目前已塞进去的奇怪格式清单 / ROLL CALL</strong>
@@ -3367,7 +3569,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 <span class="greentext">&gt;Unity / UE4-5 / Godot / KRKR / Ren'Py / RPGMaker / AGS / Flash / Ink</span>
 <span class="greentext">&gt;Minecraft 1.20.1 Forge 资源包 + 零 Mixin 桥接</span>
 <span class="spoiler" tabindex="0">作者放假回家翻老硬盘库存，保不齐哪天半夜又往里塞十个冷门平台</span></p>
-            </div>
+            </div><!-- /reply-rollcall -->
           </article>
         </div>
       </section>
@@ -3513,6 +3715,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                   <a class="repo-btn" href="https://github.com/RedRea1ity/SCiPNET#readme" target="_blank" rel="noopener">[Dossier ↗]</a>
                 </div>
                 <p class="repo-note">正文与徽记遵循 CC BY-SA 3.0；<span class="spoiler" tabindex="0">别来函索要 Keter 级档案，O5 没批，访问记录已保存 [数据删除]</span></p>
+                <div class="marsey-react-bar" data-react-id="repo-scipnet" aria-label="帖子顶踩与表情回应"></div>
               </div>
             </div>
           </article>
@@ -3550,10 +3753,10 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                   <li><b class="tag-both">双线</b> 独立分支与 <code>alison-v*</code> / <code>kiseki-v*</code> Release 前缀互不串台，允许群聊双开互殴；PC 双开热键刻意错开</li>
                   <li><b class="tag-alison">艾线</b> SCP-2565 自动提喻语义学异常，3 档收容等级 + 浓度滑块 + 同词必传染 + 试毒沙盒，保留 <code>[表情]</code> / URL / @提及骨架</li>
                 </ul>
-                <p class="repo-latest" data-latest="alison-vs-kiseki" data-prefixes="alison-v,kiseki-v">最新发版 kiseki-v1.2.1 / alison-v1.1.1</p>
+                <p class="repo-latest" data-latest="alison-vs-kiseki" data-prefixes="alison-v,kiseki-v">最新发版 kiseki-v1.3.0 / alison-v1.1.1</p>
                 <div class="repo-actions">
-                  <a class="repo-dl" data-release="alison-vs-kiseki" data-prefix="kiseki-v" data-asset=".exe" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases/download/kiseki-v1.2.1/kiseki-lang-windows-v1.2.1.exe">↓ 领收容物 kiseki-v1.2.1 · Windows EXE (74.42 MiB)</a>
-                  <a class="repo-dl" data-release="alison-vs-kiseki" data-prefix="kiseki-v" data-asset=".apk" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases/download/kiseki-v1.2.1/kiseki-lang-v1.2.1.apk">↓ 领收容物 kiseki-v1.2.1 · APK (0.24 MiB)</a>
+                  <a class="repo-dl" data-release="alison-vs-kiseki" data-prefix="kiseki-v" data-asset=".exe" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases/download/kiseki-v1.3.0/kiseki-lang-windows-v1.3.0.exe">↓ 领收容物 kiseki-v1.3.0 · Windows EXE (74.44 MiB)</a>
+                  <a class="repo-dl" data-release="alison-vs-kiseki" data-prefix="kiseki-v" data-asset=".apk" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases/download/kiseki-v1.3.0/kiseki-lang-v1.3.0.apk">↓ 领收容物 kiseki-v1.3.0 · APK (0.25 MiB)</a>
                   <a class="repo-dl" data-release="alison-vs-kiseki" data-prefix="alison-v" data-asset=".apk" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases/download/alison-v1.1.1/alison-eckhart-v1.1.1.apk">↓ 领收容物 alison-v1.1.1 · APK (0.25 MiB)</a>
                   <button type="button" class="repo-btn" data-jump-board="alison">[进入 /alison/ 匿名版 ↓]</button>
                   <a class="repo-btn" href="https://redrea1ity.github.io/alison-vs-kiseki/" target="_blank" rel="noopener">[发布页 ↗]</a>
@@ -3561,6 +3764,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                   <a class="repo-btn" href="https://github.com/RedRea1ity/alison-vs-kiseki" target="_blank" rel="noopener">[Repo ↗]</a>
                 </div>
                 <p class="repo-note">项目编号 SCP-2565-CN-KISEKI，等级 Euclid → <strong>Keter</strong>；特殊收容措施 <span class="spoiler" tabindex="0">没有那个必要，看来演员们都到齐了呢</span>。轨言轨语规则改编自 Vincent-the-gamer/skills（Apache-2.0），SCP-2565 概念 CC BY-SA 3.0。</p>
+                <div class="marsey-react-bar" data-react-id="repo-alison" aria-label="帖子顶踩与表情回应"></div>
               </div>
             </div>
           </article>
@@ -3603,6 +3807,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                   <a class="repo-btn" href="https://scp-wiki.wikidot.com/scp-3045" target="_blank" rel="noopener">[SCP-3045 原档 ↗]</a>
                 </div>
                 <p class="repo-note">[!] 异常触发会<strong>真的破坏文件内容</strong>，别拿毕业论文试水；<span class="spoiler" tabindex="0">整蛊结束记得告诉对方真相，并把「实验性压缩算法」关掉</span>。本分部与 <code>/scipnet/</code> 同属基金会宇宙。</p>
+                <div class="marsey-react-bar" data-react-id="repo-bzzip" aria-label="帖子顶踩与表情回应"></div>
               </div>
             </div>
           </article>
@@ -3615,19 +3820,19 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
       <!-- Release Archive & Catalog -->
       <section class="band archive" id="archive" aria-labelledby="arc-title">
-        <div class="section-bar">
+        <!-- archive-head --><div class="section-bar">
           <span class="chapter">/ferry/catalog :: ARCHIVE :: BUMP LIMIT</span>
           <h2 id="arc-title">历代版本黑历史 · 赛博考古档案</h2>
           <div class="dashes"></div>
-        </div>
+        </div><!-- /archive-head -->
         <div class="archive-intro">
-          <p>按入库时间倒序排列（北京时间 UTC+8），黄标=早期测试随时炸膛，蓝框=MC 桥接。回报 Bug 前先核对是不是老掉牙旧版。</p>
+          <!-- archive-intro --><p>按入库时间倒序排列（北京时间 UTC+8），黄标=早期测试随时炸膛，蓝框=MC 桥接。回报 Bug 前先核对是不是老掉牙旧版。</p><!-- /archive-intro -->
           <div class="archive-controls">
-            <div id="filters" class="filters" hidden role="group" aria-label="筛选版本">
+            <!-- archive-filters --><div id="filters" class="filters" hidden role="group" aria-label="筛选版本">
               <button type="button" data-pick="all" aria-pressed="true">[全部]</button>
               <button type="button" data-pick="app" aria-pressed="false">[桌面本体]</button>
               <button type="button" data-pick="bridge" aria-pressed="false">[MC 桥接]</button>
-            </div>
+            </div><!-- /archive-filters -->
             <button type="button" id="view-toggle" class="ib-btn" aria-pressed="false">[切换图录 /catalog]</button>
           </div>
         </div>
@@ -3636,7 +3841,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
           <p id="archive-empty" hidden>这条线上还没有公开发行。</p>
         </div>
         <p class="sync-status">
-          <span id="catalog-status" role="status">本地快照 · 2026.12.12</span> ·
+          <span id="catalog-status" role="status">本地快照 · 2026.12.13</span> ·
           <a href="https://github.com/RedRea1ity/ProjectFerry/releases" target="_blank" rel="noopener">[去 GitHub Releases 看全部发版 ↗]</a>
         </p>
       </section>
@@ -3732,20 +3937,20 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
     <footer>
       <div class="status-cell status-brand">
-        <div class="banner88" aria-hidden="true"><span>/i/</span><b>综合发布所<small>4CH·8CH</small></b></div>
+        <!-- footer-banner88 --><div class="banner88" aria-hidden="true"><span>/i/</span><b>综合发布所<small>4CH·8CH</small></b></div><!-- /footer-banner88 -->
         <p>
           <strong>/index/ · RedRea1ity 地下综合发布所（主推 /ferry/ 摆渡计划）</strong><br>
-          <small>NO WARRANTY. 动手前先备份原档，炸档卡戎只负责递单程船票。各自商标与正文归各自权利人；SCP 基金会相关概念 CC BY-SA 3.0；轨言轨语规则 Apache-2.0；分部梗图贴纸仅作非商业玩梗引用（轨迹角色立绘源自 Falcom / falcom.wiki，绿皮邮筒源自 RoboHash / 萌娘共享，其余图标源自 Twemoji CC BY 4.0）。</small>
+          <!-- footer-disclaimer --><small>NO WARRANTY. 动手前先备份原档，炸档卡戎只负责递单程船票。各自商标与正文归各自权利人；SCP 基金会相关概念 CC BY-SA 3.0；轨言轨语规则 Apache-2.0；分部梗图贴纸仅作非商业玩梗引用（轨迹角色立绘源自 Falcom / falcom.wiki，绿皮邮筒源自 RoboHash / 萌娘共享，其余图标源自 Twemoji CC BY 4.0）。</small><!-- /footer-disclaimer -->
         </p>
       </div>
-      <div class="status-cell micro-badges" aria-hidden="true">
+      <!-- footer-badges --><div class="status-cell micro-badges" aria-hidden="true">
         <span>[/f/ FERRY STICKY]</span>
         <span>[/scipnet/ RAISA]</span>
         <span>[SCP-3045 SAFE]</span>
         <span>[SCP-2565 KETER]</span>
         <span>[35+ ENGINES]</span>
         <span>[MARSEY POWERED]</span>
-      </div>
+      </div><!-- /footer-badges -->
       <div class="status-cell status-counter" id="visit-counter" aria-live="polite" title="本站访客人数与总访问量统计">
         <span class="hit-item">LURKERS/UV <b id="visit-uv" class="hit-lcd">------</b></span>
         <span class="hit-sep" aria-hidden="true">/</span>
@@ -3830,9 +4035,10 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
         <p id="gh-dlg-status" class="dlg-status" role="status"></p>
       </div>
     </dialog>
+  <!-- emote-bank -->
   </div>
   <!-- ProjectFerry banner/workbench/Charon-Marsey art: Copyright (c) 2026 摆渡计划 / ProjectFerry contributors.
-Board stickers: Trails character portraits (Rean/Estelle, Falcom / falcom.wiki) re-captioned as non-commercial parody memes; green postbox robot (Areyoucrazytom's avatar via RoboHash / moegirl Tentacle.jpg); Twemoji glyphs (CC BY 4.0, twitter/twemoji). All rights remain with their respective owners. SCP Foundation, SCP-2565 (Alison Eckhart) and SCP-3045 concepts are CC BY-SA 3.0 (scp-wiki.wikidot.com); kiseki-lang rules are Apache-2.0 (Vincent-the-gamer/skills). All four repositories belong to RedRea1ity.
+Board art & emotes: SCP Foundation logo, RAISA emblem & ACS class badges (CC BY-SA 3.0, scp-wiki.wikidot.com); Trails character portraits (Rean/Estelle/Tita, Falcom / falcom.wiki) re-captioned as non-commercial parody memes; green postbox robot (Areyoucrazytom's avatar via RoboHash / moegirl Tentacle.jpg); Twemoji glyphs (CC BY 4.0, twitter/twemoji). All rights remain with their respective owners. SCP-2565 (Alison Eckhart) & SCP-3045 concepts are CC BY-SA 3.0; kiseki-lang rules are Apache-2.0 (Vincent-the-gamer/skills). All four repositories belong to RedRea1ity.
 MIT License
 
 Copyright (c) 2026 摆渡计划 / ProjectFerry contributors
@@ -3856,7 +4062,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 No third-party runtime, typeface or tracking script is fetched. -->
-<script id="ferry-snapshot" type="application/json">{"when":"2026.12.12","rows":[{"tag":"v2.0.0-alpha.6.1","kind":"app","at":"2026-11-28T12:27:32Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":14960971,"sha":"a4aa26846fc053c6fa555cae7549b82cd82b3c788e8eaa4ec00586baf4988da9"}],"summary":""},{"tag":"v2.0.0-alpha.6","kind":"app","at":"2026-11-28T11:36:48Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":14917368,"sha":"2422d22979aecffb205e6d34aec7748655876d86203698b6a428bd1b99bbc695"}],"summary":""},{"tag":"v2.0.0-alpha.5","kind":"app","at":"2026-11-21T13:00:10Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":13715656,"sha":"51760ed203a233f4d186fbaffa3ff45beed3f6c28d85df490251e454e2069136"}],"summary":""},{"tag":"v2.0.0-alpha.4","kind":"app","at":"2026-11-21T12:03:23Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":13695713,"sha":"bfc13e04ec3ddf532769387a679485a23aaefe9779c622e58a47d55b96917028"}],"summary":""},{"tag":"v2.0.0-alpha.3","kind":"app","at":"2026-11-21T11:35:16Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":13648395,"sha":"51a9b20b620182501f1f753b4391e81668a69e7d4db40d63a4beaf09b7e4962e"}],"summary":""},{"tag":"v2.0.0-alpha.2","kind":"app","at":"2026-11-21T11:08:11Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":13585338,"sha":"1909e4961319e71f3dc2c4b81be5bcd62f3d838a35b17871cca4034e6fa2eef0"}],"summary":""},{"tag":"v2.0.0-alpha.1","kind":"app","at":"2026-11-21T09:16:37Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":13477567,"sha":"075a1bfa099e2e5d44af7a890141905c1ee5acb93d8178491f55adbaee6677a6"}],"summary":""},{"tag":"v1.9.0-beta","kind":"app","at":"2026-10-12T08:25:55Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":12987015,"sha":"00a30b0e6ff4743b997470b8cbd8d9ffffbcabb64c52ec80e7dd526f9fcb5eb5"}],"summary":""},{"tag":"v1.8.2","kind":"app","at":"2026-10-03T17:25:04Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12827957,"sha":"5ae069f6395d48a2314eb8f8855511fba0c4263d1fd69bda5caab5215791219b"}],"summary":""},{"tag":"v1.7.1","kind":"app","at":"2026-10-02T16:37:28Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12823953,"sha":"cd3d26fcd1fc02373eb6a5d4253c9b2f84039ed9a4d8f8e977a655d010a55515"}],"summary":""},{"tag":"bridge-v1.0.0","kind":"bridge","at":"2026-10-01T16:42:01Z","pre":false,"title":"","assets":[{"name":"ferrybridge-1.0.0.jar","size":8173,"sha":"35633704e9a99ef211e15eb9803d9c400d57844d09552ecaad6cb8483b495850"}],"summary":""},{"tag":"v1.7.0","kind":"app","at":"2026-10-01T16:30:51Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12820976,"sha":"173140bbe7372607d21b67ba93679135b4ce631b525b62a0ad70db10e5f614d8"}],"summary":""},{"tag":"v1.6.2","kind":"app","at":"2026-10-01T16:09:28Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12819770,"sha":"73a89a7b500048aa0557d33f4f5947847c11c031be0c440694855380a7adf7a5"}],"summary":""},{"tag":"v1.6.1","kind":"app","at":"2026-10-01T13:08:59Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12818627,"sha":"b931579794c8e99e472ff3939e820237ff0e209c5d9ddd327893086f7c36df3f"}],"summary":""},{"tag":"v1.6.0","kind":"app","at":"2026-10-01T13:00:28Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12816313,"sha":"e8d5f4884a8c03b2cc65cea6e807d59f11d8586f4f4b2d07c47094fcda8f1b99"}],"summary":""},{"tag":"v1.5.0","kind":"app","at":"2026-10-01T05:42:34Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12803552,"sha":"bb0b48dadfab6a19f0fada47b73dc26d41e755dc5b1fefe109e8e565fbd4b91e"}],"summary":""}],"notes":{"v2.0.0-alpha.6.1":["新增 Leaf LVNS3 (LEAFPACK) 适配器（1997 原版《To Heart》等）：支持直接流式读取 Alcohol 120% .mdf/.mds / .iso 光盘镜像（跳过 CD-DA 音轨）及本地安装目录，自动反推 11 字节密钥与 Leaf LZSS 压缩重建，保护 {LV_FN} / {LV_LN} 主角名占位符，并自动将简体中文新字通过 Windows GDI 渲染成 24×24 点阵写回 KNJ_ALL.KNJ 字库。","修复大体积光盘镜像卡死/爆内存隐患：拦截单文件 >64 MB 或光盘镜像后缀误入 rawbin 二进制盲扫，并将 7 个适配器 probe() 的整文件切片读改为只读文件头字节。"],"v2.0.0-alpha.6":["新增 Adventure Game Studio (AGS)、世嘉土星 (Saturn)、N64、PS1 / PS2 适配器：支持 AGS .tra 译文包无损重建（含 UTF-8 扩展块、外置中文字体覆盖与 ags36 运行时按需下载），土星/PS1/PS2 光盘 .chd（按需 chdman）与 MODE1/MODE2 EDC/ECC 扇区回写，以及 N64 .z64/.v64/.n64/.zip 的 CIC 硬件 CRC 重算。","新增通用 Thingy .tbl 自定义码表与相对搜索：覆盖原始二进制与土星/N64/PS1/PS2/PSV/PSP/NDS 等多款复古主机，方便应对非标准字库排序的日文老游戏。","工作台与翻译管线升级：提取文本改走后台线程并联动进度条、按 ROM 隔离 ferry_tl 译文表，新增世界书预分析、纯净补丁包导出、中文字体回退、翻译记忆与 Batch API / Token 压缩优化。"],"v2.0.0-alpha.5":["⚠️ 稳定性警示（比 v2.0.0-alpha.4 更不稳定）：本版为全线覆盖塞班全世代与黑莓全世代的早期实验测试版，新增 .sisx TLV/zlib 重压缩、Qt .qm 重建与黑莓 .cod/.jad/.bar 协议回写未经大规模实机验证，稳定性低于 v2.0.0-alpha.4，仅供尝鲜测试与提交反馈；处理原游戏文件前请务必备份，求稳请优先使用正式版或 v2.0.0-alpha.4。","内置 Symbian 9+ .sisx (0x10201A7A) 的 TLV SISCompressed (0x0018) zlib 数据流自动解包与重压缩，无需外部 SISContents 或 unsis 即可直接深入 .sisx 压缩块内部抽取并回写 .cn.sisx；","新增塞班^3 / 安娜 / 贝拉（以及 PC Qt 游戏）通用的 Qt .qm 编译语言包（魔数 3C B8 64 18...）解析器与 UTF-16BE 任意长度重建器，以及 Qt Quick .qml (qsTr(...)) 抽取与回写。"],"v2.0.0-alpha.4":["Java ME / J2ME (\"jvav\" .jar / .jad)：自动识别 MIDlet- 清单，纯标准库解析并任意长度重建 .class (0xCAFEBABE) 的 CONSTANT_Utf8 常量池，产出 .cn.jar 并自动同步修正 .cn.jad 的 MIDlet-Jar-Size。","塞班 Symbian OS (symbian)：支持 S60v1/v2/v3/v5 / UIQ / N-Gage 的 .sis / .sisx、.rsc / .r01..r99 编译资源文件以及 EPOC E32Image (.app) 可执行程序。","Adobe / Macromedia Flash (flash)：支持 FWS、CWS (zlib) .swf 以及尾部带 0xFA123456 封尾的 Flash Projector .exe，直接重建 AS1/AS2 ActionConstantPool (0x88) 与 AS3 AVM2 DoABC 字符串常量池，支持任意长度 UTF-8 中文。"],"v2.0.0-alpha.3":["Unreal Engine 4 / 5 (unreal)：纯标准库解析并重建 .locres（Legacy v0 与 Optimized v1/v2/v3），以 FString UTF-16LE 宽字符无损重建任意长度中文字符串池。","欧美独立叙事引擎集群 (narrative)：原生支持 Inkle's Ink (.ink.json)、Yarn Spinner (.yarn)、Twine 互动小说 (.html)、Godot Dialogic (.dtl) 与 Adventure Game Studio (.trs)。","LÖVE / Love2D (love2d)：支持 .love 归档、融合 zip-in-exe 与散装 main.lua 的 Lua 字面量智能抽取与回写。"],"v2.0.0-alpha.2":["Kirikiri 2 / Z（吉里吉里）：纯标准库解析并重建 .xp3 归档，剧本统一以 UTF-16LE with BOM 写出 patch.xp3，免转区、免 DLL 代理直出简体中文。","Electron app.asar 容器：实现 Chromium Pickle 头解析与 SHA-256 完整性重算，现代打包进 resources/app.asar 的 TyranoBuilder 与 Web 独立游戏开箱即用。","RPG Maker 2000 / 2003：实现 LCF BER 变长块隔离，只抽 .ldb 玩家可见块与 .lmu 事件块（81），彻底隔离地图图块矩阵与内部变量名。"],"v2.0.0-alpha.1":["双轨工作台重构：正式拆分 ferrycore/（MC 模组线）与 ferrygame/（通用游戏线），重构 ProjectFerry.pyw 界面为双轨工作台。","NEC PC-98 磁盘镜像（.hdi / .fdi / .nhd）全自动汉化闭环：纯标准库解析 FAT12/16 镜像，内置 524,350 字节 anex86.bmp 字库底板，实现 JIS 第二水准字模欺骗与 16 位汇编 LODSW 双字节偶对齐，并在实机模拟器跑通《上九一色村物语》。","未知引擎裸二进制适配器（rawbin）与字节侦查台（recon）：支持 Shift-JIS 长度前缀感知扫描、定长补齐原位覆写、香农熵分析与 PE 导入表替身 DLL 侦查。"],"v1.9.0-beta":["桥去 Mixin（L1）：聊天栏从 ChatComponentMixin 改为 Forge 官方事件 ClientChatReceivedEvent，并拆掉整套 Mixin / refmap / SRG 混淆映射构建链。桥现零 Mixin，bridge/build.gradle 从 290 行降至 90 行，jar 内不再有 mixins.json / refmap。⚠ 该改动尚未实机验证，故为预发布。唯一缺口：别的模组在客户端进程直接向聊天栏塞字（不经网络包）的消息收不到，不为它回退 Mixin。","自研摆渡桥（旧 Mixin 版）实机验证：聊天栏 + 物品 tooltip 两条路径都能替换（实测「已替换 4600+ 次」）。","大批量翻译打通，主流程改为「进游戏之前全在摆渡里做完」：扒 jar class 常量池扫出硬编码 / tooltip / 聊天栏文本 → AI 翻译 → 译完自动把映射写进游戏目录。游戏内采集降级为「开发者补漏」。"],"v1.8.6":["摆渡让位可被看见 —— 汉化组补译文时状态栏播报撤回了 N 条；退场记录写入包内 AI_TRANSLATION_NOTICE.txt（带时间戳，留最近 20 条）；撤空则删包。"],"v1.8.5":["桥接规则改用直填 translation（A/B 实测 1.2.0 仅此路可用）；规则三层加固。"],"v1.8.4":["导出双格式，LiteralBridge 规则加 tooltip 兜底映射。"],"v1.8.3":["修复「翻译选中模组」被放大成翻译全部。"],"v1.8.2":["修复启动即崩（引用了不存在的实例属性）。"],"v1.8.1":["翻译目标动态纳入硬编码候选；刷新实例保持选择。"],"v1.8.0":["桥接改投 LiteralBridge 格式；硬编码检测返回全量候选；自研桥冻结为兜底；导出过滤过短规则。"],"v1.7.2":["「翻译硬编码文本」开关挪到常驻设置行。"],"v1.7.1":["硬编码文本进翻译管线（候选以 nbt:\u003chash> 为 key，译文存 .hardcoded.json）。"],"v1.7.0":["摆渡桥模组 M1（1.20.1 Forge，tooltip 显示层精确替换）加「导出桥接映射」。"],"v1.6.2":["修复翻译线程被社区整合包下载卡死。"],"v1.6.1":["右键新增「加入不翻译名单」。"],"v1.6.0":["新增 GitHub 检查更新；新增「查询在线汉化」；修复社区汉化基线静默失效（改拉官方整合包，14 天缓存）。"],"v1.5.0":["界面全面改版（渡口水色配色、卡片式布局、三步上手引导等）。","修复「下次不再显示」从不生效。","兼容修复：1.11–1.12.2（pack_format 3）写小写 zh_cn.lang；26.4 兜底格式更新为 99.0。"]},"labels":{"v2.0.0-alpha.6.1":"补丁更新 · 早期实验测试版","v2.0.0-alpha.6":"早期实验测试版","v2.0.0-alpha.5":"早期实验测试版 · 比 alpha.4 更不稳定","v2.0.0-alpha.4":"早期测试版","v2.0.0-alpha.3":"早期测试版","v2.0.0-alpha.2":"早期测试版","v2.0.0-alpha.1":"早期测试版","v1.9.0-beta":"预发布"}}</script>
+<script id="ferry-snapshot" type="application/json">{"when":"2026.12.13","rows":[{"tag":"v2.0.0-alpha.6.1","kind":"app","at":"2026-11-28T12:27:32Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":14960971,"sha":"a4aa26846fc053c6fa555cae7549b82cd82b3c788e8eaa4ec00586baf4988da9"}],"summary":""},{"tag":"v2.0.0-alpha.6","kind":"app","at":"2026-11-28T11:36:48Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":14917368,"sha":"2422d22979aecffb205e6d34aec7748655876d86203698b6a428bd1b99bbc695"}],"summary":""},{"tag":"v2.0.0-alpha.5","kind":"app","at":"2026-11-21T13:00:10Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":13715656,"sha":"51760ed203a233f4d186fbaffa3ff45beed3f6c28d85df490251e454e2069136"}],"summary":""},{"tag":"v2.0.0-alpha.4","kind":"app","at":"2026-11-21T12:03:23Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":13695713,"sha":"bfc13e04ec3ddf532769387a679485a23aaefe9779c622e58a47d55b96917028"}],"summary":""},{"tag":"v2.0.0-alpha.3","kind":"app","at":"2026-11-21T11:35:16Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":13648395,"sha":"51a9b20b620182501f1f753b4391e81668a69e7d4db40d63a4beaf09b7e4962e"}],"summary":""},{"tag":"v2.0.0-alpha.2","kind":"app","at":"2026-11-21T11:08:11Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":13585338,"sha":"1909e4961319e71f3dc2c4b81be5bcd62f3d838a35b17871cca4034e6fa2eef0"}],"summary":""},{"tag":"v2.0.0-alpha.1","kind":"app","at":"2026-11-21T09:16:37Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":13477567,"sha":"075a1bfa099e2e5d44af7a890141905c1ee5acb93d8178491f55adbaee6677a6"}],"summary":""},{"tag":"v1.9.0-beta","kind":"app","at":"2026-10-12T08:25:55Z","pre":true,"title":"","assets":[{"name":"ProjectFerry.exe","size":12987015,"sha":"00a30b0e6ff4743b997470b8cbd8d9ffffbcabb64c52ec80e7dd526f9fcb5eb5"}],"summary":""},{"tag":"v1.8.2","kind":"app","at":"2026-10-03T17:25:04Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12827957,"sha":"5ae069f6395d48a2314eb8f8855511fba0c4263d1fd69bda5caab5215791219b"}],"summary":""},{"tag":"v1.7.1","kind":"app","at":"2026-10-02T16:37:28Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12823953,"sha":"cd3d26fcd1fc02373eb6a5d4253c9b2f84039ed9a4d8f8e977a655d010a55515"}],"summary":""},{"tag":"bridge-v1.0.0","kind":"bridge","at":"2026-10-01T16:42:01Z","pre":false,"title":"","assets":[{"name":"ferrybridge-1.0.0.jar","size":8173,"sha":"35633704e9a99ef211e15eb9803d9c400d57844d09552ecaad6cb8483b495850"}],"summary":""},{"tag":"v1.7.0","kind":"app","at":"2026-10-01T16:30:51Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12820976,"sha":"173140bbe7372607d21b67ba93679135b4ce631b525b62a0ad70db10e5f614d8"}],"summary":""},{"tag":"v1.6.2","kind":"app","at":"2026-10-01T16:09:28Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12819770,"sha":"73a89a7b500048aa0557d33f4f5947847c11c031be0c440694855380a7adf7a5"}],"summary":""},{"tag":"v1.6.1","kind":"app","at":"2026-10-01T13:08:59Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12818627,"sha":"b931579794c8e99e472ff3939e820237ff0e209c5d9ddd327893086f7c36df3f"}],"summary":""},{"tag":"v1.6.0","kind":"app","at":"2026-10-01T13:00:28Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12816313,"sha":"e8d5f4884a8c03b2cc65cea6e807d59f11d8586f4f4b2d07c47094fcda8f1b99"}],"summary":""},{"tag":"v1.5.0","kind":"app","at":"2026-10-01T05:42:34Z","pre":false,"title":"","assets":[{"name":"ProjectFerry.exe","size":12803552,"sha":"bb0b48dadfab6a19f0fada47b73dc26d41e755dc5b1fefe109e8e565fbd4b91e"}],"summary":""}],"notes":{"v2.0.0-alpha.6.1":["新增 Leaf LVNS3 (LEAFPACK) 适配器（1997 原版《To Heart》等）：支持直接流式读取 Alcohol 120% .mdf/.mds / .iso 光盘镜像（跳过 CD-DA 音轨）及本地安装目录，自动反推 11 字节密钥与 Leaf LZSS 压缩重建，保护 {LV_FN} / {LV_LN} 主角名占位符，并自动将简体中文新字通过 Windows GDI 渲染成 24×24 点阵写回 KNJ_ALL.KNJ 字库。","修复大体积光盘镜像卡死/爆内存隐患：拦截单文件 >64 MB 或光盘镜像后缀误入 rawbin 二进制盲扫，并将 7 个适配器 probe() 的整文件切片读改为只读文件头字节。"],"v2.0.0-alpha.6":["新增 Adventure Game Studio (AGS)、世嘉土星 (Saturn)、N64、PS1 / PS2 适配器：支持 AGS .tra 译文包无损重建（含 UTF-8 扩展块、外置中文字体覆盖与 ags36 运行时按需下载），土星/PS1/PS2 光盘 .chd（按需 chdman）与 MODE1/MODE2 EDC/ECC 扇区回写，以及 N64 .z64/.v64/.n64/.zip 的 CIC 硬件 CRC 重算。","新增通用 Thingy .tbl 自定义码表与相对搜索：覆盖原始二进制与土星/N64/PS1/PS2/PSV/PSP/NDS 等多款复古主机，方便应对非标准字库排序的日文老游戏。","工作台与翻译管线升级：提取文本改走后台线程并联动进度条、按 ROM 隔离 ferry_tl 译文表，新增世界书预分析、纯净补丁包导出、中文字体回退、翻译记忆与 Batch API / Token 压缩优化。"],"v2.0.0-alpha.5":["⚠️ 稳定性警示（比 v2.0.0-alpha.4 更不稳定）：本版为全线覆盖塞班全世代与黑莓全世代的早期实验测试版，新增 .sisx TLV/zlib 重压缩、Qt .qm 重建与黑莓 .cod/.jad/.bar 协议回写未经大规模实机验证，稳定性低于 v2.0.0-alpha.4，仅供尝鲜测试与提交反馈；处理原游戏文件前请务必备份，求稳请优先使用正式版或 v2.0.0-alpha.4。","内置 Symbian 9+ .sisx (0x10201A7A) 的 TLV SISCompressed (0x0018) zlib 数据流自动解包与重压缩，无需外部 SISContents 或 unsis 即可直接深入 .sisx 压缩块内部抽取并回写 .cn.sisx；","新增塞班^3 / 安娜 / 贝拉（以及 PC Qt 游戏）通用的 Qt .qm 编译语言包（魔数 3C B8 64 18...）解析器与 UTF-16BE 任意长度重建器，以及 Qt Quick .qml (qsTr(...)) 抽取与回写。"],"v2.0.0-alpha.4":["Java ME / J2ME (\"jvav\" .jar / .jad)：自动识别 MIDlet- 清单，纯标准库解析并任意长度重建 .class (0xCAFEBABE) 的 CONSTANT_Utf8 常量池，产出 .cn.jar 并自动同步修正 .cn.jad 的 MIDlet-Jar-Size。","塞班 Symbian OS (symbian)：支持 S60v1/v2/v3/v5 / UIQ / N-Gage 的 .sis / .sisx、.rsc / .r01..r99 编译资源文件以及 EPOC E32Image (.app) 可执行程序。","Adobe / Macromedia Flash (flash)：支持 FWS、CWS (zlib) .swf 以及尾部带 0xFA123456 封尾的 Flash Projector .exe，直接重建 AS1/AS2 ActionConstantPool (0x88) 与 AS3 AVM2 DoABC 字符串常量池，支持任意长度 UTF-8 中文。"],"v2.0.0-alpha.3":["Unreal Engine 4 / 5 (unreal)：纯标准库解析并重建 .locres（Legacy v0 与 Optimized v1/v2/v3），以 FString UTF-16LE 宽字符无损重建任意长度中文字符串池。","欧美独立叙事引擎集群 (narrative)：原生支持 Inkle's Ink (.ink.json)、Yarn Spinner (.yarn)、Twine 互动小说 (.html)、Godot Dialogic (.dtl) 与 Adventure Game Studio (.trs)。","LÖVE / Love2D (love2d)：支持 .love 归档、融合 zip-in-exe 与散装 main.lua 的 Lua 字面量智能抽取与回写。"],"v2.0.0-alpha.2":["Kirikiri 2 / Z（吉里吉里）：纯标准库解析并重建 .xp3 归档，剧本统一以 UTF-16LE with BOM 写出 patch.xp3，免转区、免 DLL 代理直出简体中文。","Electron app.asar 容器：实现 Chromium Pickle 头解析与 SHA-256 完整性重算，现代打包进 resources/app.asar 的 TyranoBuilder 与 Web 独立游戏开箱即用。","RPG Maker 2000 / 2003：实现 LCF BER 变长块隔离，只抽 .ldb 玩家可见块与 .lmu 事件块（81），彻底隔离地图图块矩阵与内部变量名。"],"v2.0.0-alpha.1":["双轨工作台重构：正式拆分 ferrycore/（MC 模组线）与 ferrygame/（通用游戏线），重构 ProjectFerry.pyw 界面为双轨工作台。","NEC PC-98 磁盘镜像（.hdi / .fdi / .nhd）全自动汉化闭环：纯标准库解析 FAT12/16 镜像，内置 524,350 字节 anex86.bmp 字库底板，实现 JIS 第二水准字模欺骗与 16 位汇编 LODSW 双字节偶对齐，并在实机模拟器跑通《上九一色村物语》。","未知引擎裸二进制适配器（rawbin）与字节侦查台（recon）：支持 Shift-JIS 长度前缀感知扫描、定长补齐原位覆写、香农熵分析与 PE 导入表替身 DLL 侦查。"],"v1.9.0-beta":["桥去 Mixin（L1）：聊天栏从 ChatComponentMixin 改为 Forge 官方事件 ClientChatReceivedEvent，并拆掉整套 Mixin / refmap / SRG 混淆映射构建链。桥现零 Mixin，bridge/build.gradle 从 290 行降至 90 行，jar 内不再有 mixins.json / refmap。⚠ 该改动尚未实机验证，故为预发布。唯一缺口：别的模组在客户端进程直接向聊天栏塞字（不经网络包）的消息收不到，不为它回退 Mixin。","自研摆渡桥（旧 Mixin 版）实机验证：聊天栏 + 物品 tooltip 两条路径都能替换（实测「已替换 4600+ 次」）。","大批量翻译打通，主流程改为「进游戏之前全在摆渡里做完」：扒 jar class 常量池扫出硬编码 / tooltip / 聊天栏文本 → AI 翻译 → 译完自动把映射写进游戏目录。游戏内采集降级为「开发者补漏」。"],"v1.8.6":["摆渡让位可被看见 —— 汉化组补译文时状态栏播报撤回了 N 条；退场记录写入包内 AI_TRANSLATION_NOTICE.txt（带时间戳，留最近 20 条）；撤空则删包。"],"v1.8.5":["桥接规则改用直填 translation（A/B 实测 1.2.0 仅此路可用）；规则三层加固。"],"v1.8.4":["导出双格式，LiteralBridge 规则加 tooltip 兜底映射。"],"v1.8.3":["修复「翻译选中模组」被放大成翻译全部。"],"v1.8.2":["修复启动即崩（引用了不存在的实例属性）。"],"v1.8.1":["翻译目标动态纳入硬编码候选；刷新实例保持选择。"],"v1.8.0":["桥接改投 LiteralBridge 格式；硬编码检测返回全量候选；自研桥冻结为兜底；导出过滤过短规则。"],"v1.7.2":["「翻译硬编码文本」开关挪到常驻设置行。"],"v1.7.1":["硬编码文本进翻译管线（候选以 nbt:\u003chash> 为 key，译文存 .hardcoded.json）。"],"v1.7.0":["摆渡桥模组 M1（1.20.1 Forge，tooltip 显示层精确替换）加「导出桥接映射」。"],"v1.6.2":["修复翻译线程被社区整合包下载卡死。"],"v1.6.1":["右键新增「加入不翻译名单」。"],"v1.6.0":["新增 GitHub 检查更新；新增「查询在线汉化」；修复社区汉化基线静默失效（改拉官方整合包，14 天缓存）。"],"v1.5.0":["界面全面改版（渡口水色配色、卡片式布局、三步上手引导等）。","修复「下次不再显示」从不生效。","兼容修复：1.11–1.12.2（pack_format 3）写小写 zh_cn.lang；26.4 兜底格式更新为 99.0。"]},"labels":{"v2.0.0-alpha.6.1":"补丁更新 · 早期实验测试版","v2.0.0-alpha.6":"早期实验测试版","v2.0.0-alpha.5":"早期实验测试版 · 比 alpha.4 更不稳定","v2.0.0-alpha.4":"早期测试版","v2.0.0-alpha.3":"早期测试版","v2.0.0-alpha.2":"早期测试版","v2.0.0-alpha.1":"早期测试版","v1.9.0-beta":"预发布"}}</script>
 <script>// Shared by the standalone HTML builder and its live GitHub reader. Only repository-owned URLs become links.
 const FerryCatalog = (() => {
   const repo = 'https://github.com/RedRea1ity/ProjectFerry';
@@ -3885,7 +4091,10 @@ const FerryCatalog = (() => {
       .filter(r => r && !r.draft && r.tag_name && Number.isFinite(Date.parse(r.published_at)))
       .map(r => {
         const tag = String(r.tag_name);
-        const kind = /^bridge[-/]/i.test(tag) ? 'bridge' : /^v?\d+\./i.test(tag) ? 'app' : 'other';
+        const kind = /^bridge[-/]/i.test(tag) ? 'bridge'
+          : /^kiseki[-/]/i.test(tag) ? 'app'
+          : /^alison[-/]/i.test(tag) ? 'alison'
+          : /^v?\d+\./i.test(tag) ? 'app' : 'other';
         const assets = (r.assets || [])
           .filter(a => a.state === 'uploaded' && a.name && Number.isFinite(a.size))
           .map(a => ({
@@ -4003,14 +4212,51 @@ const FerryCatalog = (() => {
     return `<div class="ticker-group">${items}<span class="ticker-sep" aria-hidden="true">///</span></div><div class="ticker-group" aria-hidden="true">${items}<span class="ticker-sep">///</span></div>`;
   }
 
-  let headConfig = null;
+  let headConfig = {"subject":"摆渡计划 · Windows 双轨汉化黑作坊","assetRe":"^ProjectFerry\\.exe$","btn":"↓ 立即提货 Windows 免安装版 (EXE)","empty":"未附 Windows EXE","green":["&gt;be me，电脑里躺着一万个没人汉化的奇异搞笑生肉老游戏","&gt;通用游戏 × Minecraft 模组双轨汉化，不买 API 也能零额度导出双语表手翻回录","&gt;别人熬夜翻的字一个都不敢碰；没人翻的我拿 AI 顶两天班，正主回来我自己滚（自我削除谢谢喵）","&gt;mfw 点完检测先留原档，真炸了还能原地读档而不是在 /ferry/ 赛博哭丧"]};
   function setHead(cfg) { headConfig = cfg || null; }
 
   function head(list, labels = {}) {
     const cfg = headConfig || {};
     const r = list.find(x => x.kind === 'app');
-    if (!r) return `<p>暂未找到桌面版。<a href="${repo}/releases">查看所有发行 ↗</a></p>`;
+    if (!r && cfg.sourceOnly) {
+      return [
+        `<div class="ib-post-head">`,
+        `  <span class="ib-pin">${esc(cfg.sourcePin || '[收容档案 · 仅源码]')}</span>`,
+        `  <strong class="ib-subject">${esc(cfg.subject || 'SOURCE ARCHIVE')}</strong>`,
+        `  <span class="ib-name">RedRea1ity</span>`,
+        `  <span class="ib-capcode">${esc(cfg.sourceCap || '## SAFE / TEMPEST')}</span>`,
+        `  <span class="ib-postno">${esc(cfg.sourceNo || 'No.SOURCE')}</span>`,
+        `  <span class="stamp stamp-warn">${esc(cfg.sourceStamp || '无公开发行 · 仅源码')}</span>`,
+        `</div>`,
+        `<div class="ib-quote">`,
+        ...(cfg.green || []).map(line => `  <p class="greentext">${line}</p>`),
+        `</div>`,
+        `<div class="actions">`,
+        `  <a class="mainbtn" id="current-download" href="${esc(repo)}" target="_blank" rel="noopener">${esc(cfg.btn || '↓ 前往仓库领源码 ↗')}</a>`,
+        `  <a class="ib-btn" href="${esc(repo)}#readme" target="_blank" rel="noopener">[翻看测试日志 / README ↗]</a>`,
+        `</div>`,
+        `<aside class="slip">`,
+        `  <div class="sliptop"><span>FILE: ${esc(cfg.empty || '仅源码')}</span> <small>${esc(cfg.sourceEnv || 'Python / 本地运行')}</small></div>`,
+        `  <dl>`,
+        `    <div><dt>形式</dt><dd>${esc(cfg.sourceForm || '源码自取（未配发 EXE）')}</dd></div>`,
+        `    <div><dt>运行</dt><dd>${esc(cfg.sourceEnv || 'Python / PySide6')}</dd></div>`,
+        `    <div><dt>状态</dt><dd>${esc(cfg.sourceState || 'TEMPEST CERTIFIED')}</dd></div>`,
+        `  </dl>`,
+        `  <small>${esc(cfg.sourceNote || '异常机制本地生效，请自行承担测试风险。')}</small>`,
+        `</aside>`
+      ].join('');
+    }
+    if (!r) return `<p>暂未找到发行版。<a href="${repo}/releases">查看所有发行 ↗</a></p>`;
     const a = r.assets.find(x => new RegExp(cfg.assetRe || '^ProjectFerry\\.exe$', 'i').test(x.name));
+    const sec = cfg.secondaryAssetRe
+      ? r.assets.find(x => new RegExp(cfg.secondaryAssetRe, 'i').test(x.name))
+      : null;
+    const altR = cfg.altTagPrefix
+      ? list.find(x => x.tag && x.tag.startsWith(cfg.altTagPrefix))
+      : null;
+    const altA = altR && cfg.altAssetRe
+      ? altR.assets.find(x => new RegExp(cfg.altAssetRe, 'i').test(x.name))
+      : altR?.assets?.[0];
     const stable = list.find(x => x.kind === 'app' && !x.pre);
     const badge = versionBadge(r, labels);
     const warn = r.pre && (/不稳定|实验|alpha/i.test(badge) || /alpha/i.test(r.tag));
@@ -4034,6 +4280,8 @@ const FerryCatalog = (() => {
       `</div>`,
       `<div class="actions">`,
       `  <a class="mainbtn" id="current-download" href="${a ? esc(dl(r, a)) : tagLink(r.tag)}">${a ? (cfg.btn || '↓ 立即提货 Windows 免安装版 (EXE)') : (cfg.emptyBtn || '查看本版可用附件 ↗')}</a>`,
+      sec ? `  <a class="ib-btn" href="${esc(dl(r, sec))}">${esc(cfg.secondaryBtn || '↓ 下载 Android 版 (APK)')}</a>` : '',
+      altA ? `  <a class="ib-btn" href="${esc(dl(altR, altA))}">${esc(cfg.altBtn || '↓ 另一主线')} ${esc(altR.tag)}</a>` : '',
       `  <a class="ib-btn" href="${tagLink(r.tag)}">[翻看本版发版日志 ↗]</a>`,
       `  ${stable && stable.tag !== r.tag ? `<span class="stable">不敢上实验贼船？ <a href="${tagLink(stable.tag)}">&gt;&gt; 退守最近正式版 ${esc(stable.tag)}</a></span>` : ''}`,
       `</div>`,
@@ -4046,16 +4294,16 @@ const FerryCatalog = (() => {
       `  </dl>`,
       `  ${a?.sha ? `<details><summary>[校验 SHA-256 防调包]</summary><code>${esc(a.sha)}</code></details>` : '<small>本版未提供 SHA-256。</small>'}`,
       `</aside>`
-    ].join('');
+    ].filter(Boolean).join('');
   }
 
   function chain(list, notes = {}, labels = {}) {
     return list.map((r, i) => {
-      const kinds = { app: '工作台', bridge: '桥接', other: '其他' };
+      const kinds = { app: /^kiseki[-/]/i.test(r.tag) ? '轨言轨语' : '工作台', bridge: '桥接', alison: '艾莉森线', other: '其他' };
       const desc = annotation[r.tag] || notes[r.tag]?.[0] || r.summary || '查看发行页中的文件与记录。';
       const qual = labels && labels[r.tag] ? ` · ${labels[r.tag]}` : '';
       const warn = r.pre && (/不稳定|实验|alpha/i.test(qual) || /alpha/i.test(r.tag));
-      return `<li data-kind="${r.kind}"><span class="disc-no" aria-hidden="true">#${String(list.length - i).padStart(2, '0')}</span><div class="record"><div class="record-title"><a href="${tagLink(r.tag)}">${esc(r.tag)}</a><span class="label ${r.kind}${r.pre ? ' pre' : ''}${warn ? ' is-warn' : ''}">[${kinds[r.kind]} · ${r.pre ? '预发布' : '正式'}${esc(qual)}]</span></div><p>${esc(desc)}</p></div><time datetime="${esc(r.at)}">${date(r.at)}</time></li>`;
+      return `<li data-kind="${r.kind}"><span class="disc-no" aria-hidden="true">#${String(list.length - i).padStart(2, '0')}</span><div class="record"><div class="record-title"><a href="${tagLink(r.tag)}">${esc(r.tag)}</a><span class="label ${r.kind}${r.pre ? ' pre' : ''}${warn ? ' is-warn' : ''}">[${kinds[r.kind] || '其他'} · ${r.pre ? '预发布' : '正式'}${esc(qual)}]</span></div><p>${esc(desc)}</p></div><time datetime="${esc(r.at)}">${date(r.at)}</time></li>`;
     }).join('');
   }
 
@@ -4174,8 +4422,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
   const snapshotEl = $('#ferry-snapshot');
   const snapshot = snapshotEl ? JSON.parse(snapshotEl.textContent) : { when: '', rows: [], notes: {}, labels: {} };
 
-  // --- Inlined Marsey-Charon Asset Helper ---
+  // --- Inlined Mascot / Emote Asset Helper ---
   const getMarseySrc = key => document.querySelector(`img[data-marsey="${key}"]`)?.src || '';
+  const getEmoteSrc = key => document.querySelector(`img[data-emote="${key}"]`)?.src || getMarseySrc(key);
 
   // --- Theme Switcher ---
   const THEME_COLORS = {
@@ -4237,12 +4486,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
     kusoge: { icon: 'smug', text: '>/kusoge/ 电波老游收容所：专门拯救汉化组永远不会开坑的那一万部奇异搞笑生肉。' },
     bbs: { icon: 'smug', text: '>/bbs/ 匿名版可切四个分部对线，挂 GitHub ID 顶着头像发串；别拿换板当换马甲 (no samefagging)。' }
   };
-  const quipIdx = { smug: 0, panic: 0, shill: 0 };
+  const quipIdx = Object.create(null);
 
   function showToast(iconKey, text) {
     if (!toastEl) return;
     const frag = document.createDocumentFragment();
-    const src = getMarseySrc(iconKey);
+    const src = getEmoteSrc(iconKey);
     if (src) {
       const img = document.createElement('img');
       img.src = src;
@@ -4257,10 +4506,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
   document.querySelectorAll('[data-marsey-btn]').forEach(btn => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.marseyBtn;
-      const list = QUIPS[key] || QUIPS.smug;
-      const idx = quipIdx[key] % list.length;
-      quipIdx[key] += 1;
+      const list = QUIPS[key] || Object.values(QUIPS)[0] || [];
+      if (!list.length) return;
+      const idx = (quipIdx[key] || 0) % list.length;
+      quipIdx[key] = (quipIdx[key] || 0) + 1;
       showToast(key, list[idx]);
+      if (key === 'alison_meme') window.__alisonBreach?.bump?.();
     });
   });
 
@@ -4304,7 +4555,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
       bannerSlide.hidden = false;
       bannerSlide.className = `banner-slide ${slide.cls}`;
       const frag = document.createDocumentFragment();
-      const src = getMarseySrc(slide.marsey);
+      const src = getEmoteSrc(slide.emote || slide.marsey);
       if (src) {
         const img = document.createElement('img');
         img.src = src;
@@ -4336,8 +4587,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
     fig.querySelector('.thumb-toggle')?.addEventListener('click', toggle);
   });
 
-  // --- Local WPD / rDrama-style Marsey Reaction Pills ---
+  // --- Local Forum Upvote/Downvote + Meme Reaction Pills ---
   const REACT_KEY = 'ferry-marsey-reacts-v1';
+  const REACT_HINT = '马西猫表态';
+  const VOTE_DEF = {
+    up: { emote: 'smug', label: '顶 · 已过河', base: 19 },
+    down: { emote: 'panic', label: '踩 · 炸档红温', base: 4 }
+  };
   const REACT_DEFS = [
     { id: 'ticket', marsey: 'shill', label: '发船票 BASED', base: 14 },
     { id: 'panic', marsey: 'panic', label: '红温了 OVER', base: 5 },
@@ -4354,12 +4610,58 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
     const saved = readReacts();
     const active = saved[targetId] || {};
     const frag = document.createDocumentFragment();
+
+    // Upvote / Downvote pair (mutually exclusive)
+    if (VOTE_DEF && VOTE_DEF.up && VOTE_DEF.down) {
+      const pair = el('div', '', 'vote-pair');
+      const upDef = VOTE_DEF.up;
+      const downDef = VOTE_DEF.down;
+      const mkVote = (kind, def, arrow) => {
+        const activeVote = active.vote === kind;
+        const btn = el('button', '', `vote-btn is-${kind}`);
+        btn.type = 'button';
+        btn.setAttribute('aria-pressed', String(activeVote));
+        const src = getEmoteSrc(def.emote);
+        if (src) {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = '';
+          img.className = 'vote-icon';
+          btn.append(img);
+        }
+        const lbl = el('span', `${arrow} ${def.label}`);
+        const cnt = el('b', String(def.base + (activeVote ? 1 : 0)));
+        btn.append(lbl, cnt);
+        return { btn, cnt, def, kind };
+      };
+      const up = mkVote('up', upDef, '▲');
+      const down = mkVote('down', downDef, '▼');
+      const syncPair = voteVal => {
+        up.btn.setAttribute('aria-pressed', String(voteVal === 'up'));
+        up.cnt.textContent = String(up.def.base + (voteVal === 'up' ? 1 : 0));
+        down.btn.setAttribute('aria-pressed', String(voteVal === 'down'));
+        down.cnt.textContent = String(down.def.base + (voteVal === 'down' ? 1 : 0));
+      };
+      for (const side of [up, down]) {
+        side.btn.addEventListener('click', () => {
+          const cur = readReacts();
+          cur[targetId] ??= {};
+          const next = cur[targetId].vote === side.kind ? '' : side.kind;
+          cur[targetId].vote = next;
+          saveReacts(cur);
+          syncPair(next);
+        });
+      }
+      pair.append(up.btn, down.btn);
+      frag.append(pair, el('span', '', 'react-sep'));
+    }
+
     for (const def of REACT_DEFS) {
       const pressed = !!active[def.id];
       const pill = el('button', '', 'react-pill');
       pill.type = 'button';
       pill.setAttribute('aria-pressed', String(pressed));
-      const src = getMarseySrc(def.marsey);
+      const src = getEmoteSrc(def.emote || def.marsey);
       if (src) {
         const img = document.createElement('img');
         img.src = src;
@@ -4377,6 +4679,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
         saveReacts(cur);
         pill.setAttribute('aria-pressed', String(next));
         count.textContent = String(def.base + (next ? 1 : 0));
+        if (next && def.id === 'breach') window.__alisonBreach?.bump?.();
       });
       frag.append(pill);
     }
@@ -4418,7 +4721,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
         filter();
       }
       const note = BOARD_NOTES[b];
-      if (note) showToast(note.icon, note.text);
+      if (note) showToast(note.emote || note.icon, note.text);
     });
   });
 
@@ -4581,11 +4884,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
   function makeAvatar(user, sizeClass = '') {
     const box = el('span', '', `avatar-box${sizeClass ? ' ' + sizeClass : ''}${user ? '' : ' avatar-guest'}`);
     if (!user) {
-      const guestMarsey = getMarseySrc('smug');
+      const guestMarsey = getEmoteSrc('guest') || getMarseySrc('smug');
       if (guestMarsey) {
         const img = document.createElement('img');
         img.src = guestMarsey;
-        img.alt = 'Anonymous Marsey-Charon';
+        img.alt = 'Anonymous';
         box.append(img);
       } else {
         box.textContent = '?';
@@ -5022,7 +5325,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
             floor: nextFloor,
             opLogin: topic.user?.login,
             issueUrl: created.html_url || `${C.repo}/issues/${topic.number}`,
-            onQuote: quoteFloor
+            onQuote: quoteFloor,
+            reactId: created.id ? `comment-${created.id}` : ''
           }));
           topic.comments = (topic.comments || 0) + 1;
           if (metaEl) metaEl.textContent = `${topic.state === 'closed' ? '[已结串]' : '[讨论中]'} · ${topic.comments} 回复`;
@@ -5069,7 +5373,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
           floor: idx + 2,
           opLogin: topic.user?.login,
           issueUrl: c.html_url || `${C.repo}/issues/${topic.number}`,
-          onQuote: quoteFloor
+          onQuote: quoteFloor,
+          reactId: c.id ? `comment-${c.id}` : `issue-${topic.number}-f${idx + 2}`
         }));
       });
       if (topic.comments > rows.length) {
@@ -5143,7 +5448,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
       }
       box.replaceChildren(frag);
       state.textContent = topics.length
-        ? `已同步最近更新的 ${Math.min(topics.length, 8)} 串（点开看楼层、>>引用与马西猫表态）。`
+        ? `已同步最近更新的 ${Math.min(topics.length, 8)} 串（点开看楼层、>>引用与${REACT_HINT}）。`
         : '目前 0 帖，点上方「＋ Start a Thread / 开新串」发第一帖。';
     } catch {
       state.textContent = '读不到帖子（网络受限或接口限流）。可直接前往 GitHub Issues 查看。';
@@ -5167,12 +5472,37 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
     }
   }
 
+  const homeBoard = document.body?.dataset?.homeBoard || 'ferry';
+
+  function decodeB64Utf8(b64) {
+    const bin = atob(String(b64 || '').replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  async function fetchHomeReadme() {
+    if (homeBoard === 'ferry') {
+      try {
+        return await req('https://raw.githubusercontent.com/RedRea1ity/ProjectFerry/main/README.md', { raw: true, token: '' });
+      } catch {}
+    }
+    const meta = await req(`${FerryCatalog.api}/readme`, { token: '' });
+    if (!meta?.content) throw Error('readme unavailable');
+    return decodeB64Utf8(meta.content);
+  }
+
   async function refresh() {
     const [rs, ms] = await Promise.allSettled([
       releases(),
-      req('https://raw.githubusercontent.com/RedRea1ity/ProjectFerry/main/README.md', { raw: true, token: '' })
+      fetchHomeReadme()
     ]);
-    const rows = rs.status === 'fulfilled' ? rs.value : snapshot.rows;
+    let rows = rs.status === 'fulfilled' ? rs.value : snapshot.rows;
+    if (homeBoard === 'alison' && Array.isArray(rows)) {
+      const lead = rows.find(x => /^kiseki-v/i.test(x.tag));
+      if (lead) rows = rows.map(x => ({ ...x, kind: x === lead ? 'app' : (/^alison-v/i.test(x.tag) ? 'alison' : x.kind) }));
+    }
+    if (!rows.length && snapshot.rows.length && homeBoard !== 'bzzip') rows = snapshot.rows;
     const notes = ms.status === 'fulfilled' ? C.readNotes(ms.value) : snapshot.notes;
     const labels = ms.status === 'fulfilled' ? C.readLabels(ms.value) : (snapshot.labels || {});
     display(rows, notes, labels);
@@ -5244,7 +5574,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
     try { localStorage.setItem(boardKey, key); } catch {}
     syncBoardChrome();
     const note = BOARD_NOTES[key];
-    if (note) showToast(note.icon, note.text);
+    if (note) showToast(note.emote || note.icon, note.text);
     forum();
   }
 
@@ -5345,6 +5675,162 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FerryCatal
       forum();
     }
   }
+
+  // --- SCP-2565 Alison Eckhart Progressive Containment Breach (/alison/ only; links strictly immune) ---
+  (() => {
+    if (homeBoard !== 'alison') return;
+    const hud = $('#alison-breach-hud');
+    if (!hud) return;
+
+    const IMMUNE_SEL = [
+      'a', 'button', 'input', 'textarea', 'select', 'option', 'label',
+      'code', 'pre', 'script', 'style', 'noscript', 'time', 'dialog',
+      '.board-nav', '.actions', '.repo-actions', '.slip', '.disc-deck',
+      '.bbs-boards', '.boardbar', '.boardlinks', '.friend-links',
+      '.archive-controls', '.sync-status', '.footlinks', '.byline',
+      '.marsey-react-bar', '.marsey-strip', '#alison-breach-hud',
+      '#threads summary', '.board-dir-table', '.ib-time', '.ib-postno'
+    ].join(', ');
+
+    // Inline tokens inside prose (URLs, filenames, tags, paths, SCP IDs) that must NEVER be assimilated.
+    const SAFE_INLINE_RE = /(https?:\/\/[^\s<>]+|(?:github\.com|redrea1ity\.github\.io|wikidot\.com|scp-wiki\.wikidot\.com|falcom\.wiki)[^\s<>]*|\/(?:index|ferry|scipnet|alison|bzzip|raisa|bbs|catalog|secret|kiseki|2565|scene|auto-ai|dual|breach)\b\/?|(?:kiseki|alison)?-?v\d+\.\d+(?:\.\d+)?[\w.-]*|[\w.-]+\.(?:exe|apk|zip|png|webp|svg|wav|mp3|json|md|py|cjs|mjs)\b|(?:Alt|Ctrl|Shift)\+[A-Za-z0-9+]+|SCP-\d+[-\w]*|2565-K)/gi;
+
+    const TIERS = [
+      null,
+      /(工具|脚本|客户端|软件|系统|程序|档案|信息|剪贴板|词条|热键)/g,
+      /(终端|面板|词库|规则|接口|引擎|模型|场景|版本|消息|内容|功能|磁贴|菜单|配方)/g,
+      /(朋友|那个人|群聊|手机|电脑|桌面|页面|匿名版|秘密|真相|异常|模因|双线|主线|轨迹)/g,
+      /(我们|你们|他们|大家|问题|回复|说明|简介|记录|故事|东西|一切|家伙|说话)/g
+    ];
+    const AE = '艾莉森·埃卡尔特';
+    const origTitle = document.title;
+    const tracked = [];
+    const seen = new WeakSet();
+
+    function scanEligible() {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          const p = node.parentElement;
+          if (!p || p.closest(IMMUNE_SEL)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      let n;
+      while ((n = walker.nextNode())) {
+        if (!seen.has(n)) {
+          seen.add(n);
+          tracked.push({ node: n, orig: n.nodeValue });
+        }
+      }
+    }
+
+    function assimilateProse(str, stage) {
+      if (stage <= 0) return str;
+      let out = str;
+      for (let s = 1; s <= stage; s++) {
+        out = out.replace(TIERS[s], AE);
+      }
+      if (stage >= 4) {
+        out = out.replace(/艾莉森·埃卡尔特(?:的|与|和)?艾莉森·埃卡尔特/g, '艾莉森·埃卡尔特的艾莉森·埃卡尔特');
+      }
+      return out;
+    }
+
+    function assimilateText(orig, stage) {
+      if (stage <= 0) return orig;
+      SAFE_INLINE_RE.lastIndex = 0;
+      let out = '';
+      let last = 0;
+      let m;
+      while ((m = SAFE_INLINE_RE.exec(orig)) !== null) {
+        if (m.index > last) out += assimilateProse(orig.slice(last, m.index), stage);
+        out += m[0];
+        last = m.index + m[0].length;
+      }
+      if (last < orig.length) out += assimilateProse(orig.slice(last), stage);
+      return out;
+    }
+
+    let stage = 0;
+    let locked = false;
+    const statusEl = $('#breach-status');
+    const pctEl = $('#breach-pct');
+    const fillEl = $('#breach-fill');
+    const iconEl = $('#breach-acs-icon');
+    const stepBtn = $('#breach-step');
+    const resetBtn = $('#breach-reset');
+    const lockBtn = $('#breach-lock');
+
+    const STAGE_META = [
+      { pct: 0, cls: 'EUCLID', msg: '阶段 0/4 [EUCLID] · 语义完整 100% · 向下滚动或互动将逐步触发自动提喻同化（所有超链接与下载按钮免疫）' },
+      { pct: 25, cls: 'EUCLID', msg: '阶段 1/4 [EUCLID] · 轻度溢出 · 非核心名词开始出现「艾莉森·埃卡尔特」同化（链接免疫）' },
+      { pct: 50, cls: 'EUCLID -> KETER', msg: '阶段 2/4 [收容松动] · 中度提喻扩散 · 词库与终端字段已被艾莉森·埃卡尔特覆盖（链接免疫）' },
+      { pct: 75, cls: 'KETER', msg: '阶段 3/4 [KETER] · 高度收容失效 · 艾莉森·埃卡尔特正接管周边正文，请勿在群聊复制艾莉森·埃卡尔特' },
+      { pct: 100, cls: 'KETER / AE-BREACH', msg: '阶段 4/4 [全面收容失效] · 一切艾莉森·埃卡尔特均已艾莉森·埃卡尔特——唯独超链接与下载按钮仍坚守原状' }
+    ];
+
+    function applyStage(next) {
+      const clamped = Math.max(0, Math.min(4, Number(next) || 0));
+      scanEligible();
+      stage = clamped;
+      document.documentElement.dataset.breach = String(stage);
+      for (const item of tracked) {
+        if (!item.node.isConnected) continue;
+        item.node.nodeValue = assimilateText(item.orig, stage);
+      }
+      const meta = STAGE_META[stage];
+      if (statusEl) statusEl.textContent = meta.msg;
+      if (pctEl) pctEl.textContent = `同化率 ${meta.pct}%`;
+      if (fillEl) fillEl.style.width = `${meta.pct}%`;
+      if (iconEl) {
+        const iconKey = stage >= 3 ? 'acs-keter' : 'acs-euclid';
+        const src = getEmoteSrc(iconKey);
+        if (src) iconEl.src = src;
+      }
+      document.title = stage >= 4 ? `/alison/ - 艾莉森·埃卡尔特的艾莉森·埃卡尔特 (SCP-2565)` : origTitle;
+      if (stepBtn) stepBtn.disabled = stage >= 4;
+    }
+
+    function bump() {
+      if (locked) return;
+      if (stage < 4) applyStage(stage + 1);
+    }
+
+    function reset() {
+      locked = false;
+      if (lockBtn) {
+        lockBtn.setAttribute('aria-pressed', 'false');
+        lockBtn.textContent = '[锁定当前阶段]';
+      }
+      applyStage(0);
+    }
+
+    stepBtn?.addEventListener('click', () => {
+      if (stage < 4) applyStage(stage + 1);
+    });
+    resetBtn?.addEventListener('click', reset);
+    lockBtn?.addEventListener('click', () => {
+      locked = !locked;
+      lockBtn.setAttribute('aria-pressed', String(locked));
+      lockBtn.textContent = locked ? '[已锁定阶段]' : '[锁定当前阶段]';
+    });
+
+    window.addEventListener('scroll', () => {
+      if (locked || stage >= 4) return;
+      const denom = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = window.scrollY / denom;
+      const auto = ratio >= 0.78 ? 4 : ratio >= 0.50 ? 3 : ratio >= 0.25 ? 2 : ratio >= 0.08 ? 1 : 0;
+      if (auto > stage) applyStage(auto);
+    }, { passive: true });
+
+    setInterval(() => {
+      if (!document.hidden && !locked && stage < 4) applyStage(stage + 1);
+    }, 24000);
+
+    scanEligible();
+    window.__alisonBreach = { setStage: applyStage, reset, bump, getStage: () => stage };
+  })();
 })();
 
 (() => {
