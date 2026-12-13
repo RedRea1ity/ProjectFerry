@@ -41,17 +41,24 @@
   overflow-wrap: anywhere;
 }
 
-/* Marsey Reaction Pills */
+/* Vote Pair (Green Postbox / Trails) + Meme Reaction Pills */
 .marsey-react-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px 6px;
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px dashed var(--post-border);
 }
 
+.vote-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vote-btn,
 .react-pill {
   display: inline-flex;
   align-items: center;
@@ -64,8 +71,26 @@
   cursor: pointer;
 }
 
+.vote-btn {
+  padding: 2px 8px 2px 3px;
+  font-weight: 700;
+}
+
+.vote-btn:hover,
 .react-pill:hover {
   border-color: var(--crimson);
+}
+
+.vote-btn.is-up[aria-pressed="true"] {
+  background: var(--post-alt);
+  border-color: var(--name);
+  color: var(--name);
+}
+
+.vote-btn.is-down[aria-pressed="true"] {
+  background: var(--warn-bg);
+  border-color: var(--crimson);
+  color: var(--crimson);
 }
 
 .react-pill[aria-pressed="true"] {
@@ -75,14 +100,30 @@
   font-weight: 700;
 }
 
-.react-pill img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
+.vote-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  flex: none;
 }
 
+.react-pill img {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  flex: none;
+}
+
+.vote-btn b,
 .react-pill b {
   color: var(--crimson);
+}
+
+.react-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--post-border);
+  margin: 0 2px;
 }
 
 /* Release Archive ListView & Catalog Mode */
@@ -215,6 +256,11 @@
 .label.bridge {
   border-color: var(--link);
   color: var(--link);
+}
+
+.label.alison {
+  border-color: #b95384;
+  color: var(--crimson);
 }
 
 /* 4chan /catalog Grid Mode */

@@ -102,8 +102,9 @@
   const snapshotEl = $('#ferry-snapshot');
   const snapshot = snapshotEl ? JSON.parse(snapshotEl.textContent) : { when: '', rows: [], notes: {}, labels: {} };
 
-  // --- Inlined Marsey-Charon Asset Helper ---
+  // --- Inlined Mascot / Emote Asset Helper ---
   const getMarseySrc = key => document.querySelector(`img[data-marsey="${key}"]`)?.src || '';
+  const getEmoteSrc = key => document.querySelector(`img[data-emote="${key}"]`)?.src || getMarseySrc(key);
 
   // --- Theme Switcher ---
   const THEME_COLORS = {
@@ -165,12 +166,12 @@
     kusoge: { icon: 'smug', text: '>/kusoge/ 电波老游收容所：专门拯救汉化组永远不会开坑的那一万部奇异搞笑生肉。' },
     bbs: { icon: 'smug', text: '>/bbs/ 匿名版可切四个分部对线，挂 GitHub ID 顶着头像发串；别拿换板当换马甲 (no samefagging)。' }
   };
-  const quipIdx = { smug: 0, panic: 0, shill: 0 };
+  const quipIdx = Object.create(null);
 
   function showToast(iconKey, text) {
     if (!toastEl) return;
     const frag = document.createDocumentFragment();
-    const src = getMarseySrc(iconKey);
+    const src = getEmoteSrc(iconKey);
     if (src) {
       const img = document.createElement('img');
       img.src = src;
@@ -185,10 +186,12 @@
   document.querySelectorAll('[data-marsey-btn]').forEach(btn => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.marseyBtn;
-      const list = QUIPS[key] || QUIPS.smug;
-      const idx = quipIdx[key] % list.length;
-      quipIdx[key] += 1;
+      const list = QUIPS[key] || Object.values(QUIPS)[0] || [];
+      if (!list.length) return;
+      const idx = (quipIdx[key] || 0) % list.length;
+      quipIdx[key] = (quipIdx[key] || 0) + 1;
       showToast(key, list[idx]);
+      if (key === 'alison_meme') window.__alisonBreach?.bump?.();
     });
   });
 
@@ -232,7 +235,7 @@
       bannerSlide.hidden = false;
       bannerSlide.className = `banner-slide ${slide.cls}`;
       const frag = document.createDocumentFragment();
-      const src = getMarseySrc(slide.marsey);
+      const src = getEmoteSrc(slide.emote || slide.marsey);
       if (src) {
         const img = document.createElement('img');
         img.src = src;
@@ -264,8 +267,13 @@
     fig.querySelector('.thumb-toggle')?.addEventListener('click', toggle);
   });
 
-  // --- Local WPD / rDrama-style Marsey Reaction Pills ---
+  // --- Local Forum Upvote/Downvote + Meme Reaction Pills ---
   const REACT_KEY = 'ferry-marsey-reacts-v1';
+  const REACT_HINT = '马西猫表态';
+  const VOTE_DEF = {
+    up: { emote: 'smug', label: '顶 · 已过河', base: 19 },
+    down: { emote: 'panic', label: '踩 · 炸档红温', base: 4 }
+  };
   const REACT_DEFS = [
     { id: 'ticket', marsey: 'shill', label: '发船票 BASED', base: 14 },
     { id: 'panic', marsey: 'panic', label: '红温了 OVER', base: 5 },
@@ -282,12 +290,58 @@
     const saved = readReacts();
     const active = saved[targetId] || {};
     const frag = document.createDocumentFragment();
+
+    // Upvote / Downvote pair (mutually exclusive)
+    if (VOTE_DEF && VOTE_DEF.up && VOTE_DEF.down) {
+      const pair = el('div', '', 'vote-pair');
+      const upDef = VOTE_DEF.up;
+      const downDef = VOTE_DEF.down;
+      const mkVote = (kind, def, arrow) => {
+        const activeVote = active.vote === kind;
+        const btn = el('button', '', `vote-btn is-${kind}`);
+        btn.type = 'button';
+        btn.setAttribute('aria-pressed', String(activeVote));
+        const src = getEmoteSrc(def.emote);
+        if (src) {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = '';
+          img.className = 'vote-icon';
+          btn.append(img);
+        }
+        const lbl = el('span', `${arrow} ${def.label}`);
+        const cnt = el('b', String(def.base + (activeVote ? 1 : 0)));
+        btn.append(lbl, cnt);
+        return { btn, cnt, def, kind };
+      };
+      const up = mkVote('up', upDef, '▲');
+      const down = mkVote('down', downDef, '▼');
+      const syncPair = voteVal => {
+        up.btn.setAttribute('aria-pressed', String(voteVal === 'up'));
+        up.cnt.textContent = String(up.def.base + (voteVal === 'up' ? 1 : 0));
+        down.btn.setAttribute('aria-pressed', String(voteVal === 'down'));
+        down.cnt.textContent = String(down.def.base + (voteVal === 'down' ? 1 : 0));
+      };
+      for (const side of [up, down]) {
+        side.btn.addEventListener('click', () => {
+          const cur = readReacts();
+          cur[targetId] ??= {};
+          const next = cur[targetId].vote === side.kind ? '' : side.kind;
+          cur[targetId].vote = next;
+          saveReacts(cur);
+          syncPair(next);
+        });
+      }
+      pair.append(up.btn, down.btn);
+      frag.append(pair, el('span', '', 'react-sep'));
+    }
+
     for (const def of REACT_DEFS) {
       const pressed = !!active[def.id];
       const pill = el('button', '', 'react-pill');
       pill.type = 'button';
       pill.setAttribute('aria-pressed', String(pressed));
-      const src = getMarseySrc(def.marsey);
+      const src = getEmoteSrc(def.emote || def.marsey);
       if (src) {
         const img = document.createElement('img');
         img.src = src;
@@ -305,6 +359,7 @@
         saveReacts(cur);
         pill.setAttribute('aria-pressed', String(next));
         count.textContent = String(def.base + (next ? 1 : 0));
+        if (next && def.id === 'breach') window.__alisonBreach?.bump?.();
       });
       frag.append(pill);
     }
@@ -346,7 +401,7 @@
         filter();
       }
       const note = BOARD_NOTES[b];
-      if (note) showToast(note.icon, note.text);
+      if (note) showToast(note.emote || note.icon, note.text);
     });
   });
 
@@ -509,11 +564,11 @@
   function makeAvatar(user, sizeClass = '') {
     const box = el('span', '', `avatar-box${sizeClass ? ' ' + sizeClass : ''}${user ? '' : ' avatar-guest'}`);
     if (!user) {
-      const guestMarsey = getMarseySrc('smug');
+      const guestMarsey = getEmoteSrc('guest') || getMarseySrc('smug');
       if (guestMarsey) {
         const img = document.createElement('img');
         img.src = guestMarsey;
-        img.alt = 'Anonymous Marsey-Charon';
+        img.alt = 'Anonymous';
         box.append(img);
       } else {
         box.textContent = '?';
@@ -950,7 +1005,8 @@
             floor: nextFloor,
             opLogin: topic.user?.login,
             issueUrl: created.html_url || `${C.repo}/issues/${topic.number}`,
-            onQuote: quoteFloor
+            onQuote: quoteFloor,
+            reactId: created.id ? `comment-${created.id}` : ''
           }));
           topic.comments = (topic.comments || 0) + 1;
           if (metaEl) metaEl.textContent = `${topic.state === 'closed' ? '[已结串]' : '[讨论中]'} · ${topic.comments} 回复`;
@@ -997,7 +1053,8 @@
           floor: idx + 2,
           opLogin: topic.user?.login,
           issueUrl: c.html_url || `${C.repo}/issues/${topic.number}`,
-          onQuote: quoteFloor
+          onQuote: quoteFloor,
+          reactId: c.id ? `comment-${c.id}` : `issue-${topic.number}-f${idx + 2}`
         }));
       });
       if (topic.comments > rows.length) {
@@ -1071,7 +1128,7 @@
       }
       box.replaceChildren(frag);
       state.textContent = topics.length
-        ? `已同步最近更新的 ${Math.min(topics.length, 8)} 串（点开看楼层、>>引用与马西猫表态）。`
+        ? `已同步最近更新的 ${Math.min(topics.length, 8)} 串（点开看楼层、>>引用与${REACT_HINT}）。`
         : '目前 0 帖，点上方「＋ Start a Thread / 开新串」发第一帖。';
     } catch {
       state.textContent = '读不到帖子（网络受限或接口限流）。可直接前往 GitHub Issues 查看。';
@@ -1095,12 +1152,37 @@
     }
   }
 
+  const homeBoard = document.body?.dataset?.homeBoard || 'ferry';
+
+  function decodeB64Utf8(b64) {
+    const bin = atob(String(b64 || '').replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  async function fetchHomeReadme() {
+    if (homeBoard === 'ferry') {
+      try {
+        return await req('https://raw.githubusercontent.com/RedRea1ity/ProjectFerry/main/README.md', { raw: true, token: '' });
+      } catch {}
+    }
+    const meta = await req(`${FerryCatalog.api}/readme`, { token: '' });
+    if (!meta?.content) throw Error('readme unavailable');
+    return decodeB64Utf8(meta.content);
+  }
+
   async function refresh() {
     const [rs, ms] = await Promise.allSettled([
       releases(),
-      req('https://raw.githubusercontent.com/RedRea1ity/ProjectFerry/main/README.md', { raw: true, token: '' })
+      fetchHomeReadme()
     ]);
-    const rows = rs.status === 'fulfilled' ? rs.value : snapshot.rows;
+    let rows = rs.status === 'fulfilled' ? rs.value : snapshot.rows;
+    if (homeBoard === 'alison' && Array.isArray(rows)) {
+      const lead = rows.find(x => /^kiseki-v/i.test(x.tag));
+      if (lead) rows = rows.map(x => ({ ...x, kind: x === lead ? 'app' : (/^alison-v/i.test(x.tag) ? 'alison' : x.kind) }));
+    }
+    if (!rows.length && snapshot.rows.length && homeBoard !== 'bzzip') rows = snapshot.rows;
     const notes = ms.status === 'fulfilled' ? C.readNotes(ms.value) : snapshot.notes;
     const labels = ms.status === 'fulfilled' ? C.readLabels(ms.value) : (snapshot.labels || {});
     display(rows, notes, labels);
@@ -1172,7 +1254,7 @@
     try { localStorage.setItem(boardKey, key); } catch {}
     syncBoardChrome();
     const note = BOARD_NOTES[key];
-    if (note) showToast(note.icon, note.text);
+    if (note) showToast(note.emote || note.icon, note.text);
     forum();
   }
 
@@ -1273,4 +1355,160 @@
       forum();
     }
   }
+
+  // --- SCP-2565 Alison Eckhart Progressive Containment Breach (/alison/ only; links strictly immune) ---
+  (() => {
+    if (homeBoard !== 'alison') return;
+    const hud = $('#alison-breach-hud');
+    if (!hud) return;
+
+    const IMMUNE_SEL = [
+      'a', 'button', 'input', 'textarea', 'select', 'option', 'label',
+      'code', 'pre', 'script', 'style', 'noscript', 'time', 'dialog',
+      '.board-nav', '.actions', '.repo-actions', '.slip', '.disc-deck',
+      '.bbs-boards', '.boardbar', '.boardlinks', '.friend-links',
+      '.archive-controls', '.sync-status', '.footlinks', '.byline',
+      '.marsey-react-bar', '.marsey-strip', '#alison-breach-hud',
+      '#threads summary', '.board-dir-table', '.ib-time', '.ib-postno'
+    ].join(', ');
+
+    // Inline tokens inside prose (URLs, filenames, tags, paths, SCP IDs) that must NEVER be assimilated.
+    const SAFE_INLINE_RE = /(https?:\/\/[^\s<>]+|(?:github\.com|redrea1ity\.github\.io|wikidot\.com|scp-wiki\.wikidot\.com|falcom\.wiki)[^\s<>]*|\/(?:index|ferry|scipnet|alison|bzzip|raisa|bbs|catalog|secret|kiseki|2565|scene|auto-ai|dual|breach)\b\/?|(?:kiseki|alison)?-?v\d+\.\d+(?:\.\d+)?[\w.-]*|[\w.-]+\.(?:exe|apk|zip|png|webp|svg|wav|mp3|json|md|py|cjs|mjs)\b|(?:Alt|Ctrl|Shift)\+[A-Za-z0-9+]+|SCP-\d+[-\w]*|2565-K)/gi;
+
+    const TIERS = [
+      null,
+      /(工具|脚本|客户端|软件|系统|程序|档案|信息|剪贴板|词条|热键)/g,
+      /(终端|面板|词库|规则|接口|引擎|模型|场景|版本|消息|内容|功能|磁贴|菜单|配方)/g,
+      /(朋友|那个人|群聊|手机|电脑|桌面|页面|匿名版|秘密|真相|异常|模因|双线|主线|轨迹)/g,
+      /(我们|你们|他们|大家|问题|回复|说明|简介|记录|故事|东西|一切|家伙|说话)/g
+    ];
+    const AE = '艾莉森·埃卡尔特';
+    const origTitle = document.title;
+    const tracked = [];
+    const seen = new WeakSet();
+
+    function scanEligible() {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          const p = node.parentElement;
+          if (!p || p.closest(IMMUNE_SEL)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      let n;
+      while ((n = walker.nextNode())) {
+        if (!seen.has(n)) {
+          seen.add(n);
+          tracked.push({ node: n, orig: n.nodeValue });
+        }
+      }
+    }
+
+    function assimilateProse(str, stage) {
+      if (stage <= 0) return str;
+      let out = str;
+      for (let s = 1; s <= stage; s++) {
+        out = out.replace(TIERS[s], AE);
+      }
+      if (stage >= 4) {
+        out = out.replace(/艾莉森·埃卡尔特(?:的|与|和)?艾莉森·埃卡尔特/g, '艾莉森·埃卡尔特的艾莉森·埃卡尔特');
+      }
+      return out;
+    }
+
+    function assimilateText(orig, stage) {
+      if (stage <= 0) return orig;
+      SAFE_INLINE_RE.lastIndex = 0;
+      let out = '';
+      let last = 0;
+      let m;
+      while ((m = SAFE_INLINE_RE.exec(orig)) !== null) {
+        if (m.index > last) out += assimilateProse(orig.slice(last, m.index), stage);
+        out += m[0];
+        last = m.index + m[0].length;
+      }
+      if (last < orig.length) out += assimilateProse(orig.slice(last), stage);
+      return out;
+    }
+
+    let stage = 0;
+    let locked = false;
+    const statusEl = $('#breach-status');
+    const pctEl = $('#breach-pct');
+    const fillEl = $('#breach-fill');
+    const iconEl = $('#breach-acs-icon');
+    const stepBtn = $('#breach-step');
+    const resetBtn = $('#breach-reset');
+    const lockBtn = $('#breach-lock');
+
+    const STAGE_META = [
+      { pct: 0, cls: 'EUCLID', msg: '阶段 0/4 [EUCLID] · 语义完整 100% · 向下滚动或互动将逐步触发自动提喻同化（所有超链接与下载按钮免疫）' },
+      { pct: 25, cls: 'EUCLID', msg: '阶段 1/4 [EUCLID] · 轻度溢出 · 非核心名词开始出现「艾莉森·埃卡尔特」同化（链接免疫）' },
+      { pct: 50, cls: 'EUCLID -> KETER', msg: '阶段 2/4 [收容松动] · 中度提喻扩散 · 词库与终端字段已被艾莉森·埃卡尔特覆盖（链接免疫）' },
+      { pct: 75, cls: 'KETER', msg: '阶段 3/4 [KETER] · 高度收容失效 · 艾莉森·埃卡尔特正接管周边正文，请勿在群聊复制艾莉森·埃卡尔特' },
+      { pct: 100, cls: 'KETER / AE-BREACH', msg: '阶段 4/4 [全面收容失效] · 一切艾莉森·埃卡尔特均已艾莉森·埃卡尔特——唯独超链接与下载按钮仍坚守原状' }
+    ];
+
+    function applyStage(next) {
+      const clamped = Math.max(0, Math.min(4, Number(next) || 0));
+      scanEligible();
+      stage = clamped;
+      document.documentElement.dataset.breach = String(stage);
+      for (const item of tracked) {
+        if (!item.node.isConnected) continue;
+        item.node.nodeValue = assimilateText(item.orig, stage);
+      }
+      const meta = STAGE_META[stage];
+      if (statusEl) statusEl.textContent = meta.msg;
+      if (pctEl) pctEl.textContent = `同化率 ${meta.pct}%`;
+      if (fillEl) fillEl.style.width = `${meta.pct}%`;
+      if (iconEl) {
+        const iconKey = stage >= 3 ? 'acs-keter' : 'acs-euclid';
+        const src = getEmoteSrc(iconKey);
+        if (src) iconEl.src = src;
+      }
+      document.title = stage >= 4 ? `/alison/ - 艾莉森·埃卡尔特的艾莉森·埃卡尔特 (SCP-2565)` : origTitle;
+      if (stepBtn) stepBtn.disabled = stage >= 4;
+    }
+
+    function bump() {
+      if (locked) return;
+      if (stage < 4) applyStage(stage + 1);
+    }
+
+    function reset() {
+      locked = false;
+      if (lockBtn) {
+        lockBtn.setAttribute('aria-pressed', 'false');
+        lockBtn.textContent = '[锁定当前阶段]';
+      }
+      applyStage(0);
+    }
+
+    stepBtn?.addEventListener('click', () => {
+      if (stage < 4) applyStage(stage + 1);
+    });
+    resetBtn?.addEventListener('click', reset);
+    lockBtn?.addEventListener('click', () => {
+      locked = !locked;
+      lockBtn.setAttribute('aria-pressed', String(locked));
+      lockBtn.textContent = locked ? '[已锁定阶段]' : '[锁定当前阶段]';
+    });
+
+    window.addEventListener('scroll', () => {
+      if (locked || stage >= 4) return;
+      const denom = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = window.scrollY / denom;
+      const auto = ratio >= 0.78 ? 4 : ratio >= 0.50 ? 3 : ratio >= 0.25 ? 2 : ratio >= 0.08 ? 1 : 0;
+      if (auto > stage) applyStage(auto);
+    }, { passive: true });
+
+    setInterval(() => {
+      if (!document.hidden && !locked && stage < 4) applyStage(stage + 1);
+    }, 24000);
+
+    scanEligible();
+    window.__alisonBreach = { setStage: applyStage, reset, bump, getStage: () => stage };
+  })();
 })();

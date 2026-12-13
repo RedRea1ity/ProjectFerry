@@ -26,7 +26,10 @@ const FerryCatalog = (() => {
       .filter(r => r && !r.draft && r.tag_name && Number.isFinite(Date.parse(r.published_at)))
       .map(r => {
         const tag = String(r.tag_name);
-        const kind = /^bridge[-/]/i.test(tag) ? 'bridge' : /^v?\d+\./i.test(tag) ? 'app' : 'other';
+        const kind = /^bridge[-/]/i.test(tag) ? 'bridge'
+          : /^kiseki[-/]/i.test(tag) ? 'app'
+          : /^alison[-/]/i.test(tag) ? 'alison'
+          : /^v?\d+\./i.test(tag) ? 'app' : 'other';
         const assets = (r.assets || [])
           .filter(a => a.state === 'uploaded' && a.name && Number.isFinite(a.size))
           .map(a => ({
@@ -150,8 +153,45 @@ const FerryCatalog = (() => {
   function head(list, labels = {}) {
     const cfg = headConfig || {};
     const r = list.find(x => x.kind === 'app');
-    if (!r) return `<p>暂未找到桌面版。<a href="${repo}/releases">查看所有发行 ↗</a></p>`;
+    if (!r && cfg.sourceOnly) {
+      return [
+        `<div class="ib-post-head">`,
+        `  <span class="ib-pin">${esc(cfg.sourcePin || '[收容档案 · 仅源码]')}</span>`,
+        `  <strong class="ib-subject">${esc(cfg.subject || 'SOURCE ARCHIVE')}</strong>`,
+        `  <span class="ib-name">RedRea1ity</span>`,
+        `  <span class="ib-capcode">${esc(cfg.sourceCap || '## SAFE / TEMPEST')}</span>`,
+        `  <span class="ib-postno">${esc(cfg.sourceNo || 'No.SOURCE')}</span>`,
+        `  <span class="stamp stamp-warn">${esc(cfg.sourceStamp || '无公开发行 · 仅源码')}</span>`,
+        `</div>`,
+        `<div class="ib-quote">`,
+        ...(cfg.green || []).map(line => `  <p class="greentext">${line}</p>`),
+        `</div>`,
+        `<div class="actions">`,
+        `  <a class="mainbtn" id="current-download" href="${esc(repo)}" target="_blank" rel="noopener">${esc(cfg.btn || '↓ 前往仓库领源码 ↗')}</a>`,
+        `  <a class="ib-btn" href="${esc(repo)}#readme" target="_blank" rel="noopener">[翻看测试日志 / README ↗]</a>`,
+        `</div>`,
+        `<aside class="slip">`,
+        `  <div class="sliptop"><span>FILE: ${esc(cfg.empty || '仅源码')}</span> <small>${esc(cfg.sourceEnv || 'Python / 本地运行')}</small></div>`,
+        `  <dl>`,
+        `    <div><dt>形式</dt><dd>${esc(cfg.sourceForm || '源码自取（未配发 EXE）')}</dd></div>`,
+        `    <div><dt>运行</dt><dd>${esc(cfg.sourceEnv || 'Python / PySide6')}</dd></div>`,
+        `    <div><dt>状态</dt><dd>${esc(cfg.sourceState || 'TEMPEST CERTIFIED')}</dd></div>`,
+        `  </dl>`,
+        `  <small>${esc(cfg.sourceNote || '异常机制本地生效，请自行承担测试风险。')}</small>`,
+        `</aside>`
+      ].join('');
+    }
+    if (!r) return `<p>暂未找到发行版。<a href="${repo}/releases">查看所有发行 ↗</a></p>`;
     const a = r.assets.find(x => new RegExp(cfg.assetRe || '^ProjectFerry\\.exe$', 'i').test(x.name));
+    const sec = cfg.secondaryAssetRe
+      ? r.assets.find(x => new RegExp(cfg.secondaryAssetRe, 'i').test(x.name))
+      : null;
+    const altR = cfg.altTagPrefix
+      ? list.find(x => x.tag && x.tag.startsWith(cfg.altTagPrefix))
+      : null;
+    const altA = altR && cfg.altAssetRe
+      ? altR.assets.find(x => new RegExp(cfg.altAssetRe, 'i').test(x.name))
+      : altR?.assets?.[0];
     const stable = list.find(x => x.kind === 'app' && !x.pre);
     const badge = versionBadge(r, labels);
     const warn = r.pre && (/不稳定|实验|alpha/i.test(badge) || /alpha/i.test(r.tag));
@@ -175,6 +215,8 @@ const FerryCatalog = (() => {
       `</div>`,
       `<div class="actions">`,
       `  <a class="mainbtn" id="current-download" href="${a ? esc(dl(r, a)) : tagLink(r.tag)}">${a ? (cfg.btn || '↓ 立即提货 Windows 免安装版 (EXE)') : (cfg.emptyBtn || '查看本版可用附件 ↗')}</a>`,
+      sec ? `  <a class="ib-btn" href="${esc(dl(r, sec))}">${esc(cfg.secondaryBtn || '↓ 下载 Android 版 (APK)')}</a>` : '',
+      altA ? `  <a class="ib-btn" href="${esc(dl(altR, altA))}">${esc(cfg.altBtn || '↓ 另一主线')} ${esc(altR.tag)}</a>` : '',
       `  <a class="ib-btn" href="${tagLink(r.tag)}">[翻看本版发版日志 ↗]</a>`,
       `  ${stable && stable.tag !== r.tag ? `<span class="stable">不敢上实验贼船？ <a href="${tagLink(stable.tag)}">&gt;&gt; 退守最近正式版 ${esc(stable.tag)}</a></span>` : ''}`,
       `</div>`,
@@ -187,16 +229,16 @@ const FerryCatalog = (() => {
       `  </dl>`,
       `  ${a?.sha ? `<details><summary>[校验 SHA-256 防调包]</summary><code>${esc(a.sha)}</code></details>` : '<small>本版未提供 SHA-256。</small>'}`,
       `</aside>`
-    ].join('');
+    ].filter(Boolean).join('');
   }
 
   function chain(list, notes = {}, labels = {}) {
     return list.map((r, i) => {
-      const kinds = { app: '工作台', bridge: '桥接', other: '其他' };
+      const kinds = { app: /^kiseki[-/]/i.test(r.tag) ? '轨言轨语' : '工作台', bridge: '桥接', alison: '艾莉森线', other: '其他' };
       const desc = annotation[r.tag] || notes[r.tag]?.[0] || r.summary || '查看发行页中的文件与记录。';
       const qual = labels && labels[r.tag] ? ` · ${labels[r.tag]}` : '';
       const warn = r.pre && (/不稳定|实验|alpha/i.test(qual) || /alpha/i.test(r.tag));
-      return `<li data-kind="${r.kind}"><span class="disc-no" aria-hidden="true">#${String(list.length - i).padStart(2, '0')}</span><div class="record"><div class="record-title"><a href="${tagLink(r.tag)}">${esc(r.tag)}</a><span class="label ${r.kind}${r.pre ? ' pre' : ''}${warn ? ' is-warn' : ''}">[${kinds[r.kind]} · ${r.pre ? '预发布' : '正式'}${esc(qual)}]</span></div><p>${esc(desc)}</p></div><time datetime="${esc(r.at)}">${date(r.at)}</time></li>`;
+      return `<li data-kind="${r.kind}"><span class="disc-no" aria-hidden="true">#${String(list.length - i).padStart(2, '0')}</span><div class="record"><div class="record-title"><a href="${tagLink(r.tag)}">${esc(r.tag)}</a><span class="label ${r.kind}${r.pre ? ' pre' : ''}${warn ? ' is-warn' : ''}">[${kinds[r.kind] || '其他'} · ${r.pre ? '预发布' : '正式'}${esc(qual)}]</span></div><p>${esc(desc)}</p></div><time datetime="${esc(r.at)}">${date(r.at)}</time></li>`;
     }).join('');
   }
 

@@ -26,7 +26,7 @@
         <span class="nav-brackets">]</span>
         <span class="nav-umbrella">// REDREA1ITY IMAGEBOARD</span>
       </div>
-      <div class="board-sub">
+      <!-- board-sub --><div class="board-sub">
         <span class="nav-sublabel">/ferry/ 子板：</span>
         <span class="nav-brackets">[</span>
         <a href="#archive" data-board="app" title="筛选桌面本体">/l10n/</a> /
@@ -38,7 +38,7 @@
         <a href="#notebook" data-board="rawbin" title="原始二进制与自翻码表">/rawbin/</a> /
         <a href="#notebook" data-board="kusoge" title="奇异搞笑电波老游">/kusoge/</a>
         <span class="nav-brackets">]</span>
-      </div>
+      </div><!-- /board-sub -->
     </div>
     <div class="board-right">
       <a href="#player">[BGM]</a>
@@ -81,14 +81,15 @@
         <p class="board-umbrella">[GLOBAL ANNOUNCEMENT] 本站已从单板 <code>/ferry/</code> 扩建为 <strong>RedRea1ity 全体仓库综合匿名版</strong>：置顶主串仍是 <a href="#downloads">/ferry/ 摆渡计划</a>，其余三块分板在下方 <a href="#index">/index/ 自取</a>。<code>&gt;implying 发错板了？</code> 没发错，四块板共用这套 gh-pages 门牌。<span class="spoiler" tabindex="0">（域名还挂在 ProjectFerry 底下，别问，问就是白嫖 Pages）</span></p>
       </div>
 
-      <div class="chaos-stats" aria-label="站点状态梗栏">
+      <!-- board-banner-notice -->
+      <!-- chaos-stats --><div class="chaos-stats" aria-label="站点状态梗栏">
         <span>[BOARDS: 04 ACTIVE]</span>
         <span>[ENGINES: 35+ 邪典引擎]</span>
         <span>[BUILD: ALPHA/随时炸膛]</span>
         <span>[SANITY: 0%]</span>
         <span>[MOJIBAKE: CRITICAL]</span>
         <span>[JANNIES: 0 (AFK)]</span>
-      </div>
+      </div><!-- /chaos-stats -->
 
       <div class="marsey-strip" role="group" aria-label="卡戎版马西猫社区表情贴纸">
         <button type="button" class="marsey-card" data-marsey-btn="smug">
@@ -116,12 +117,12 @@
           <div id="broadcast-track" class="ticker-track"><!-- broadcast-items --></div>
         </div>
       </div>
-      <div class="board-rules">
+      <!-- board-rules --><div class="board-rules">
         <p class="rule-alert">[!] <strong>Rule 1 (No Warranty)</strong>：本站无后台、无审核、无免责，纯静态直连 GitHub Releases &amp; Issues；Alpha 版主打「能跑就行，炸了随缘」，不备份原档直接写回炸了的 <span class="spoiler" tabindex="0">别发帖哭丧，Anons 只会给你刷 Sage，卡戎不负责捞人</span>。</p>
         <p class="rule-warn">[!] <strong>Rule 2 (Lurk Moar)</strong>：别把 API 密钥、<code>ferry_config.json</code> 或整部商业生肉贴进公共揭示板（贴了直接全网公用）；报错请甩版本号 + 引擎 + 脱敏报告，<span class="spoiler" tabindex="0">只发一句「打不开救命」的直接喂马西猫</span>。</p>
         <p class="rule-info">[i] <strong>Rule 3 (Multi-Board)</strong>：<code>/index/</code> 是全分部目录，<code>/ferry/</code> 仍置顶；楼下匿名版可随时切分部写进对应仓库 Issues，<span class="spoiler" tabindex="0">切板不清 Tripcode，别拿换板当换马甲 (no samefagging)</span>。</p>
         <p id="board-toast" class="board-toast" role="status" aria-live="polite">&gt;be me，2026 年还在硬啃 1997 年无汉化电波老游 (ﾟ∀。) 点上面三只卡戎马西猫或板块简称听发癫播报。</p>
-      </div>
+      </div><!-- /board-rules -->
     </section>
 
     <section class="disc-deck" aria-labelledby="deck-title" id="player">
@@ -194,7 +195,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
         <div class="op-replies">
           <article class="ib-reply" id="guide" aria-labelledby="readme">
-            <div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
+            <!-- reply-guide --><div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
                 <strong class="ib-subject">防炸必看 / READ THIS OR GET FILTERED</strong>
@@ -225,7 +226,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                   </div>
                 </li>
               </ol>
-            </div>
+            </div><!-- /reply-guide -->
           </article>
 
           <article class="ib-reply" id="notebook" aria-labelledby="dev-title">
@@ -267,7 +268,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                 <p class="greentext">&gt;使命：超度一万个想打游戏却卡死在生肉门槛的倒霉蛋过河看懂剧情 <span class="spoiler" tabindex="0">（谁再敢不备份直接原盘写回，卡戎就拿手里那根木桨敲谁天灵盖）</span></p>
               </aside>
               <p class="notebook-copy">本质是个非科班人员拿 AI 硬搓出来的工具：本来只想给 MC 整合包补中文，后来想起盘里躺着一万个没人碰的奇异搞笑老游戏，干脆把吉里吉里、RPG Maker、Godot、Leaf LVNS3、PC-98 磁盘、土星/PS1/PS2 光盘以至 <code>jvav</code> 功能机、塞班、黑莓一股脑全塞进来了。注：塞班黑莓安卓指的是桌面端能拆这些镜像包，不是叫你在诺基亚 N95 上装本软件。</p>
-              <p class="greentext">&gt;顺带一提，这页本来上课水作业就想走 4chan 超——级混乱风，中间生出多余感情改了 Win9x，现在兜兜转转终于还是发配回地下匿名版了。we are so back.</p>
+              <!-- notebook-meta --><p class="greentext">&gt;顺带一提，这页本来上课水作业就想走 4chan 超——级混乱风，中间生出多余感情改了 Win9x，现在兜兜转转终于还是发配回地下匿名版了。we are so back.</p><!-- /notebook-meta -->
               <details class="excerpt">
                 <summary>[展开 README 碎碎念摘录]</summary>
                 <div id="readme-notes"><!-- readme-notes --></div>
@@ -277,7 +278,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
           </article>
 
           <article class="ib-reply" aria-label="全平台黑名单点名">
-            <div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
+            <!-- reply-rollcall --><div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
                 <strong class="ib-subject">目前已塞进去的奇怪格式清单 / ROLL CALL</strong>
@@ -293,7 +294,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 <span class="greentext">&gt;Unity / UE4-5 / Godot / KRKR / Ren'Py / RPGMaker / AGS / Flash / Ink</span>
 <span class="greentext">&gt;Minecraft 1.20.1 Forge 资源包 + 零 Mixin 桥接</span>
 <span class="spoiler" tabindex="0">作者放假回家翻老硬盘库存，保不齐哪天半夜又往里塞十个冷门平台</span></p>
-            </div>
+            </div><!-- /reply-rollcall -->
           </article>
         </div>
       </section>
@@ -439,6 +440,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                   <a class="repo-btn" href="https://github.com/RedRea1ity/SCiPNET#readme" target="_blank" rel="noopener">[Dossier ↗]</a>
                 </div>
                 <p class="repo-note">正文与徽记遵循 CC BY-SA 3.0；<span class="spoiler" tabindex="0">别来函索要 Keter 级档案，O5 没批，访问记录已保存 [数据删除]</span></p>
+                <div class="marsey-react-bar" data-react-id="repo-scipnet" aria-label="帖子顶踩与表情回应"></div>
               </div>
             </div>
           </article>
@@ -476,10 +478,10 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                   <li><b class="tag-both">双线</b> 独立分支与 <code>alison-v*</code> / <code>kiseki-v*</code> Release 前缀互不串台，允许群聊双开互殴；PC 双开热键刻意错开</li>
                   <li><b class="tag-alison">艾线</b> SCP-2565 自动提喻语义学异常，3 档收容等级 + 浓度滑块 + 同词必传染 + 试毒沙盒，保留 <code>[表情]</code> / URL / @提及骨架</li>
                 </ul>
-                <p class="repo-latest" data-latest="alison-vs-kiseki" data-prefixes="alison-v,kiseki-v">最新发版 kiseki-v1.2.1 / alison-v1.1.1</p>
+                <p class="repo-latest" data-latest="alison-vs-kiseki" data-prefixes="alison-v,kiseki-v">最新发版 kiseki-v1.3.0 / alison-v1.1.1</p>
                 <div class="repo-actions">
-                  <a class="repo-dl" data-release="alison-vs-kiseki" data-prefix="kiseki-v" data-asset=".exe" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases/download/kiseki-v1.2.1/kiseki-lang-windows-v1.2.1.exe">↓ 领收容物 kiseki-v1.2.1 · Windows EXE (74.42 MiB)</a>
-                  <a class="repo-dl" data-release="alison-vs-kiseki" data-prefix="kiseki-v" data-asset=".apk" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases/download/kiseki-v1.2.1/kiseki-lang-v1.2.1.apk">↓ 领收容物 kiseki-v1.2.1 · APK (0.24 MiB)</a>
+                  <a class="repo-dl" data-release="alison-vs-kiseki" data-prefix="kiseki-v" data-asset=".exe" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases/download/kiseki-v1.3.0/kiseki-lang-windows-v1.3.0.exe">↓ 领收容物 kiseki-v1.3.0 · Windows EXE (74.44 MiB)</a>
+                  <a class="repo-dl" data-release="alison-vs-kiseki" data-prefix="kiseki-v" data-asset=".apk" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases/download/kiseki-v1.3.0/kiseki-lang-v1.3.0.apk">↓ 领收容物 kiseki-v1.3.0 · APK (0.25 MiB)</a>
                   <a class="repo-dl" data-release="alison-vs-kiseki" data-prefix="alison-v" data-asset=".apk" href="https://github.com/RedRea1ity/alison-vs-kiseki/releases/download/alison-v1.1.1/alison-eckhart-v1.1.1.apk">↓ 领收容物 alison-v1.1.1 · APK (0.25 MiB)</a>
                   <button type="button" class="repo-btn" data-jump-board="alison">[进入 /alison/ 匿名版 ↓]</button>
                   <a class="repo-btn" href="https://redrea1ity.github.io/alison-vs-kiseki/" target="_blank" rel="noopener">[发布页 ↗]</a>
@@ -487,6 +489,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                   <a class="repo-btn" href="https://github.com/RedRea1ity/alison-vs-kiseki" target="_blank" rel="noopener">[Repo ↗]</a>
                 </div>
                 <p class="repo-note">项目编号 SCP-2565-CN-KISEKI，等级 Euclid → <strong>Keter</strong>；特殊收容措施 <span class="spoiler" tabindex="0">没有那个必要，看来演员们都到齐了呢</span>。轨言轨语规则改编自 Vincent-the-gamer/skills（Apache-2.0），SCP-2565 概念 CC BY-SA 3.0。</p>
+                <div class="marsey-react-bar" data-react-id="repo-alison" aria-label="帖子顶踩与表情回应"></div>
               </div>
             </div>
           </article>
@@ -529,6 +532,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
                   <a class="repo-btn" href="https://scp-wiki.wikidot.com/scp-3045" target="_blank" rel="noopener">[SCP-3045 原档 ↗]</a>
                 </div>
                 <p class="repo-note">[!] 异常触发会<strong>真的破坏文件内容</strong>，别拿毕业论文试水；<span class="spoiler" tabindex="0">整蛊结束记得告诉对方真相，并把「实验性压缩算法」关掉</span>。本分部与 <code>/scipnet/</code> 同属基金会宇宙。</p>
+                <div class="marsey-react-bar" data-react-id="repo-bzzip" aria-label="帖子顶踩与表情回应"></div>
               </div>
             </div>
           </article>
@@ -541,19 +545,19 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
       <!-- Release Archive & Catalog -->
       <section class="band archive" id="archive" aria-labelledby="arc-title">
-        <div class="section-bar">
+        <!-- archive-head --><div class="section-bar">
           <span class="chapter">/ferry/catalog :: ARCHIVE :: BUMP LIMIT</span>
           <h2 id="arc-title">历代版本黑历史 · 赛博考古档案</h2>
           <div class="dashes"></div>
-        </div>
+        </div><!-- /archive-head -->
         <div class="archive-intro">
-          <p>按入库时间倒序排列（北京时间 UTC+8），黄标=早期测试随时炸膛，蓝框=MC 桥接。回报 Bug 前先核对是不是老掉牙旧版。</p>
+          <!-- archive-intro --><p>按入库时间倒序排列（北京时间 UTC+8），黄标=早期测试随时炸膛，蓝框=MC 桥接。回报 Bug 前先核对是不是老掉牙旧版。</p><!-- /archive-intro -->
           <div class="archive-controls">
-            <div id="filters" class="filters" hidden role="group" aria-label="筛选版本">
+            <!-- archive-filters --><div id="filters" class="filters" hidden role="group" aria-label="筛选版本">
               <button type="button" data-pick="all" aria-pressed="true">[全部]</button>
               <button type="button" data-pick="app" aria-pressed="false">[桌面本体]</button>
               <button type="button" data-pick="bridge" aria-pressed="false">[MC 桥接]</button>
-            </div>
+            </div><!-- /archive-filters -->
             <button type="button" id="view-toggle" class="ib-btn" aria-pressed="false">[切换图录 /catalog]</button>
           </div>
         </div>
@@ -658,20 +662,20 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
     <footer>
       <div class="status-cell status-brand">
-        <div class="banner88" aria-hidden="true"><span>/i/</span><b>综合发布所<small>4CH·8CH</small></b></div>
+        <!-- footer-banner88 --><div class="banner88" aria-hidden="true"><span>/i/</span><b>综合发布所<small>4CH·8CH</small></b></div><!-- /footer-banner88 -->
         <p>
           <strong>/index/ · RedRea1ity 地下综合发布所（主推 /ferry/ 摆渡计划）</strong><br>
-          <small>NO WARRANTY. 动手前先备份原档，炸档卡戎只负责递单程船票。各自商标与正文归各自权利人；SCP 基金会相关概念 CC BY-SA 3.0；轨言轨语规则 Apache-2.0；分部梗图贴纸仅作非商业玩梗引用（轨迹角色立绘源自 Falcom / falcom.wiki，绿皮邮筒源自 RoboHash / 萌娘共享，其余图标源自 Twemoji CC BY 4.0）。</small>
+          <!-- footer-disclaimer --><small>NO WARRANTY. 动手前先备份原档，炸档卡戎只负责递单程船票。各自商标与正文归各自权利人；SCP 基金会相关概念 CC BY-SA 3.0；轨言轨语规则 Apache-2.0；分部梗图贴纸仅作非商业玩梗引用（轨迹角色立绘源自 Falcom / falcom.wiki，绿皮邮筒源自 RoboHash / 萌娘共享，其余图标源自 Twemoji CC BY 4.0）。</small><!-- /footer-disclaimer -->
         </p>
       </div>
-      <div class="status-cell micro-badges" aria-hidden="true">
+      <!-- footer-badges --><div class="status-cell micro-badges" aria-hidden="true">
         <span>[/f/ FERRY STICKY]</span>
         <span>[/scipnet/ RAISA]</span>
         <span>[SCP-3045 SAFE]</span>
         <span>[SCP-2565 KETER]</span>
         <span>[35+ ENGINES]</span>
         <span>[MARSEY POWERED]</span>
-      </div>
+      </div><!-- /footer-badges -->
       <div class="status-cell status-counter" id="visit-counter" aria-live="polite" title="本站访客人数与总访问量统计">
         <span class="hit-item">LURKERS/UV <b id="visit-uv" class="hit-lcd">------</b></span>
         <span class="hit-sep" aria-hidden="true">/</span>
@@ -756,6 +760,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
         <p id="gh-dlg-status" class="dlg-status" role="status"></p>
       </div>
     </dialog>
+  <!-- emote-bank -->
   </div>
   <script type="module" src="./src/depot.js"></script>
 </body>

@@ -12,20 +12,26 @@ const MIME = {
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg'
 };
 
-const notes = `ProjectFerry banner/workbench/Charon-Marsey art: Copyright (c) 2026 摆渡计划 / ProjectFerry contributors.\nBoard stickers: Trails character portraits (Rean/Estelle, Falcom / falcom.wiki) re-captioned as non-commercial parody memes; green postbox robot (Areyoucrazytom's avatar via RoboHash / moegirl Tentacle.jpg); Twemoji glyphs (CC BY 4.0, twitter/twemoji). All rights remain with their respective owners. SCP Foundation, SCP-2565 (Alison Eckhart) and SCP-3045 concepts are CC BY-SA 3.0 (scp-wiki.wikidot.com); kiseki-lang rules are Apache-2.0 (Vincent-the-gamer/skills). All four repositories belong to RedRea1ity.\n${read('project-license.txt')}\nNo third-party runtime, typeface or tracking script is fetched.`;
+const notes = `ProjectFerry banner/workbench/Charon-Marsey art: Copyright (c) 2026 摆渡计划 / ProjectFerry contributors.\nBoard art & emotes: SCP Foundation logo, RAISA emblem & ACS class badges (CC BY-SA 3.0, scp-wiki.wikidot.com); Trails character portraits (Rean/Estelle/Tita, Falcom / falcom.wiki) re-captioned as non-commercial parody memes; green postbox robot (Areyoucrazytom's avatar via RoboHash / moegirl Tentacle.jpg); Twemoji glyphs (CC BY 4.0, twitter/twemoji). All rights remain with their respective owners. SCP-2565 (Alison Eckhart) & SCP-3045 concepts are CC BY-SA 3.0; kiseki-lang rules are Apache-2.0 (Vincent-the-gamer/skills). All four repositories belong to RedRea1ity.\n${read('project-license.txt')}\nNo third-party runtime, typeface or tracking script is fetched.`;
 
 /** Evaluate catalog.cjs with this board's repo/api baked in, so both the
  *  build-time renderers and the inlined browser copy agree on link targets. */
 function catalogFor(site) {
   const src = read('src/catalog.cjs')
     .replace("const repo = 'https://github.com/RedRea1ity/ProjectFerry';", () => `const repo = '${site.repo}';`)
-    .replace("const api = 'https://api.github.com/repos/RedRea1ity/ProjectFerry';", () => `const api = '${site.api}';`);
+    .replace("const api = 'https://api.github.com/repos/RedRea1ity/ProjectFerry';", () => `const api = '${site.api}';`)
+    .replace('let headConfig = null;', () => `let headConfig = ${JSON.stringify(site.head || null)};`);
   const ctx = { module: { exports: {} } };
   vm.runInNewContext(src, ctx, { filename: 'catalog.cjs' });
   const C = ctx.module.exports;
   if (!C) throw Error('catalog.cjs did not expose FerryCatalog');
   C.setHead(site.head);
   return { C, src };
+}
+
+function replaceBlock(html, tag, replacement) {
+  const re = new RegExp(`<!-- ${tag} -->[\\s\\S]*?<!-- /${tag} -->`);
+  return html.replace(re, () => replacement);
 }
 
 /**
@@ -50,11 +56,14 @@ export function buildPage({ snapshot, board = 'ferry' }) {
 
   const labels = snapshot.labels || {};
   const current = snapshot.rows.find(x => x.kind === 'app');
-  if (!current || !snapshot.notes[current.tag]) {
-    console.warn(`${board}: no matching README notes or desktop release.`);
+  if (!current && !site.head?.sourceOnly) {
+    console.warn(`${board}: no matching desktop/app release.`);
+  } else if (current && !snapshot.notes[current.tag]) {
+    console.warn(`${board}: README has no notes entry for ${current.tag}.`);
   }
 
-  const iconDataUri = inline('ferry-icon.png', 'image/png');
+  const iconFile = site.visuals?.icon || 'ferry-icon.png';
+  const iconDataUri = inline(iconFile, 'image/png');
   const css = [
     read('src/depot.css'),
     read('src/dispatch.css'),
@@ -85,23 +94,53 @@ export function buildPage({ snapshot, board = 'ferry' }) {
   );
 }
 
-/** Same skin, different board: identity text, default BBS board, cross-site nav. */
+/** Same Ferrychan shell, 100% project-native content, assets, and Repo links. */
 function applyBoardSkin(html, site, board) {
   const skin = BOARD_SKIN[board] || {};
+  const ferryUrl = BOARD_SITES.ferry.url;
   let out = html
     .replace('<body id="top">', () => `<body id="top" data-home-board="${board}" data-site="${site.repo}">`)
     .replace(/<title>.*?<\/title>/, () => `<title>${site.title}</title>`)
-    .replace(/(<meta name="description" content=")[^"]*(")/, () => `$1${site.description}$2`)
+    .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${site.description}">`)
     .replace('<h1 id="title">/ferry/ - 摆渡计划</h1>', () => `<h1 id="title">${site.h1}</h1>`)
     .replace(/<p class="board-kicker">.*?<\/p>/, () => `<p class="board-kicker">${site.kicker}</p>`);
 
+  if (skin.bannerNotice) {
+    out = out.replace('<!-- board-banner-notice -->', () => skin.bannerNotice);
+  }
   if (skin.umbrella) out = out.replace(/<p class="board-umbrella">.*?<\/p>/s, () => `<p class="board-umbrella">${skin.umbrella}</p>`);
   if (skin.motto) out = out.replace(/<p class="motto">.*?<\/p>/s, () => `<p class="motto">${skin.motto}</p>`);
+  if (skin.dlTitle) out = out.replace(/<h2 id="dl-title">.*?<\/h2>/, () => `<h2 id="dl-title">${skin.dlTitle}</h2>`);
   if (skin.footer) out = out.replace('<strong>/index/ · RedRea1ity 地下综合发布所（主推 /ferry/ 摆渡计划）</strong>', () => `<strong>${skin.footer}</strong>`);
   if (skin.boardTag) out = out.replace('<span>[/f/ FERRY STICKY]</span>', () => `<span>${skin.boardTag}</span>`);
   if (skin.intro) out = out.replace(/<p class="greentext">&gt;be me，本来只想给一万个生肉发船票[^\n]*<\/p>/, () => `<p class="greentext">${skin.intro}</p>`);
   if (skin.intro2) out = out.replace(/<p>于是单板发布所就地扩建成.*?<\/p>/s, () => `<p>${skin.intro2}</p>`);
-  // Replace the hub-only Charon lore / devlog with this board's own voice.
+
+  if (skin.subNav) {
+    const subHtml = `<div class="board-sub">\n` +
+      `        <span class="nav-sublabel">${skin.subNav.label}</span>\n` +
+      `        <span class="nav-brackets">[</span>\n` +
+      skin.subNav.links.map(l => `        <a href="${l.href}" data-board="${l.board}" title="${l.title}">${l.label}</a>`).join(' /\n') +
+      `\n        <span class="nav-brackets">]</span>\n      </div>`;
+    out = replaceBlock(out, 'board-sub', subHtml);
+  }
+  if (skin.stats) {
+    const statsHtml = `<div class="chaos-stats" aria-label="分站状态梗栏">\n` +
+      skin.stats.map(s => `        <span>${s}</span>`).join('\n') +
+      `\n      </div>`;
+    out = replaceBlock(out, 'chaos-stats', statsHtml);
+  }
+  if (skin.rules) {
+    const rulesHtml = `<div class="board-rules">\n` +
+      skin.rules.map(r => `        <p class="${r.cls}">${r.html}</p>`).join('\n') +
+      `\n        <p id="board-toast" class="board-toast" role="status" aria-live="polite">${skin.toast || skin.intro || '>本板已接通对应仓库 Issues。'}</p>\n` +
+      `      </div>`;
+    out = replaceBlock(out, 'board-rules', rulesHtml);
+  }
+  if (skin.guide) out = replaceBlock(out, 'reply-guide', skin.guide);
+  if (skin.rollcall) out = replaceBlock(out, 'reply-rollcall', skin.rollcall);
+  if (skin.notebookMeta) out = replaceBlock(out, 'notebook-meta', `<p class="greentext">${skin.notebookMeta}</p>`);
+
   if (skin.lore_head) {
     const lore = `<aside class="charon-lore" aria-label="分站设定档案">\n` +
       `                <div class="charon-lore-head">\n` +
@@ -113,38 +152,108 @@ function applyBoardSkin(html, site, board) {
     out = out.replace(/<aside class="charon-lore"[\s\S]*?<\/aside>/, () => lore);
   }
   if (skin.notebook) out = out.replace(/<p class="notebook-copy">[\s\S]*?<\/p>/, () => `<p class="notebook-copy">${skin.notebook}</p>`);
-  out = out.replace('https://github.com/RedRea1ity/ProjectFerry#readme', () => `${site.repo}#readme`);
-  // The sticky/main-push card stays the hub's /ferry/ OP on every site: the
-  // hub is the designated flagship. Sibling sites keep their own board voice.
-  if (skin.boardTag) out = out.replace('<span>[/f/ FERRY STICKY]</span>', () => `<span>${skin.boardTag}</span>`);
+
+  if (skin.archiveChapter || skin.archiveTitle) {
+    out = replaceBlock(out, 'archive-head',
+      `<div class="section-bar">\n` +
+      `          <span class="chapter">${skin.archiveChapter || ''}</span>\n` +
+      `          <h2 id="arc-title">${skin.archiveTitle || ''}</h2>\n` +
+      `          <div class="dashes"></div>\n        </div>`);
+  }
+  if (skin.archiveIntro) {
+    out = replaceBlock(out, 'archive-intro', `<p>${skin.archiveIntro}</p>`);
+  }
+  if (skin.archiveFilters === null) {
+    out = replaceBlock(out, 'archive-filters', `<div id="filters" class="filters" hidden role="group" aria-label="筛选版本"></div>`);
+  } else if (Array.isArray(skin.archiveFilters)) {
+    const btns = skin.archiveFilters.map((f, i) =>
+      `              <button type="button" data-pick="${f.pick}" aria-pressed="${i === 0 ? 'true' : 'false'}">${f.label}</button>`
+    ).join('\n');
+    out = replaceBlock(out, 'archive-filters',
+      `<div id="filters" class="filters" hidden role="group" aria-label="筛选版本">\n${btns}\n            </div>`);
+  }
+
+  if (skin.banner88) {
+    out = replaceBlock(out, 'footer-banner88',
+      `<div class="banner88" aria-hidden="true"><span>${skin.banner88.tag}</span><b>${skin.banner88.title}<small>${skin.banner88.sub}</small></b></div>`);
+  }
+  if (skin.footerDisclaimer) {
+    out = replaceBlock(out, 'footer-disclaimer', `<small>${skin.footerDisclaimer}</small>`);
+  }
+  if (skin.badges) {
+    out = replaceBlock(out, 'footer-badges',
+      `<div class="status-cell micro-badges" aria-hidden="true">\n` +
+      skin.badges.map(b => `        <span>${b}</span>`).join('\n') +
+      `\n      </div>`);
+  }
+
+  // Rewrite board-owned chrome links WITHOUT clobbering the #ferry-index cross-link card!
+  out = out
+    .replace(
+      '<a href="https://github.com/RedRea1ity/ProjectFerry" target="_blank" rel="noopener">[Repo ↗]</a>',
+      () => `<a href="${site.repo}" target="_blank" rel="noopener">[Repo ↗]</a>`
+    )
+    .replace(
+      '<a class="doclink" href="https://github.com/RedRea1ity/ProjectFerry#readme"',
+      () => `<a class="doclink" href="${site.repo}#readme"`
+    )
+    .replace(
+      '<a href="https://github.com/RedRea1ity/ProjectFerry/releases" target="_blank" rel="noopener">[去 GitHub Releases 看全部发版 ↗]</a>',
+      () => `<a href="${site.repo}/releases" target="_blank" rel="noopener">[去 GitHub Releases 看全部发版 ↗]</a>`
+    )
+    .replace(
+      'href="https://github.com/RedRea1ity/ProjectFerry/issues/new"',
+      () => `href="${site.repo}/issues/new"`
+    )
+    .replace(
+      'href="https://github.com/RedRea1ity/ProjectFerry/issues?q=is%3Aissue"',
+      () => `href="${site.repo}/issues?q=is%3Aissue"`
+    );
+
+  // In #index table & #ferry-index cross-link card, point /ferry/ anchors to the main ProjectFerry Pages site.
+  out = out
+    .replace(
+      '<td><span class="tbl-badge badge-pin">STICKY ★</span></td>\n                <td><a href="#downloads">[提货]</a>',
+      () => `<td><span class="tbl-badge badge-pin">MAIN HUB ★</span></td>\n                <td><a href="${ferryUrl}#downloads" target="_blank" rel="noopener">[发布页 ↗]</a>`
+    )
+    .replace(
+      '<a class="repo-dl" href="#downloads">↑ 回置顶发车串提货</a>',
+      () => `<a class="repo-dl" href="${ferryUrl}#downloads" target="_blank" rel="noopener">↗ 去 /ferry/ 主站提货</a>`
+    )
+    .replace(
+      '<a class="repo-btn" href="#archive">[Catalog 档案 ↓]</a>',
+      () => `<a class="repo-btn" href="${ferryUrl}#archive" target="_blank" rel="noopener">[主站 Catalog ↗]</a>`
+    );
 
   for (const [key, target] of Object.entries(site.nav)) {
     out = out.replace(
       new RegExp(`<a href="#(?:index|top|scipnet|alison|bzzip|forum)" data-board="${key}"`),
       () => `<a href="${target}" data-board="${key}"`);
   }
-  out = applyBoardVisuals(out, site, board);
-  // Repoint hub-hardcoded HTML links (repo / releases / issue entry points) at
-  // this board's repo. The inlined JS after the snapshot script keeps its own
-  // BOARDS map, where /ferry/ must still point at the main hub.
-  const cut = out.indexOf('<script id="ferry-snapshot"');
-  if (cut > 0) {
-    out = out.slice(0, cut).replaceAll('https://github.com/RedRea1ity/ProjectFerry', site.repo) + out.slice(cut);
-  }
-  return out;
+
+  return applyBoardVisuals(out, site, board);
 }
 
-/** Replace every ferry-only visual and its interaction copy with the board's
- *  own asset pack. Called before the generic ./image inliner, so paths stay
- *  readable here and become data: URIs at the very end of buildPage(). */
+/** Swap every project visual, emote bank, and inline JS reaction/quip table. */
 function applyBoardVisuals(html, site, board) {
   const v = site.visuals;
   if (!v) return html;
   const skin = BOARD_SKIN[board] || {};
   const base = path.basename;
-  const keys = ['smug', 'panic', 'shill'];
   const label = { scipnet: 'RAISA', alison: 'KISEKI', bzzip: 'SCP-3045' }[board];
+  const keys = v.stickerKeys || ['smug', 'panic', 'shill'];
+
+  const emoteBankItems = Object.entries(v.emotes || {}).map(([k, f]) =>
+    `<img data-emote="${k}" src="./${f}" width="96" height="96" alt="">`
+  );
+  if (board === 'alison') {
+    emoteBankItems.push('<img data-emote="acs-euclid" src="./boards/scp/acs-euclid.svg" width="38" height="38" alt="">');
+    emoteBankItems.push('<img data-emote="acs-keter" src="./boards/scp/acs-keter.svg" width="38" height="38" alt="">');
+  }
+  const emoteBankHtml = `<div id="emote-bank" hidden aria-hidden="true">${emoteBankItems.join('')}</div>`;
+
   let out = html
+    .replace('<!-- emote-bank -->', () => emoteBankHtml)
     .replace(/<img id="banner-img"[^>]*>/, () =>
       `<img id="banner-img" src="./${v.banner}" width="600" height="150" alt="${site.h1} 项目 Banner">`)
     .replace(/<img draggable="false" class="cover-disc"[^>]*>/, () =>
@@ -155,7 +264,7 @@ function applyBoardVisuals(html, site, board) {
       `<div class="marsey-strip" role="group" aria-label="${site.h1} 项目表情贴纸">\n` +
       keys.map((key, i) =>
         `        <button type="button" class="marsey-card" data-marsey-btn="${key}">\n` +
-        `          <img data-marsey="${key}" src="./${v.stickers[i]}" width="320" height="320" alt="${v.stickerAlts[i]}">\n` +
+        `          <img data-marsey="${key}" data-emote="${key}" src="./${v.stickers[i]}" width="220" height="220" alt="${v.stickerAlts[i]}">\n` +
         `          <span>${v.stickerCodes[i]}</span>\n` +
         `          <small>${v.stickerLabels[i]}</small>\n` +
         `        </button>`).join('\n') + `\n      </div>`)
@@ -163,6 +272,7 @@ function applyBoardVisuals(html, site, board) {
     .replace('src="./ferry-last-boat-l10n.webp"', () => `src="./${v.hero}"`)
     .replace('alt="暮色中的渡口，身穿水色宽袖外套的看板娘卡戎递出译稿"', () => `alt="${site.h1} 主题插画"`)
     .replace('aria-label="放大或缩小卡戎渡口插画"', () => 'aria-label="放大或缩小项目主题插画"')
+    .replace('aria-label="马西猫表情回应"', () => `aria-label="${skin.reactPrompt || '帖子表态'}"`)
     .replace(/<div class="notebook-media">[\s\S]*?<\/div>/, () =>
       `<div class="notebook-media">\n` +
       `                <figure class="ib-thumb ib-thumb-sm" data-expandable>\n` +
@@ -192,11 +302,8 @@ function applyBoardVisuals(html, site, board) {
     .replace('src="./media/weather-night.mp3"', () => `src="./media/theme-${board}.wav"`)
     .replace('<label for="bonus-audio">揽佬 SKAI ISYOURGOD · 戒色</label>', () => `<label for="bonus-audio">${v.audioLabel}</label>`)
     .replace('src="./media/bonus-jiese.mp3"', () => `src="./media/bonus-${board}.wav"`)
-    .replace('[SPOILER] /secret/ - 隐藏发癫彩蛋', () => `[SPOILER] /secret/ - ${site.h1.split(' - ')[0]} 隐藏彩蛋`)
-    .replace(/<p id="board-toast"[^>]*>[\s\S]*?<\/p>/, () =>
-      `<p id="board-toast" class="board-toast" role="status" aria-live="polite">${skin.intro || '>本板已接通对应仓库 Issues。'}</p>`);
+    .replace('[SPOILER] /secret/ - 隐藏发癫彩蛋', () => `[SPOILER] /secret/ - ${site.h1.split(' - ')[0]} 隐藏彩蛋`);
 
-  const ferryRescue = { scipnet: 'RAISA 不负责捞人', alison: '没有那个必要', bzzip: '收容失效不负责' }[board];
   const devlog = {
     scipnet: ['RAISA 终端值周日志 / SHIFT LOG', 'RAISA_Terminal', '!!LEVEL-3'],
     alison: ['双主线对线记录 / INTERVIEW 2565-K', 'Anonymous', '!!2565-K'],
@@ -205,16 +312,27 @@ function applyBoardVisuals(html, site, board) {
   out = out
     .replace('作者发癫自白 / SCHIZO DEVLOG', () => devlog[0])
     .replace('<span class="ib-name">Charon</span>', () => `<span class="ib-name">${devlog[1]}</span>`)
-    .replace('<span class="ib-capcode">!!L10N-BOT</span>', () => `<span class="ib-capcode">${devlog[2]}</span>`)
-    .replace('卡戎不负责捞人', () => ferryRescue)
-    .replace('卡戎不负责打捞青春', () => ferryRescue)
-    .replace('炸档卡戎只负责递单程船票', () => '出问题请去对应仓库 Issues 开串对线');
-  // Keep the interaction model, swap every ferry-specific script constant.
+    .replace('<span class="ib-capcode">!!L10N-BOT</span>', () => `<span class="ib-capcode">${devlog[2]}</span>`);
+
+  const boardNotes = {
+    index: { emote: 'up', text: '>/index/ 全仓库总目录在 ProjectFerry 主站；四块分站各讲各的黑话，别串台。' },
+    ferry: { emote: 'up', text: '>/ferry/ 主站是 ProjectFerry 摆渡计划，欢迎回去围观卡戎马西猫。' },
+    scipnet: { emote: 'up', text: '>/raisa/ 基金会终端：13 语言站 x 17 分部解耦，正文严格不镜像。' },
+    alison: { emote: 'down', text: '>/alison/ 双主线对撞：轨迹表情包占 2 席、SCP-2565 占 1 席。没有那个必要。' },
+    bzzip: { emote: 'r1', text: '>/bzzip/ SCP-3045 严禁用于任何直接提及蜜蜂的媒体文件，迭代 10 次变 0 字节。' },
+    bbs: { emote: 'up', text: `>/bbs/ 匿名版已绑定 ${site.repo} Issues，可随时切换四分部对线（no samefagging）。` },
+    ...(skin.subNav?.notes || {})
+  };
+
   out = out
     .replace(/const QUIPS = \{[\s\S]*?\n  \};/, () => `const QUIPS = ${JSON.stringify(v.quips, null, 2)};`)
+    .replace(/const BOARD_NOTES = \{[\s\S]*?\n  \};/, () => `const BOARD_NOTES = ${JSON.stringify(boardNotes, null, 2)};`)
     .replace(/const SLIDES = \[[\s\S]*?\n  \];/, () => `const SLIDES = [null, ${v.slides.map(x => JSON.stringify(x)).join(', ')}];`)
+    .replace(/const VOTE_DEF = \{[\s\S]*?\n  \};/, () => `const VOTE_DEF = ${JSON.stringify(v.votes, null, 2)};`)
     .replace(/const REACT_DEFS = \[[\s\S]*?\n  \];/, () => `const REACT_DEFS = ${JSON.stringify(v.reacts, null, 2)};`)
-    .replace("const REACT_KEY = 'ferry-marsey-reacts-v1';", () => `const REACT_KEY = '${v.reactKey}';`);
+    .replace("const REACT_KEY = 'ferry-marsey-reacts-v1';", () => `const REACT_KEY = '${v.reactKey}';`)
+    .replace("const REACT_HINT = '马西猫表态';", () => `const REACT_HINT = '${skin.reactPrompt || '表情表态'}';`);
+
   return out;
 }
 
@@ -234,7 +352,6 @@ export function writeSite(dest, page, board = 'ferry') {
   }
 }
 
-// CLI entry: unchanged behaviour for the main hub; FERRY_SITE_BOARD picks a sibling.
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const board = process.env.FERRY_SITE_BOARD || 'ferry';
   const site = BOARD_SITES[board];
@@ -244,6 +361,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     ? path.resolve(process.env.FERRY_SITE_OUT)
     : path.resolve(root, '../../outputs/ferry-y2k');
   writeSite(dest, page, board);
-  const primary = snapshot.rows.find(x => x.kind === 'app')?.tag || '—';
+  const primary = snapshot.rows.find(x => x.kind === 'app')?.tag || (site.head?.sourceOnly ? 'source-only' : '—');
   console.log(`${board}: ${snapshot.rows.length} releases; primary: ${primary}; ${Buffer.byteLength(page)} bytes`);
 }
