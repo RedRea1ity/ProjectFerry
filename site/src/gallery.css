@@ -1,30 +1,27 @@
-/* Banner Stage, Rotating 4chan Shitpost Slides, Expandable Thumbnails, Radio Deck & Bonus Modal */
+/* Classic Compact 4chan Banner, Logo Easter Egg Trigger, Expandable Thumbnails & Bonus Modal */
 .banner-stage {
-  position: relative;
-  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  max-width: 100%;
-  flex-wrap: wrap;
+  width: 100%;
+  margin: 2px 0;
 }
 
 .banner-box {
   position: relative;
-  width: min(600px, 100%);
+  width: min(360px, 100%);
   aspect-ratio: 4 / 1;
   padding: 0;
   margin: 0;
   overflow: hidden;
-  border: 2px solid var(--post-border);
+  border: 1px solid var(--post-border);
   background: #101216;
   cursor: pointer;
   display: block;
 }
 
 .banner-box:hover {
-  border-color: var(--crimson);
+  border-color: var(--link);
 }
 
 .banner-box img {
@@ -38,29 +35,29 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   height: 100%;
-  padding: 10px 18px;
+  padding: 6px 12px;
   text-align: left;
   color: #ffffff;
 }
 
 .banner-slide.slide-2 {
-  background: repeating-linear-gradient(-45deg, #250b0e 0 12px, #17080a 12px 24px);
+  background: #231114;
 }
 
 .banner-slide.slide-3 {
-  background: linear-gradient(90deg, #0b1e26 0%, #163344 55%, #0c1922 100%);
+  background: #102430;
 }
 
 .banner-slide.slide-4 {
-  background: repeating-linear-gradient(90deg, #101810 0 4px, #152115 4px 8px);
+  background: #111d11;
 }
 
 .banner-slide-art {
-  width: 96px !important;
-  height: 96px !important;
+  width: 64px !important;
+  height: 64px !important;
   flex: none;
   object-fit: contain !important;
 }
@@ -72,59 +69,42 @@
 
 .banner-slide-copy strong {
   display: block;
-  font: 900 clamp(14px, 2.4vw, 20px)/1.15 Tahoma, "Microsoft YaHei", sans-serif;
+  font: 700 13px/1.2 Tahoma, "Microsoft YaHei", sans-serif;
   color: #ffde7a;
-  text-shadow: 2px 2px 0 #000000;
 }
 
 .banner-slide-copy span {
   display: block;
-  margin-top: 4px;
-  font: 12px/1.35 Consolas, "Microsoft YaHei", monospace;
+  margin-top: 2px;
+  font: 11px/1.3 Consolas, "Microsoft YaHei", monospace;
   color: #e6f2ff;
 }
 
-.banner-hint {
-  position: absolute;
-  right: 4px;
-  bottom: 3px;
-  padding: 1px 5px;
-  background: rgba(0, 0, 0, 0.78);
-  color: #d4d7de;
-  font: 700 10px/1.2 Consolas, monospace;
-  border: 1px solid #444;
-}
-
-/* Innocent Pixel-Framed Emblem (Hidden Multi-Click Easter Egg) */
+/* Quiet Board Emblem Next to Title (Hidden Double-Click Easter Egg) */
 .disc-trigger {
   position: relative;
-  width: 52px;
-  height: 52px;
-  padding: 4px;
-  border: 1px solid var(--post-border);
-  background: var(--well-bg);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
-  display: grid;
+  display: inline-grid;
   place-items: center;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.disc-trigger:hover {
-  border-color: var(--crimson);
-}
-
 .cover-disc {
   display: block;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   pointer-events: none;
 }
 
-.fx-on .disc-trigger:hover .cover-disc {
-  transform: rotate(-8deg) scale(1.06);
-  transition: transform 0.15s steps(3, end);
+.disc-trigger:hover .cover-disc {
+  opacity: 0.88;
 }
 
 /* Click-to-Expand Imageboard Thumbnails */
@@ -132,47 +112,46 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   max-width: 100%;
 }
 
 .ib-fileline {
-  font: 11px/1.35 Consolas, "Microsoft YaHei", monospace;
+  font: 11px/1.3 Consolas, "Microsoft YaHei", monospace;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
 
 .thumb-state {
-  color: var(--crimson);
-  font-weight: 700;
+  color: var(--link);
 }
 
 .thumb-btn {
   padding: 0;
   margin: 0;
   border: 1px solid var(--post-border);
-  background: var(--well-bg);
+  background: var(--box-bg);
   cursor: zoom-in;
   display: block;
   width: 100%;
-  max-width: 240px;
+  max-width: 200px;
 }
 
 .ib-thumb-sm .thumb-btn {
-  max-width: 185px;
+  max-width: 145px;
 }
 
 .ib-thumb img {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 240px;
+  max-height: 200px;
   object-fit: cover;
   object-position: 50% 18%;
 }
 
 .ib-thumb.is-expanded .thumb-btn {
-  max-width: min(760px, 100%);
+  max-width: min(720px, 100%);
   cursor: zoom-out;
 }
 
@@ -185,103 +164,40 @@
   grid-column: 1 / -1;
 }
 
-/* Compact Underground Board Radio */
-.disc-deck {
+/* Transport Controls (Used Inside Bonus Track Easter Egg Dialog) */
+.transport {
+  min-width: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(275px, 40%);
   align-items: center;
-  gap: 8px 12px;
-  margin-top: 8px;
-  padding: 7px 10px;
-  background: var(--post-bg);
+  grid-template-columns: 28px max-content minmax(34px, 1fr) 26px minmax(34px, 16%);
+  gap: 6px;
+  padding: 4px 6px;
+  background: var(--bg);
   border: 1px solid var(--post-border);
-  font: 12px Consolas, "Microsoft YaHei", monospace;
 }
 
-.deck-library {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.deck-library h2 {
-  flex: none;
-  margin: 0;
-  padding-right: 10px;
-  border-right: 1px solid var(--post-border);
-  font: 700 13.5px/1.2 Tahoma, "Microsoft YaHei", sans-serif;
-  color: var(--subject);
-}
-
-.deck-library h2 small {
-  display: block;
-  font: 700 9.5px/1.3 Consolas, monospace;
-  color: var(--muted);
-}
-
-.deck-library label {
-  font-size: 11.5px;
-  font-weight: 700;
-  flex: none;
-  color: var(--muted);
-}
-
-.deck-library select {
-  flex: 1;
-  min-width: 0;
-  background: var(--well-bg);
-  color: var(--ink);
-  border: 1px solid var(--post-border);
-  padding: 3px 6px;
-  font: 12px/1.3 Consolas, "Microsoft YaHei", monospace;
-}
-
-.deck-library button,
 .transport .transport-key,
 #bonus-track .transport-key {
   background: var(--btn-bg);
   color: var(--btn-ink);
   border: 1px solid var(--post-border);
   cursor: pointer;
-}
-
-.deck-library button {
-  padding: 4px 8px;
-  font: 700 11.5px Consolas, "Microsoft YaHei", monospace;
-  white-space: nowrap;
-}
-
-.deck-library button:hover,
-.transport .transport-key:hover,
-#bonus-track .transport-key:hover {
-  border-color: var(--crimson);
-  color: var(--crimson);
-}
-
-.transport {
-  min-width: 0;
-  display: grid;
-  align-items: center;
-  grid-template-columns: 30px max-content minmax(34px, 1fr) 28px minmax(34px, 16%);
-  gap: 6px;
-  padding: 4px 6px;
-  background: var(--well-bg);
-  border: 1px solid var(--post-border);
-}
-
-.transport .transport-key,
-#bonus-track .transport-key {
   display: grid;
   place-items: center;
   padding: 0;
-  min-height: 26px;
+  min-height: 24px;
+}
+
+.transport .transport-key:hover,
+#bonus-track .transport-key:hover {
+  border-color: var(--link-hover);
+  color: var(--link-hover);
 }
 
 .transport-key svg {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -313,11 +229,11 @@
 
 .deck-lcd {
   display: block;
-  padding: 4px 6px;
+  padding: 2px 5px;
   border: 1px solid var(--post-border);
-  background: var(--lcd-bg);
-  color: var(--lcd-fg);
-  font: 700 13px/1 Consolas, monospace;
+  background: var(--box-bg);
+  color: var(--ink);
+  font: 700 12px/1.1 Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -326,7 +242,7 @@
   width: 100%;
   min-width: 0;
   margin: 0;
-  height: 24px;
+  height: 22px;
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -346,17 +262,17 @@
 
 .deck-range::-webkit-slider-thumb {
   appearance: none;
-  width: 10px;
-  height: 16px;
-  margin-top: -7px;
-  border: 1px solid var(--crimson);
+  width: 9px;
+  height: 14px;
+  margin-top: -6px;
+  border: 1px solid var(--link);
   background: var(--btn-bg);
 }
 
 .deck-range::-moz-range-thumb {
-  width: 10px;
-  height: 16px;
-  border: 1px solid var(--crimson);
+  width: 9px;
+  height: 14px;
+  border: 1px solid var(--link);
   background: var(--btn-bg);
 }
 
@@ -365,27 +281,19 @@
   cursor: default;
 }
 
-.disc-deck audio,
 .bonus-audio audio {
   width: 100%;
   min-width: 0;
-  height: 34px;
+  height: 32px;
 }
 
-.disc-deck > small {
-  grid-column: 1 / -1;
-  color: var(--warn-fg);
-  font-size: 12px;
-}
-
-.disc-deck > small:empty,
 .bonus-audio small:empty {
   display: none;
 }
 
 /* Bonus Track Spoiler Modal */
 #bonus-track {
-  width: min(460px, 92vw);
+  width: min(450px, 92vw);
   max-width: 92vw;
   max-height: 92vh;
   max-height: 92dvh;
@@ -401,117 +309,60 @@
 }
 
 .bonus-body {
-  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
 }
 
 .bonus-screen {
-  border: 1px solid var(--post-border);
   background: #000000;
-  height: min(285px, 41vh);
+  border: 1px solid var(--post-border);
   display: grid;
   place-items: center;
+  min-height: 180px;
 }
 
 .bonus-screen img {
   display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
+  max-width: 100%;
+  max-height: 46vh;
+  height: auto;
   object-fit: contain;
-}
-
-.bonus-screen img[hidden],
-.bonus-letter[hidden] {
-  display: none;
 }
 
 .bonus-strip {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding: 8px 2px 4px;
-}
-
-.bonus-count {
-  font: 700 12px Consolas, monospace;
-  color: var(--crimson);
+  align-items: center;
+  gap: 8px;
+  font: 11.5px Consolas, monospace;
+  color: var(--muted);
 }
 
 .bonus-audio {
-  margin-top: 4px;
-  display: grid;
-  gap: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   font-size: 12px;
 }
 
 .bonus-audio label {
   font-weight: 700;
-  color: var(--ink);
+  color: var(--subject);
+}
+
+.bonus-audio small {
+  color: var(--muted);
+  font-size: 11.5px;
 }
 
 .bonus-letter {
-  margin: 8px 0 0;
-  padding: 8px 10px;
-  background: var(--warn-bg);
-  border: 1px solid var(--warn-border);
-  line-height: 1.55;
+  margin: 0;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--post-border);
+  text-align: center;
   font-size: 12.5px;
-  color: var(--warn-fg);
-}
-
-.bonus-letter a {
-  color: var(--link);
-  overflow-wrap: anywhere;
-  font-weight: 700;
-}
-
-@media (max-width: 780px) {
-  .disc-deck {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-  .deck-library label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
-@media (max-width: 560px) {
-  .banner-slide {
-    padding: 8px 10px;
-  }
-  .banner-slide-art {
-    width: 64px !important;
-    height: 64px !important;
-  }
-  .banner-slide-copy strong {
-    font-size: 13px;
-  }
-  .banner-slide-copy span {
-    font-size: 10.5px;
-  }
-}
-
-@media (pointer: coarse) {
-  .transport .transport-key,
-  #bonus-track .transport-key,
-  .deck-range {
-    min-height: 34px;
-  }
-  .deck-library select,
-  .deck-library button {
-    min-height: 32px;
-  }
-}
-
-@media (forced-colors: active) {
-  .deck-range {
-    appearance: auto;
-  }
-  .deck-range::-webkit-slider-thumb {
-    appearance: auto;
-  }
+  line-height: 1.5;
 }

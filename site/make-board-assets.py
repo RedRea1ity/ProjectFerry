@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "assets-src"
 SCP_SRC = SRC / "scp"
 KISEKI_SRC = SRC / "kiseki"
-OUT = ROOT / "public" / "boards"
+PUBLIC = ROOT / "public"
+OUT = PUBLIC / "boards"
 
 FONT_CANDIDATES = [
     Path("C:/Windows/Fonts/msyhbd.ttc"),
@@ -178,6 +179,8 @@ def crop_subject(img: Image.Image, pad=4) -> Image.Image:
 def load_sources():
     tentacle_raw = Image.open(SRC / "tentacle.jpg").convert("RGB")
     postbox_rgba = cutout(tentacle_raw, (28, 31, 34), 44)
+    ferry_portrait_raw = Image.open(PUBLIC / "ferry-portrait-l10n.webp").convert("RGBA")
+    ferry_lastboat_raw = Image.open(PUBLIC / "ferry-last-boat-l10n.webp").convert("RGBA")
     return {
         "postbox": postbox_rgba,
         "bee": Image.open(SRC / "bee.png").convert("RGBA"),
@@ -194,6 +197,13 @@ def load_sources():
         "estelle_p8": crop_subject(Image.open(KISEKI_SRC / "estelle_p8.png")),
         "tita": Image.open(KISEKI_SRC / "tita_pixel.png").convert("RGBA"),
         "alison_ae": Image.open(KISEKI_SRC / "alison_ae.png").convert("RGBA"),
+        "ferry_icon": Image.open(PUBLIC / "ferry-icon.png").convert("RGBA"),
+        "ferry_chibi": crop_subject(Image.open(PUBLIC / "ferry-chibi-disc.webp")),
+        "ferry_portrait_bust": ferry_portrait_raw.crop((140, 20, 884, 764)),
+        "ferry_lastboat_bust": ferry_lastboat_raw.crop((140, 40, 884, 784)),
+        "marsey_smug": crop_subject(Image.open(PUBLIC / "marsey-charon-smug.webp")),
+        "marsey_panic": crop_subject(Image.open(PUBLIC / "marsey-charon-panic.webp")),
+        "marsey_shill": crop_subject(Image.open(PUBLIC / "marsey-charon-shill.webp")),
     }
 
 
@@ -334,31 +344,87 @@ def postbox_variant(srcs, mode: str) -> Image.Image:
         text_center(d, box(98, 14, 168, 46), "#10", 16, "#ffc857", prefer_mono=True)
         return pb
 
-    if mode == "alison_pink":
-        pb = tint_rgba(base, "#ff5ca8", 0.50)
-        # Subtle RGB glitch slice offset
-        slice_box = (0, int(h * 0.36), w, int(h * 0.56))
-        band = pb.crop(slice_box)
-        pb.paste((0, 0, 0, 0), slice_box)
-        shifted = Image.new("RGBA", pb.size, (0, 0, 0, 0))
-        shifted.alpha_composite(band, (6, int(h * 0.36)))
-        pb = Image.alpha_composite(pb, shifted)
-        d = ImageDraw.Draw(pb)
-        d.rectangle(box(106, 126, 170, 162), fill="#2a0e22", outline="#ff8fc8", width=2)
-        text_center(d, box(106, 126, 170, 162), "AE", 18, "#ffd6eb", prefer_mono=True)
-        return pb
-
-    if mode == "alison_keter":
-        pb = tint_rgba(base, "#e83e8c", 0.48)
-        d = ImageDraw.Draw(pb)
-        for ex, ey in [(50, 66), (82, 66)]:
-            d.ellipse(box(ex - 9, ey - 9, ex + 9, ey + 9), fill="#ff47a3")
-            d.ellipse(box(ex - 4, ey - 4, ex + 4, ey + 4), fill="#ffffff")
-        d.polygon([pt(140, 110), pt(112, 162), pt(168, 162)], fill="#3d0b24", outline="#ff6fb5")
-        text_center(d, box(122, 128, 158, 162), "!", 22, "#ffe6f3", prefer_mono=True)
-        return pb
-
     return base
+
+
+def alison_anomaly_badge(srcs, mode: str = "pink") -> Image.Image:
+    """Non-postbox SCP-2565 Alison Eckhart memetic/infohazard emblem (zero Green Postbox)."""
+    im = Image.new("RGBA", (220, 220), (0, 0, 0, 0))
+    bg_col = "#241022" if mode == "pink" else "#2c0b1a"
+    bd_col = "#ff8fc8" if mode == "pink" else "#ff4769"
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((10, 10, 209, 209), radius=18, fill=hexrgb(bg_col) + (245,), outline=hexrgb(bd_col) + (255,), width=4)
+    wm = colorize_emblem(srcs["scp_emblem"], bd_col, 0.24)
+    paste_center(im, wm, (110, 106), (170, 170))
+    ae = srcs["alison_ae"].copy()
+    if mode == "keter":
+        ae = tint_rgba(ae, "#ff4769", 0.28)
+    paste_center(im, ae, (110, 96), (132, 132))
+    # Subtle chromatic glitch slice across middle
+    band = im.crop((14, 78, 206, 108))
+    shifted = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    shifted.alpha_composite(band, (20, 78))
+    im = Image.alpha_composite(im, shifted)
+    d = ImageDraw.Draw(im)
+    if mode == "keter":
+        d.polygon([(164, 130), (132, 188), (196, 188)], fill=hexrgb("#3d0b24") + (255,), outline=hexrgb("#ff6fb5") + (255,), width=3)
+        text_center(d, (144, 148, 184, 188), "!", 28, "#ffe6f3", prefer_mono=True)
+        d.rectangle((20, 166, 126, 194), fill=hexrgb("#180610") + (255,), outline=hexrgb("#ff4769") + (255,), width=2)
+        text_center(d, (20, 166, 126, 194), "KETER", 16, "#ff8fc8", prefer_mono=True)
+    else:
+        d.rectangle((22, 164, 198, 194), fill=hexrgb("#1a0916") + (245,), outline=hexrgb("#ff8fc8") + (255,), width=2)
+        text_center(d, (22, 164, 198, 194), "SCP-2565 // AE", 15, "#ffd6eb", prefer_mono=True)
+    return im
+
+
+def make_ferry_duo(girl: Image.Image, marsey: Image.Image, rounded_girl: bool = False) -> Image.Image:
+    """Compose blue-haired glasses girl (Charon) + Marsey cat duo on a clean 4chan blue-white stage."""
+    stage = Image.new("RGBA", (204, 136), hexrgb("#eef2ff") + (255,))
+    d = ImageDraw.Draw(stage)
+    # Subtle 4chan blue-white grid accent
+    for gx in range(0, 204, 18):
+        d.line((gx, 0, gx, 136), fill=hexrgb("#e0e6f8") + (255,), width=1)
+    for gy in range(0, 136, 18):
+        d.line((0, gy, 204, gy), fill=hexrgb("#e0e6f8") + (255,), width=1)
+    g = fit(girl.convert("RGBA"), (116, 122), contain=True)
+    if rounded_girl:
+        mask = Image.new("L", g.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, g.width - 1, g.height - 1), radius=14, fill=255)
+        g = g.copy()
+        g.putalpha(mask)
+    paste_center(stage, g, (66, 68), (116, 122))
+    paste_center(stage, marsey, (150, 74), (104, 108))
+    return stage
+
+
+def make_ferry_sticker(girl: Image.Image, marsey: Image.Image, caption: str, tag: str, rounded_girl: bool = False) -> Image.Image:
+    """Minimalist 4chan blue-white /ferry/ small sticker combining blue-haired glasses girl + Marsey cat."""
+    im = canvas((220, 220), "#eef2ff")
+    duo = make_ferry_duo(girl, marsey, rounded_girl=rounded_girl)
+    im.paste(duo, (8, 8), duo)
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 219, 219), outline=hexrgb("#b7c5d9"), width=3)
+    d.rectangle((0, 146, 219, 219), fill=hexrgb("#d6daf0"))
+    d.line((0, 146, 219, 146), fill=hexrgb("#b7c5d9"), width=2)
+    cap_size = 24 if len(caption) >= 6 else 28
+    text_center(d, (4, 148, 216, 190), caption, cap_size, "#0f0c5d", prefer_mono=False)
+    text_center(d, (4, 190, 216, 216), tag, 12, "#34345c", prefer_mono=True)
+    return im
+
+
+def make_ferry_emote(girl: Image.Image, marsey: Image.Image, border_hex: str = "#34345c", bg_hex: str = "#eef2ff", rounded_girl: bool = False) -> Image.Image:
+    im = canvas((96, 96), bg_hex)
+    g = fit(girl.convert("RGBA"), (58, 62), contain=True)
+    if rounded_girl:
+        mask = Image.new("L", g.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, g.width - 1, g.height - 1), radius=8, fill=255)
+        g = g.copy()
+        g.putalpha(mask)
+    paste_center(im, g, (34, 46), (58, 62))
+    paste_center(im, marsey, (66, 54), (54, 56))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 95, 95), outline=hexrgb(border_hex), width=4)
+    return im
 
 
 def make_icon(board: str, srcs) -> Image.Image:
@@ -431,7 +497,7 @@ def make_banner(board: str, srcs) -> Image.Image:
         paste_center(im, wm, (552, 65), (120, 120))
         paste_center(im, srcs["rean_sd"], (356, 68), (114, 118))
         paste_center(im, srcs["estelle_acad"], (458, 68), (114, 118))
-        paste_center(im, postbox_variant(srcs, "alison_pink"), (548, 70), (78, 92))
+        paste_center(im, alison_anomaly_badge(srcs, "pink"), (548, 70), (80, 80))
     else:
         wm = colorize_emblem(srcs["scp_emblem"], "#ffc857", 0.15)
         paste_center(im, wm, (315, 65), (140, 140))
@@ -516,7 +582,7 @@ def make_hero(board: str, srcs) -> Image.Image:
     elif board == "alison":
         paste_center(im, srcs["rean_sd"], (255, 425), (420, 420))
         paste_center(im, srcs["estelle_acad"], (675, 425), (420, 420))
-        paste_center(im, postbox_variant(srcs, "alison_pink"), (870, 790), (210, 210))
+        paste_center(im, alison_anomaly_badge(srcs, "pink"), (870, 790), (200, 200))
         paste_center(im, srcs["tita"], (110, 770), (120, 120), nearest=True)
         d = ImageDraw.Draw(im)
         speech(d, (46, 84, 422, 214), "没有那个必要", "left", 40)
@@ -572,7 +638,7 @@ def make_shot1(board: str, srcs) -> Image.Image:
     elif board == "alison":
         paste_center(im, srcs["rean_sd"], (235, 165), (260, 152))
         paste_center(im, srcs["estelle_acad"], (686, 165), (260, 152))
-        paste_center(im, postbox_variant(srcs, "alison_pink"), (235, 408), (220, 150))
+        paste_center(im, alison_anomaly_badge(srcs, "pink"), (235, 404), (144, 144))
         paste_center(im, srcs["estelle_p7"], (620, 405), (160, 148))
         paste_center(im, srcs["tita"], (778, 410), (110, 110), nearest=True)
         copy = ["没有那个必要", "台面下·报菜名", "艾莉森·埃卡尔特", "轨 2 : 艾 1"]
@@ -621,7 +687,7 @@ def make_shot2(board: str, srcs) -> Image.Image:
             (srcs["rean_sd"], 220, 260, 340, -7),
             (srcs["estelle_acad"], 740, 260, 340, 6),
             (srcs["rean_acad"], 230, 740, 320, 5),
-            (postbox_variant(srcs, "alison_pink"), 750, 750, 290, -6),
+            (alison_anomaly_badge(srcs, "pink"), 750, 750, 270, -6),
         ]
         labels = [("没有那个必要", (62, 460)), ("台面下·报菜名", (586, 460)), ("原来如此", (96, 915)), ("SCP-2565 污染", (618, 915))]
     else:
@@ -684,7 +750,7 @@ def make_bonus2(board: str, srcs) -> Image.Image:
     elif board == "alison":
         paste_center(im, srcs["rean_acad"], (210, 210), (320, 320))
         paste_center(im, srcs["estelle_p5"], (210, 520), (280, 280))
-        paste_center(im, postbox_variant(srcs, "alison_keter"), (890, 360), (260, 260))
+        paste_center(im, alison_anomaly_badge(srcs, "keter"), (890, 360), (240, 240))
         d = ImageDraw.Draw(im)
         d.text((430, 66), "台面下", font=pick_font("台", 66), fill="#f3c969")
         d.text((430, 166), "报菜名", font=pick_font("报", 66), fill="#ffe6a8")
@@ -738,9 +804,39 @@ def copy_scp_svgs():
             shutil.copy2(src, scp_out / name)
 
 
+def build_ferry_stickers(srcs):
+    """Generate /ferry/ small stickers + emotes + stamp combining blue-haired glasses girl & Marsey cat."""
+    dest = OUT / "ferry"
+    dest.mkdir(parents=True, exist_ok=True)
+    ferry_stickers = [
+        ("sticker-1.png", srcs["ferry_chibi"], srcs["marsey_smug"], "自翻过河", "CHARON x MARSEY", False),
+        ("sticker-2.png", srcs["ferry_portrait_bust"], srcs["marsey_panic"], "炸档红温", "BACKUP FIRST", True),
+        ("sticker-3.png", srcs["ferry_icon"], srcs["marsey_shill"], "速速上船", "GET IN THE BOAT", False),
+        ("sticker-4.png", srcs["ferry_lastboat_bust"], srcs["marsey_smug"], "渡口交稿", "L10N // ZERO QUOTA", True),
+    ]
+    for fname, girl, marsey, cap, tag, rnd in ferry_stickers:
+        make_ferry_sticker(girl, marsey, cap, tag, rounded_girl=rnd).save(dest / fname, optimize=True)
+
+    ferry_emotes = {
+        "react-up.png": (srcs["ferry_chibi"], srcs["marsey_smug"], "#34345c", "#eef2ff", False),
+        "react-down.png": (srcs["ferry_portrait_bust"], srcs["marsey_panic"], "#af0a0f", "#f6eef0", True),
+        "react-1.png": (srcs["ferry_icon"], srcs["marsey_shill"], "#34345c", "#eef2ff", False),
+        "react-2.png": (srcs["ferry_portrait_bust"], srcs["marsey_panic"], "#af0a0f", "#f6eef0", True),
+        "react-3.png": (srcs["ferry_lastboat_bust"], srcs["marsey_smug"], "#0f0c5d", "#e6ecff", True),
+    }
+    for fname, (girl, marsey, bd, bg, rnd) in ferry_emotes.items():
+        make_ferry_emote(girl, marsey, bd, bg, rounded_girl=rnd).save(dest / fname, optimize=True)
+
+    make_ferry_sticker(
+        srcs["ferry_chibi"], srcs["marsey_smug"], "摆渡计划", "/ferry/ // CHARON", rounded_girl=False
+    ).save(PUBLIC / "stamp-ferry.png", optimize=True)
+    print(f"ferry: stickers + emotes + stamp -> {dest}")
+
+
 def main():
     srcs = load_sources()
     copy_scp_svgs()
+    build_ferry_stickers(srcs)
 
     for board in ("scipnet", "alison", "bzzip"):
         dest = OUT / board
@@ -788,13 +884,13 @@ def main():
                 "react-3.png": (tint_rgba(postbox_variant(srcs, "pb_kill"), "#ffb84d", 0.25), "#ff5555", "#1c0a06", False),
                 "react-4.png": (postbox_variant(srcs, "bzz_ghost"), "#d6a94a", "#141007", False),
             }
-        else:  # alison (Trails 2 : SCP-2565 1)
+        else:  # alison (Trails majority : SCP-2565 minority, zero Green Postbox)
             sticker_specs = [
                 (srcs["rean_sd"], "没有那个必要", "KISEKI // REAN SD", False),
                 (srcs["estelle_acad"], "台面下·报菜名", "KISEKI // ESTELLE", False),
                 (srcs["rean_acad"], "原来如此", "KISEKI // SCENE 5", False),
                 (srcs["tita"], "导力终端", "TITA PIXEL APP", True),
-                (postbox_variant(srcs, "alison_pink"), "艾莉森·埃卡尔特", "SCP-2565 // BREACH", False),
+                (alison_anomaly_badge(srcs, "pink"), "艾莉森·埃卡尔特", "SCP-2565 // BREACH", False),
             ]
             emote_specs = {
                 "react-up.png": (srcs["estelle_p8"], "#f3c969", "#1d1624", False),
@@ -802,9 +898,12 @@ def main():
                 "react-1.png": (srcs["estelle_acad"], "#f3c969", "#1a1522", False),
                 "react-2.png": (srcs["estelle_p7"], "#b98fd6", "#17121e", False),
                 "react-3.png": (srcs["tita"], "#f3c969", "#1c1512", True),
-                "react-4.png": (postbox_variant(srcs, "alison_pink"), "#ff8fc8", "#23121e", False),
-                "react-5.png": (postbox_variant(srcs, "alison_keter"), "#ff4769", "#240c16", False),
+                "react-4.png": (alison_anomaly_badge(srcs, "pink"), "#ff8fc8", "#23121e", False),
+                "react-5.png": (alison_anomaly_badge(srcs, "keter"), "#ff4769", "#240c16", False),
             }
+            make_sticker(
+                alison_anomaly_badge(srcs, "pink"), "艾莉森·2565", "SCP-2565 // AE", "#ff8fc8", bg="#1c101a"
+            ).save(PUBLIC / "stamp-alison.png", optimize=True)
 
         for i, (src, cap, tag, is_near) in enumerate(sticker_specs, 1):
             make_sticker(src, cap, tag, accent, nearest=is_near).save(dest / f"sticker-{i}.png", optimize=True)

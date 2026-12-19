@@ -1,6 +1,6 @@
 /**
  * Board/site registry for the RedRea1ity imageboard family.
- * Shared Ferrychan 4ch/8ch shell & 4 switchable themes; every repo site keeps
+ * Shared 蓝白极简匿名版骨架 & 4 switchable themes; every repo site keeps
  * its own native icons, Green Postbox / Trails emotes, copy, and Issues BBS.
  */
 export const BOARD_SITES = {
@@ -9,40 +9,40 @@ export const BOARD_SITES = {
     repo: 'https://github.com/RedRea1ity/ProjectFerry',
     api: 'https://api.github.com/repos/RedRea1ity/ProjectFerry',
     url: 'https://redrea1ity.github.io/ProjectFerry/',
-    title: '/index/ - RedRea1ity 地下综合匿名版 (Sticky: /ferry/ 摆渡计划)',
+    title: '/ferry/ - 摆渡计划（红现实匿名贴吧）',
     h1: '/ferry/ - 摆渡计划',
-    description: 'RedRea1ity 地下综合匿名版 (/index/)：置顶主串 /ferry/ 摆渡计划，另有 /scipnet/ RAISA 基金会终端、/alison/ 轨言轨语双主线、/bzzip/ SCP-3045 收容档案。全分部导航、下载提货、Catalog 考古、GitHub Issues 匿名版。',
-    kicker: '/index/ :: REDREA1ITY MULTI-BOARD IMAGEBOARD :: 4CH / 8CH :: JANNIES DO IT FOR FREE',
+    description: '/ferry/ - 摆渡计划置顶精品串（红现实匿名贴吧 /index/）：友情分板 /scipnet/ RAISA、/alison/ 轨×艾、/bzzip/ SCP-3045。直连 GitHub Releases 与 Issues 水楼。',
+    kicker: '/ferry/ :: 红现实匿名贴吧 :: 无名氏发帖 :: 吧主摸鱼 / 小吧 0 人',
     snapshot: 'src/snapshot.json',
     head: {
-      subject: '摆渡计划 · Windows 双轨汉化黑作坊',
+      subject: 'ProjectFerry · Windows 双轨汉化工作台',
       assetRe: '^ProjectFerry\\.exe$',
-      btn: '↓ 立即提货 Windows 免安装版 (EXE)',
+      btn: '↓ ProjectFerry.exe [Win / 免安装]',
       empty: '未附 Windows EXE',
       green: [
-        '&gt;be me，电脑里躺着一万个没人汉化的奇异搞笑生肉老游戏',
-        '&gt;通用游戏 × Minecraft 模组双轨汉化，不买 API 也能零额度导出双语表手翻回录',
-        '&gt;别人熬夜翻的字一个都不敢碰；没人翻的我拿 AI 顶两天班，正主回来我自己滚（自我削除谢谢喵）',
-        '&gt;mfw 点完检测先留原档，真炸了还能原地读档而不是在 /ferry/ 赛博哭丧'
+        '&gt;硬盘角落躺着一万个没人接坑的冷门生肉老游',
+        '&gt;通用游戏 × Minecraft 模组双轨汉化，零额度也能导出双语表手翻回录',
+        '&gt;原版人工汉化一个字不碰；没人翻的先拿 AI 顶班，正主回来自动撤回',
+        '&gt;动手前先留原盘副本，炸档还能回滚，别跑来水楼哭丧被全员点沉'
       ]
     },
     visuals: {
       emotes: {
-        up: 'marsey-charon-smug.webp',
-        down: 'marsey-charon-panic.webp',
-        r1: 'marsey-charon-shill.webp',
-        r2: 'marsey-charon-panic.webp',
-        r3: 'marsey-charon-smug.webp',
-        guest: 'marsey-charon-smug.webp'
+        up: 'boards/ferry/react-up.png',
+        down: 'boards/ferry/react-down.png',
+        r1: 'boards/ferry/react-1.png',
+        r2: 'boards/ferry/react-2.png',
+        r3: 'boards/ferry/react-3.png',
+        guest: 'boards/ferry/react-up.png'
       },
       votes: {
-        up: { emote: 'up', label: '顶 · 已过河', base: 19 },
-        down: { emote: 'down', label: '踩 · 炸档红温', base: 4 }
+        up: { emote: 'up', label: '顶 · 过河', base: 19 },
+        down: { emote: 'down', label: '沉 · 炸档', base: 4 }
       },
       reacts: [
-        { id: 'ticket', emote: 'r1', label: '发船票 BASED', base: 14 },
-        { id: 'panic', emote: 'r2', label: '红温了 OVER', base: 5 },
-        { id: 'smug', emote: 'r3', label: '已过河 KINO', base: 23 }
+        { id: 'ticket', emote: 'r1', label: '稳了', base: 14 },
+        { id: 'panic', emote: 'r2', label: '寄了', base: 5 },
+        { id: 'smug', emote: 'r3', label: '好评', base: 23 }
       ]
     },
     nav: {}
@@ -53,21 +53,21 @@ export const BOARD_SITES = {
     repo: 'https://github.com/RedRea1ity/SCiPNET',
     api: 'https://api.github.com/repos/RedRea1ity/SCiPNET',
     url: 'https://redrea1ity.github.io/SCiPNET/',
-    title: '/raisa/ - SCiPNET 基金会终端 (Level 3 / 调档匿名版)',
-    h1: '/raisa/ · /scipnet/ - SCiPNET 基金会终端',
-    description: 'RedRea1ity 地下综合匿名版 /raisa/ · /scipnet/ 分站：SCP 基金会 RAISA 全球多语言档案终端发版所，Crom GraphQL -> Wikidot 回落、13 语言站 x 17 分部解耦、Room 离线库。APK 调档、绿邮筒瞳图、GitHub Issues 直连本仓库。',
-    kicker: '/raisa/ :: FOUNDATION RECORDS & INFORMATION SECURITY ADMINISTRATION :: LEVEL 3 / ACCESS RECORDED',
+    title: '/scipnet/ - SCiPNET 基金会档案终端（RAISA 3级权限）',
+    h1: '/raisa/ · /scipnet/ - SCiPNET',
+    description: '/scipnet/ - RAISA 基金会档案终端分板：Crom GraphQL 优先并回落 Wikidot、13 语言站 x 17 分部解耦、Room 离线库。APK 考古归档与 GitHub Issues 匿名水楼。',
+    kicker: '/raisa/ :: 基金会记录与信息安全管理部 :: 3级权限 :: 访问记录已留存',
     snapshot: 'src/snapshot-scipnet.json',
     head: {
-      subject: 'SCiPNET · RAISA 基金会终端（只做呈现，不镜像正文）',
+      subject: 'SCiPNET · RAISA 档案终端（只呈现，不镜像正文）',
       assetRe: '\\.apk$',
-      btn: '↓ 立即调档 Android 终端 (APK)',
-      empty: '未附 APK',
+      btn: '↓ SCiPNET.apk [RAISA / 安卓版]',
+      empty: '未附安卓 APK',
       green: [
-        '&gt;be me，凌晨三点还在给 13 个语言站 × 17 个分部擦 GraphQL 的屁股',
-        '&gt;Crom 挂了就回落 Wikidot，正文一个字都不镜像，RAISA 只管呈现和本地缓存',
-        '&gt;智能适配 / 原版渲染 / 纯净阅读三档，Room 离线库里躺着的都是你上次没看完的档案',
-        '&gt;mfw O5 问我为什么不直接转发正文 —— 因为 CC BY-SA 3.0 不是免死金牌，绿邮筒正盯着你'
+        '&gt;凌晨三点还在给 13 语言站 × 17 分部擦 GraphQL 屁股',
+        '&gt;Crom 挂了自动回落 Wikidot，正文一字不镜像，只做实时呈现与本地缓存',
+        '&gt;智能适配 / 原版 WebView / 纯净阅读三档，Room 离线库塞满没看完的档',
+        '&gt;先说好，别问为什么不直接打包全站文本——CC BY-SA 3.0 摆在那，绿邮筒盯着你'
       ]
     },
     visuals: {
@@ -102,11 +102,11 @@ export const BOARD_SITES = {
         ':postbox_cry:'
       ],
       stickerLabels: [
-        'SCP，该杀 · RED',
+        'SCP，该杀 · 红眼',
         '批准调档 · +1',
-        '何等失态 · SHOCK',
+        '何等失态 · 震惊',
         '数据删除 · [█]',
-        'Crom 炸了 · CRY'
+        'Crom 炸了 · 痛哭'
       ],
       emotes: {
         up: 'boards/scipnet/react-up.png',
@@ -119,21 +119,21 @@ export const BOARD_SITES = {
         guest: 'boards/scipnet/react-3.png'
       },
       votes: {
-        up: { emote: 'up', label: '顶 · 批准调档', base: 24 },
-        down: { emote: 'down', label: '踩 · SCP，该杀', base: 6 }
+        up: { emote: 'up', label: '顶 · 批准', base: 24 },
+        down: { emote: 'down', label: '沉 · 该杀', base: 6 }
       },
       reacts: [
-        { id: 'level3', emote: 'r3', label: 'Level 3 核验', base: 15 },
-        { id: 'redact', emote: 'r1', label: '数据删除', base: 11 },
-        { id: 'shittai', emote: 'r2', label: '何等失态啊', base: 19 },
-        { id: 'cry', emote: 'r4', label: 'Crom 又挂了', base: 8 },
-        { id: 'nomirror', emote: 'r5', label: '正文不镜像', base: 14 }
+        { id: 'level3', emote: 'r3', label: '3级权限', base: 15 },
+        { id: 'redact', emote: 'r1', label: '[数据删除]', base: 11 },
+        { id: 'shittai', emote: 'r2', label: '何等失态', base: 19 },
+        { id: 'cry', emote: 'r4', label: 'Crom又炸了', base: 8 },
+        { id: 'nomirror', emote: 'r5', label: '绝不镜像', base: 14 }
       ],
       quips: {
         pb_kill: [
-          '>敢在 Issues 里直接甩 SCP 正文全文镜像？中分站长绿邮筒激光眼启动：SCP，该杀！',
+          '>敢在 Issues 水楼里直接甩 SCP 正文全文镜像？中分站长绿邮筒激光眼启动：SCP，该杀！',
           '>把匿名版当无授权搬运站？CC BY-SA 3.0 协议锤子已经举起来了。',
-          '>未通过 Level 3 审查擅自越权调档——访问记录已保存，建议原地记忆删除。'
+          '>未通过 3 级权限审查擅自越权调档——访问记录已保存，建议原地记忆删除。'
         ],
         pb_approve: [
           '>13 个阅读语言站 × 17 个档案归属分部彻底解耦，中文译文与中分原创终于不再混一锅。',
@@ -158,8 +158,8 @@ export const BOARD_SITES = {
       },
       slides: [
         { cls: 'slide-2', emote: 'down', title: 'SCP，该杀 // 正文严禁静态镜像', sub: '>CC BY-SA 3.0 不是免死金牌，RAISA 只做呈现与本地缓存' },
-        { cls: 'slide-3', emote: 'up', title: 'ACCESS GRANTED // 13 语言站 × 17 分部解耦', sub: '>Crom GraphQL 优先 · 超时自动回落 Wikidot 原生检索' },
-        { cls: 'slide-4', emote: 'r2', title: 'ROOM VAULT // 离线归档 + 进度记忆', sub: '>何等失态啊，还不把未读档案统统塞进本地 SQLite 保险库' }
+        { cls: 'slide-3', emote: 'up', title: '批准调档 // 13 语言站 × 17 分部解耦', sub: '>Crom GraphQL 优先 · 超时自动回落 Wikidot 原生检索' },
+        { cls: 'slide-4', emote: 'r2', title: '离线保险库 // Room 归档 + 进度记忆', sub: '>何等失态啊，还不把未读档案统统塞进本地 SQLite 保险库' }
       ],
       reactKey: 'scipnet-postbox-reacts-v2',
       audioSrc: 'media/zhongfen-song.mp3',
@@ -185,26 +185,26 @@ export const BOARD_SITES = {
     repo: 'https://github.com/RedRea1ity/alison-vs-kiseki',
     api: 'https://api.github.com/repos/RedRea1ity/alison-vs-kiseki',
     url: 'https://redrea1ity.github.io/alison-vs-kiseki/',
-    title: '/alison/ - 台面下综合匿名版 (轨言轨语 × SCP-2565 渐进式收容失效)',
-    h1: '/alison/ - ALISON vs KISEKI 双主线',
-    description: 'RedRea1ity 地下综合匿名版 /alison/ 分站：轨言轨语 (kiseki-lang) × SCP-2565 艾莉森·埃卡尔特渐进式收容失效。轨 2 : 艾 1，双前缀发版，页面含实时渐进模因同化（链接免疫）。',
-    kicker: '/alison/ :: UNDER-THE-TABLE IMAGEBOARD :: KISEKI 2 : SCP-2565 1 :: LINKS IMMUNE TO ASSIMILATION',
+    title: '/alison/ - 轨言轨语 × SCP-2565（轨 2 : 艾 1）',
+    h1: '/alison/ - ALISON vs KISEKI',
+    description: '/alison/ 分板：轨言轨语 (kiseki-lang) × SCP-2565 艾莉森·埃卡尔特渐进式收容失效。轨 2 : 艾 1，双前缀发版，页面含实时渐进同化（链接免疫）。',
+    kicker: '/alison/ :: 台面下双线对撞 :: 轨 2 : 艾 1 :: 所有链接免疫同化',
     snapshot: 'src/snapshot-alison.json',
     head: {
-      subject: 'ALISON vs KISEKI · 双主线对线终端（轨 2 : 艾 1）',
+      subject: 'ALISON vs KISEKI · 双主线终端（轨 2 : 艾 1）',
       assetRe: '\\.exe$',
-      btn: '↓ 领收容物 kiseki 轨言轨语 (EXE)',
+      btn: '↓ kiseki-lang.exe [轨线 / Win]',
       secondaryAssetRe: '\\.apk$',
-      secondaryBtn: '↓ 领轨言轨语 Android (APK)',
+      secondaryBtn: '↓ kiseki-lang.apk [轨线 / 安卓]',
       altTagPrefix: 'alison-v',
       altAssetRe: '\\.apk$',
-      altBtn: '↓ 领艾莉森主线 (APK)',
+      altBtn: '↓ alison-eckhart.apk [艾线 / 安卓]',
       empty: '未附 Windows EXE',
       green: [
-        '&gt;be me，台面上不过两套工具，台面下还有那个人',
-        '&gt;轨线：25,000+ 离线词库 + 自动路由 AI 回退，报菜名 / 导力暗金面板 / 轨度三档绝不复读',
-        '&gt;艾线：SCP-2565 自动提喻语义学异常——当前页面自带渐进式收容失效，越往下翻艾莉森越多',
-        '&gt;mfw 放心点下载和 Issues：所有超链接、URL 与文件校验码已打上免疫锚点，绝不同化'
+        '&gt;台面上不过两套工具；台面下还有那个人',
+        '&gt;轨线：25,000+ 离线词库 + 自动路由 AI 回退，报菜名 / 导力暗金面板 / 轨度三档',
+        '&gt;艾线：SCP-2565 自动提喻异常——本页带渐进式收容失效，越往下翻艾莉森越多',
+        '&gt;放心，所有超链接、URL 与下载按钮已做锚点隔离，页面糊掉也能正常下'
       ]
     },
     visuals: {
@@ -229,7 +229,7 @@ export const BOARD_SITES = {
         '艾丝蒂尔指点江山：台面下·报菜名',
         '黎恩学院立绘：原来如此',
         '提妲像素头像：导力终端',
-        '艾莉森粉红污染邮筒：艾莉森·埃卡尔特'
+        'SCP-2565 AE 模因徽记：艾莉森·埃卡尔特'
       ],
       stickerCodes: [
         ':rean_noneed:',
@@ -242,7 +242,7 @@ export const BOARD_SITES = {
         '没有那个必要 · 轨1',
         '台面下·报菜名 · 轨2',
         '原来如此 · 轨3',
-        '导力终端 · TITA',
+        '导力终端 · 提妲',
         '艾莉森同化 · 2565'
       ],
       emotes: {
@@ -256,15 +256,15 @@ export const BOARD_SITES = {
         guest: 'boards/alison/react-3.png'
       },
       votes: {
-        up: { emote: 'up', label: '顶 · 一切按计划进行', base: 29 },
-        down: { emote: 'down', label: '踩 · 没有那个必要', base: 11 }
+        up: { emote: 'up', label: '顶 · 按计划', base: 29 },
+        down: { emote: 'down', label: '沉 · 没必要', base: 11 }
       },
       reacts: [
-        { id: 'menu', emote: 'r1', label: '台面下·报菜名', base: 22 },
-        { id: 'sigh', emote: 'r2', label: '你们谜语人够了', base: 17 },
+        { id: 'menu', emote: 'r1', label: '报菜名', base: 22 },
+        { id: 'sigh', emote: 'r2', label: '谜语人够了', base: 17 },
         { id: 'tita', emote: 'r3', label: '导力终端', base: 14 },
-        { id: 'breach', emote: 'r4', label: '艾莉森+25% (点我加速)', base: 19 },
-        { id: 'keter', emote: 'r5', label: '2565，该杀', base: 9 }
+        { id: 'breach', emote: 'r4', label: '加速失效 +25%', base: 19 },
+        { id: 'keter', emote: 'r5', label: 'Keter警告', base: 9 }
       ],
       quips: {
         rean_sd: [
@@ -289,14 +289,14 @@ export const BOARD_SITES = {
         ],
         alison_meme: [
           '>[SCP-2565 警告] 检测到语义同化蔓延！点击此贴纸或往下滚动页面，艾莉森浓度将持续升高……',
-          '>绿邮筒已被染成粉红「艾莉森·埃卡尔特」形态——但你放心，URL、下载按钮和版本号绝对不许同化！',
-          '>真被艾莉森·埃卡尔特刷屏到看不下去？点 HUD 上的 [A级记忆删除 / 重置收容] 一键还原。'
+          '>SCP-2565 AE 模因徽记已染红收容条——但你放心，URL、下载按钮和版本号绝对不许同化！',
+          '>真被艾莉森·埃卡尔特刷屏到看不下去？点监视条上的 [A级记忆删除 / 重置收容] 一键还原。'
         ]
       },
       slides: [
-        { cls: 'slide-2', emote: 'down', title: 'NO NEED // 没有那个必要', sub: '>轨线 · Alt+Shift+K 离线 25,000+ 词库＋自动路由 AI 回退' },
-        { cls: 'slide-3', emote: 'up', title: 'UNDER THE TABLE // 台面下·报菜名', sub: '>轨 2 : 艾 1 · kiseki-v* 与 alison-v* 双主线互殴不串台' },
-        { cls: 'slide-4', emote: 'r4', title: 'SCP-2565 BREACH // 渐进式收容失效中', sub: '>艾莉森·埃卡尔特正在同化周边正文 —— 但所有链接免疫同化' }
+        { cls: 'slide-2', emote: 'down', title: '没有那个必要 // 轨言轨语主线', sub: '>轨线 · Alt+Shift+K 离线 25,000+ 词库＋自动路由 AI 回退' },
+        { cls: 'slide-3', emote: 'up', title: '台面下 · 报菜名 // 双线互殴', sub: '>轨 2 : 艾 1 · kiseki-v* 与 alison-v* 双主线互殴不串台' },
+        { cls: 'slide-4', emote: 'r4', title: 'SCP-2565 收容失效 // 渐进同化中', sub: '>艾莉森·埃卡尔特正在同化周边正文 —— 但所有链接免疫同化' }
       ],
       reactKey: 'alison-kiseki-reacts-v2',
       audioSrc: 'boards/alison/theme.wav',
@@ -322,36 +322,36 @@ export const BOARD_SITES = {
     repo: 'https://github.com/RedRea1ity/bzzip',
     api: 'https://api.github.com/repos/RedRea1ity/bzzip',
     url: 'https://redrea1ity.github.io/bzzip/',
-    title: '/bzzip/ - SCP-3045 收容档案匿名版 (TEMPEST CERTIFIED)',
+    title: '/bzzip/ - SCP-3045 异常压缩器（TEMPEST / 仅源码）',
     h1: '/bzzip/ - SCP-3045 bzzip.exe',
-    description: 'RedRea1ity 地下综合匿名版 /bzzip/ 分站：SCP-3045 异常压缩应用 bzzip.exe 收容档案（Safe / TEMPEST），命中 bee/honey 触发内容损坏、迭代 10 次压成 0 字节。蜂蜜绿邮筒表态、源码领用、Issues 直连。',
-    kicker: '/bzzip/ :: SCP-3045 CONTAINMENT ARCHIVE :: TEMPEST CERTIFIED :: 严禁用于任何直接提及蜜蜂的媒体文件',
+    description: '/bzzip/ 分板：SCP-3045 异常压缩应用 bzzip.exe（Safe / TEMPEST），命中 bee/honey 触发损坏、迭代 10 次归零。仅源码与 GitHub Issues 匿名水楼。',
+    kicker: '/bzzip/ :: SCP-3045 :: TEMPEST 认证 :: 严禁用于任何直接提及蜜蜂的媒体文件',
     snapshot: 'src/snapshot-bzzip.json',
     head: {
       sourceOnly: true,
-      sourcePin: '[收容档案 · 仅源码]',
-      sourceCap: '## SAFE / TEMPEST CERTIFIED',
+      sourcePin: '[仅源码 · 无成品]',
+      sourceCap: '## SAFE / TEMPEST',
       sourceNo: 'No.SCP-3045',
-      sourceStamp: 'Safe · 无公开发行物',
-      sourceFile: 'bzzip.py (Python / PySide6 源码)',
-      sourceEnv: 'Python 3.10+ · PySide6 · 本地执行不联网',
-      sourceState: 'TEMPEST 认证 · 测试后连外设销毁',
-      sourceNote: '本分部暂无 Releases 安装包：请克隆仓库自己运行（严禁将压缩工具对准真实毕业论文）。',
-      subject: 'bzzip.exe · SCP-3045 异常压缩应用（一个挺好用的压缩软件）',
+      sourceStamp: 'Safe · 仅源码',
+      sourceFile: 'bzzip.py (Python / PySide6)',
+      sourceEnv: 'Python 3.10+ · PySide6 · 纯本地离线',
+      sourceState: 'TEMPEST 认证 · 测试后销毁外设',
+      sourceNote: '遵循收容措施，本仓库刻意不发预编译 EXE。请自行 clone 源码在隔离机测试（别拿毕业论文试水）。',
+      subject: 'bzzip.exe · SCP-3045（「一个挺好用的压缩软件」）',
       assetRe: '^$',
-      btn: '↓ 前往 GitHub 领源码（本分部无公开发行） ↗',
-      empty: '源码仓库 · 无 EXE 发行',
+      btn: '↗ 前往 GitHub 领源码 [无成品]',
+      empty: '仅源码 · 无 EXE',
       green: [
-        '&gt;be me，Site-██ 收容柜里躺着一个叫 bzzip.exe 的安装包和一张 TEMPEST 认证纸',
-        '&gt;第 1 次压还挺好用；反复迭代十次后输出「长而无物」，文件里几乎不再有数据',
+        '&gt;在 Site-██ 保险柜里翻出一个 bzzip.exe 和一张 TEMPEST 认证单',
+        '&gt;第 1 次压还挺正常；连压 10 遍直接输出「长而无物」，只剩 0 B 空壳',
         '&gt;特殊收容措施：严禁用于任何直接提及蜜蜂的媒体文件；命中 bee/honey 触发概率损坏',
-        '&gt;mfw 话痨助手一边聊天一边在后台把我的论文抽干行、抽标点、压到 0 B'
+        '&gt;话痨助手在日志里跟我聊采蜜，后台顺手把我论文抽干压到 0 B'
       ],
       tickerFallback: [
         { tag: 'SCP-3045', badge: 'SAFE / TEMPEST', text: '特殊收容措施：任何情况下不得用于任何直接提及蜜蜂的媒体文件', warn: true },
         { tag: 'bzzip.exe', badge: '仅源码无成品', text: '基金会未配发预编译安装包，请前往仓库 clone 源码隔离测试', warn: true },
-        { tag: 'TEST LOG 3045.1', badge: '10次迭代归零', text: '第 1 次正常 · 第 5 次内容简化 · 第 10 次压到长而无物 (0 B)', warn: false },
-        { tag: '/scipnet/ 同源', badge: '基金会宇宙', text: '与 SCiPNET 同属 SCP 基金会宇宙 · 异常反馈直奔下方 Issues 匿名版', warn: false }
+        { tag: '测试日志 3045.1', badge: '10次迭代归零', text: '第 1 次正常 · 第 5 次内容简化 · 第 10 次压到长而无物 (0 B)', warn: false },
+        { tag: '/scipnet/ 同源', badge: '基金会宇宙', text: '与 SCiPNET 同属 SCP 基金会宇宙 · 异常反馈直奔下方水楼', warn: false }
       ]
     },
     visuals: {
@@ -398,14 +398,14 @@ export const BOARD_SITES = {
         guest: 'boards/bzzip/react-1.png'
       },
       votes: {
-        up: { emote: 'up', label: '顶 · 挺好用压缩', base: 18 },
-        down: { emote: 'down', label: '踩 · 压成 0 B 了', base: 9 }
+        up: { emote: 'up', label: '顶 · 挺好用', base: 18 },
+        down: { emote: 'down', label: '沉 · 0 B', base: 9 }
       },
       reacts: [
-        { id: 'bee', emote: 'r1', label: 'bee/honey 命中', base: 14 },
-        { id: 'tempest', emote: 'r2', label: 'TEMPEST 销毁', base: 11 },
-        { id: 'kill', emote: 'r3', label: '蜜蜂，该杀', base: 7 },
-        { id: 'ghost', emote: 'r4', label: '第 10 次虚无', base: 16 }
+        { id: 'bee', emote: 'r1', label: '蜜蜂警报', base: 14 },
+        { id: 'tempest', emote: 'r2', label: 'TEMPEST', base: 11 },
+        { id: 'kill', emote: 'r3', label: '蜜蜂该杀', base: 7 },
+        { id: 'ghost', emote: 'r4', label: '十次归零', base: 16 }
       ],
       quips: {
         bzz_flat: [
@@ -414,14 +414,14 @@ export const BOARD_SITES = {
           '>别怪压缩器，谁让你连着点击十次「再来亿遍极限压缩」的。'
         ],
         bzz_bee: [
-          '>[BEE DETECTED] 智能内容预检命中 bee / honey / hive！实验性压缩算法已启动乱码与概率损坏。',
+          '>[蜜蜂警报] 智能内容预检命中 bee / honey / hive！实验性压缩算法已启动乱码与概率损坏。',
           '>特殊收容措施第 1 条怎么背的？严禁用于任何直接提及蜜蜂的媒体文件！',
           '>话痨助手还在日志面板里兴奋地跟你聊采蜜，而你的视频音轨已经被压成电子蜂鸣。'
         ],
         bzz_tempest: [
-          '>Facility must be TEMPEST-certified。测试完成后请把 U 盘、键盘、鼠标连外设一并物理销毁。',
+          '>测试设施必须通过 TEMPEST 认证。测试完成后请把 U 盘、键盘、鼠标连外设一并物理销毁。',
           '>本分部与 /scipnet/ 同属 SCP 基金会宇宙：一个只管认真调档，这个专门负责整蛊 D 级人员。',
-          '>虽然 Project Class 是 Safe，但拿毕业论文试水出事不归 RAISA 赔。'
+          '>虽然项目等级是 Safe，但拿毕业论文试水出事不归 RAISA 赔。'
         ],
         bzz_up: [
           '>外观严格伪装成正经 7-Zip（目录树 + 文件列表 + 10 模块依赖注入），糊弄室友一骗一个准。',
@@ -430,9 +430,9 @@ export const BOARD_SITES = {
         ]
       },
       slides: [
-        { cls: 'slide-2', emote: 'down', title: 'ITERATION 10 // 压到长而无物 (0 B)', sub: '>增量化退化每多压一次就更虚无，第 10 次彻底不剩数据' },
-        { cls: 'slide-3', emote: 'r1', title: 'BEE / HONEY DETECTED // 损坏触发', sub: '>智能内容预检命中蜜蜂关键词，文件按概率当场损坏' },
-        { cls: 'slide-4', emote: 'r2', title: 'TEMPEST CERTIFIED // 测试后连外设销毁', sub: '>Safe 不代表不会毁掉你的毕业论文 · 仅限隔离机测试' }
+        { cls: 'slide-2', emote: 'down', title: '第 10 次迭代 // 压到长而无物 (0 B)', sub: '>增量退化每多压一次就更虚无，第 10 次彻底不剩数据' },
+        { cls: 'slide-3', emote: 'r1', title: '命中蜜蜂关键词 // 归档损坏触发', sub: '>智能内容预检抓到 bee / honey，文件按概率当场损坏' },
+        { cls: 'slide-4', emote: 'r2', title: 'TEMPEST 认证 // 测试后连外设销毁', sub: '>Safe 不代表不会毁掉你的毕业论文 · 仅限隔离机测试' }
       ],
       reactKey: 'bzzip-postbox-reacts-v2',
       audioSrc: 'media/zhongfen-song.mp3',
@@ -459,18 +459,18 @@ export const BOARD_KEYS = Object.keys(BOARD_SITES);
 /** Per-site full skin & prose overrides so sibling sites never leak /ferry/ text. */
 export const BOARD_SKIN = {
   scipnet: {
-    umbrella: '[RAISA TERMINAL // /raisa/ · /scipnet/] 本站是 SCP 基金会全球多语言档案终端独立发布页；<strong>调档需 Level 3 权限，访问记录已保存</strong>。其余三块板在 <a href="https://redrea1ity.github.io/ProjectFerry/#index">/index/ 自取</a>。<span class="spoiler" tabindex="0">（正文严格不镜像不搬运，CC BY-SA 3.0 不是免死金牌）</span>',
-    motto: '我们只呈现，不搬运。 <span class="motto-sub">· Crom 挂了就回落 Wikidot。</span> <span class="spoiler" tabindex="0">（13 语言站 × 17 分部解耦完毕，绿邮筒盯着你，LURK MOAR）</span>',
+    umbrella: '[RAISA 终端 // /raisa/ · /scipnet/] 本站是 SCP 基金会全球多语言档案终端独立分板；<strong>调档需 3 级权限，访问记录已留存</strong>。其余三块友情分板在 <a href="https://redrea1ity.github.io/ProjectFerry/#index">/index/ 自取</a>。<span class="spoiler" tabindex="0">（正文严格不镜像不搬运，CC BY-SA 3.0 不是免死金牌）</span>',
+    motto: '我们只呈现，不搬运。 <span class="motto-sub">· Crom 挂了就回落 Wikidot。</span> <span class="spoiler" tabindex="0">（13 语言站 × 17 分部解耦完毕，绿邮筒盯着你，伸手党先看吧规）</span>',
     bannerNotice: `<div class="raisa-bar" role="region" aria-label="RAISA 记录与信息安全管理部公告">
   <img class="raisa-emblem" src="./boards/scp/raisa-logo.svg" width="44" height="44" alt="RAISA 记录与信息安全管理部徽记">
   <div class="raisa-copy">
-    <strong>NOTICE FROM THE FOUNDATION RECORDS AND INFORMATION SECURITY ADMINISTRATION (/raisa/)</strong>
-    <span>ITEM: SCiPNET ARCHIVE TERMINAL // CLEARANCE: <b>LEVEL 3</b> // ACCESS RECORDED // NO STATIC MIRRORING</span>
+    <strong>基金会记录与信息安全管理部公告（RAISA // /raisa/）</strong>
+    <span>项目：SCiPNET 档案终端 // 权限：<b>LEVEL 3</b> // 访问已记录 // 严禁静态镜像正文</span>
   </div>
   <img class="acs-badge" src="./boards/scp/acs-safe.svg" width="38" height="38" alt="收容等级 Safe">
 </div>`,
     subNav: {
-      label: '/raisa/ 子板：',
+      label: '/raisa/ 子板:',
       links: [
         { href: '#downloads', board: 'apk', title: '直达最新 APK 调档', label: '/apk/' },
         { href: '#guide', board: 'branches', title: '13 语言站 × 17 分部解耦', label: '/branches/' },
@@ -485,31 +485,31 @@ export const BOARD_SKIN = {
         crom: { emote: 'r4', text: '>/crom/ 检索引擎：Crom GraphQL 优先直查 173 / CN-001 / 040-JP，超时自动退回 Wikidot 原生搜索。' },
         css: { emote: 'r2', text: '>/css/ 样式渲染：智能适配 / 原版 WebView / 纯净阅读三档，自动识别异常主题样式。' },
         vault: { emote: 'r5', text: '>/vault/ 离线保险库：Room SQLite + 图片本地化 + 收藏 + 2019 叶落收藏导入 + 阅读进度记忆。' },
-        postbox: { emote: 'down', text: '>/postbox/ 中分站长绿邮筒巡逻中：严禁往公共 Issues 粘贴整篇正文镜像，违者「SCP，该杀」。' }
+        postbox: { emote: 'down', text: '>/postbox/ 中分站长绿邮筒巡逻中：严禁往公共水楼粘贴整篇正文镜像，违者「SCP，该杀」。' }
       }
     },
     stats: [
-      '[CLEARANCE: LEVEL 3]',
-      '[SITES: 13 语言站 × 17 分部]',
-      '[ENGINE: CROM -> WIKIDOT]',
-      '[CSS: BHL / BASALT / ACS]',
-      '[STORAGE: ROOM OFFLINE]',
-      '[POSTBOX: MONITORING]'
+      '[权限: LEVEL 3]',
+      '[站点: 13 语言站 × 17 分部]',
+      '[检索: Crom → Wikidot]',
+      '[样式: BHL / Basalt / ACS]',
+      '[离线库: Room SQLite]',
+      '[站长: 绿邮筒巡逻中]'
     ],
     rules: [
-      { cls: 'rule-alert', html: '[!] <strong>RAISA Directive 1 (No Mirroring)</strong>：正文著作权归 SCP 基金会 Wiki 与原作者/译者（CC BY-SA 3.0）。本终端仅实时抓取呈现与本地缓存；<span class="spoiler" tabindex="0">别来 Issues 要打包全站文本，绿邮筒直接红眼「SCP，该杀」</span>。' },
-      { cls: 'rule-warn', html: '[!] <strong>RAISA Directive 2 (Auth Safety)</strong>：Wikidot 账号密码只在官方域名 <code>wikidot.com</code> 原生输入，切勿把 Cookie / Token 贴到公共揭示板；反馈渲染 bug 请附编号、分部代号与渲染档位。' },
-      { cls: 'rule-info', html: '[i] <strong>RAISA Directive 3 (Multi-Board)</strong>：楼下匿名版默认绑定 <code>SCiPNET</code> 仓库 Issues；点顶部与底部的绿邮筒表情可对任何档案顶/踩/贴瞳图，<span class="spoiler" tabindex="0">访问记录已保存 [数据删除]</span>。' }
+      { cls: 'rule-alert', html: '[!] <strong>RAISA 吧规第 1 条（严禁镜像正文）</strong>：正文著作权归 SCP 基金会 Wiki 与原作者/译者（CC BY-SA 3.0）。本终端仅实时抓取呈现与本地缓存；<span class="spoiler" tabindex="0">别来水楼要打包全站文本，绿邮筒直接红眼「SCP，该杀」</span>。' },
+      { cls: 'rule-warn', html: '[!] <strong>RAISA 吧规第 2 条（账密安全）</strong>：Wikidot 账号密码只在官方域名 <code>wikidot.com</code> 原生输入，切勿把 Cookie / Token 贴到公共水楼；报渲染 Bug 请附编号、分部代号与渲染档位。' },
+      { cls: 'rule-info', html: '[i] <strong>RAISA 吧规第 3 条（分板水楼）</strong>：楼下水楼默认绑定 <code>SCiPNET</code> 仓库 Issues；点顶部与底部的绿邮筒表情可对任何档案顶/沉/贴瞳图，<span class="spoiler" tabindex="0">访问记录已保存 [数据删除]</span>。' }
     ],
-    toast: '&gt;【RAISA Terminal】Level 3 访问权限已确认。点上方绿邮筒瞳图或板块简称切换调档播报。',
-    footer: '/raisa/ · SCiPNET 基金会终端分站（主推 Android 调档，副推其余三坑）',
-    boardTag: '[/raisa/ RAISA STICKY]',
-    dlTitle: '置顶调档串 · Level 3 终端 APK 签收处',
+    toast: '&gt;【RAISA 终端】3 级访问权限已确认。点上方绿邮筒瞳图或子板切换调档播报。',
+    footer: '/raisa/ · SCiPNET 档案终端分站（3级权限 / 安卓）',
+    boardTag: '[/raisa/ 置顶调档]',
+    dlTitle: '/scipnet/ SCiPNET — 置顶调档串（3 级权限 APK）',
     guide: `<div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
-                <strong class="ib-subject">RAISA 操作守则 / READ BEFORE QUERYING</strong>
-                <span class="ib-name">RAISA_Admin</span>
+                <strong class="ib-subject">RAISA 操作守则 / 调档前先看吧规</strong>
+                <span class="ib-name">RAISA_吧务</span>
                 <span class="ib-poster-id">(ID: LV3-994)</span>
                 <span class="ib-postno">No.00002</span>
               </div>
@@ -540,9 +540,9 @@ export const BOARD_SKIN = {
     rollcall: `<div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
-                <strong class="ib-subject">终端模块清单与分部索引 / MODULE MANIFEST</strong>
-                <span class="ib-name">GreenPostbox</span>
-                <span class="ib-capcode">!!SITE-DIRECTOR</span>
+                <strong class="ib-subject">终端模块清单与分部索引 / 模块一览</strong>
+                <span class="ib-name">中分站长绿邮筒</span>
+                <span class="ib-capcode">!!站点主管</span>
                 <span class="ib-postno">No.00004</span>
               </div>
               <p class="post-text"><span class="greentext">&gt;&gt;No.00003</span>
@@ -551,28 +551,28 @@ export const BOARD_SKIN = {
 <span class="greentext">&gt;离线引擎：Room SQLite + WebViewAssetLoader 图片本地化 + 断点续传系列包</span>
 <span class="greentext">&gt;经典兼容：支持 YeLuo 2019 及 3.x/4.x 收藏导入，旧版用户一键迁回</span>
 <span class="greentext">&gt;安全红线：不镜像全站、不转发正文、不截取凭据（CC BY-SA 3.0 合规）</span>
-<span class="spoiler" tabindex="0">绿邮筒站长友情提示：深夜看 SCP-001 记得切深色终端护眼，别在群里剧透</span></p>
+<span class="spoiler" tabindex="0">绿邮筒站长友情提示：深夜看 SCP-001 记得切深夜护眼配色，别在群里剧透</span></p>
             </div>`,
-    intro: '&gt;be me，本想安安静静给基金会擦 GraphQL，一回头发现同账号还躺着三个没门牌的坑',
-    intro2: '于是 RAISA 终端也领了块自己的门牌。四块板分别直连各自仓库的真实 README 与 Releases，<strong>各讲各的黑话</strong>——别拿「Item # / 收容等级」往轨言轨语里硬套（<code>&gt;implying 串台</code>）。',
-    lore_head: '[DOSSIER / 终端设定] RAISA_Terminal · Level 3 调档员',
-    lore_class: 'CLASS: SAFE / KOTLIN',
+    intro: '&gt;本想安安静静给基金会擦 GraphQL，一回头发现同账号还躺着三个没门牌的坑',
+    intro2: '于是 RAISA 终端也领了块自己的门牌。四块友情分板分别直连各自仓库的真实 README 与 Releases，<strong>各讲各的黑话</strong>——别拿「项目编号 / 收容等级」往轨言轨语里硬套（<code>&gt;别串台</code>）。',
+    lore_head: '[档案设定 / 终端值周] RAISA_Terminal · 3级调档员',
+    lore_class: '等级: SAFE / KOTLIN',
     lore_lines: [
-      '&gt;be me，凌晨三点还在给 13 个语言站 × 17 个分部擦 GraphQL 的屁股',
+      '&gt;凌晨三点还在给 13 个语言站 × 17 个分部擦 GraphQL 的屁股',
       '&gt;中文译文和中分原创混一锅，O5 看了当场把我发配去写解耦',
       '&gt;Crom 挂了就回落 Wikidot，Room 离线库里躺着的都是你没看完的档案',
       '&gt;正文一个字都不镜像，CC BY-SA 3.0 不是免死金牌 <span class="spoiler" tabindex="0">（访问记录已保存 [数据删除]）</span>'
     ],
     notebook: '本质是个只做呈现、不搬运正文的基金会档案终端：站点与归属分部严格解耦，Crom GraphQL 优先、失效自动回落 Wikidot 原生检索；智能适配 / 原版渲染 / 纯净阅读三档自动识别 BHL / Basalt / ACS 异常 CSS，官方直登共享会话 + 本地离线库与阅读进度记忆。注：账密只在 <code>wikidot.com</code> 输入，别拿 Keter 级档案来函索要。',
-    notebookMeta: '&gt;顺带一提，这批瞳图表情包全是从中分站长绿邮筒（Areyoucrazytom 的 RoboHash 机器人头像）现场迫害出来的，顶踩全靠绿邮筒眼神说话。',
-    archiveChapter: '/scipnet/archive :: RAISA :: RELEASES',
-    archiveTitle: 'SCiPNET 发版履历 · RAISA 迭代档案',
-    archiveIntro: '按发版时间倒序排列（北京时间 UTC+8），黄标=测试版本，其余为正式发布 APK。反馈异常渲染先核对是否已是最新版。',
+    notebookMeta: '&gt;顺带一提，这批瞳图表情包全是从中分站长绿邮筒（Areyoucrazytom 的 RoboHash 机器人头像）现场迫害出来的，顶沉全靠绿邮筒眼神说话。',
+    archiveChapter: '/scipnet/考古区 :: 历史版本',
+    archiveTitle: '历史坟贴 / 考古区 — SCiPNET 历代构建',
+    archiveIntro: '按时间倒序（UTC+8）。黄标=预发布测试，其余为正式 APK。报渲染 Bug 前先核对版本，别拿老版本挖坟。',
     archiveFilters: null,
-    banner88: { tag: '/r/', title: 'RAISA终端', sub: 'LEVEL 3' },
-    badges: ['[/raisa/ STICKY]', '[SCP SAFE]', '[13×17 DECOUPLED]', '[ROOM OFFLINE]', '[CC BY-SA 3.0]', '[POSTBOX APPROVED]'],
-    footerDisclaimer: 'NO WARRANTY. 正文版权归 SCP 基金会 Wiki 及各原作者/译者（CC BY-SA 3.0），本客户端仅做呈现与本地缓存；其余分站同属 RedRea1ity。绿皮邮筒瞳图源自 RoboHash / 萌娘共享非商业玩梗；RAISA 与 ACS 徽记源自 SCP Wiki。',
-    reactPrompt: '绿邮筒顶踩表态'
+    banner88: { tag: '/r/', title: 'RAISA终端', sub: '3级权限' },
+    badges: ['[/raisa/ 置顶调档]', '[SCP Safe]', '[13×17 解耦]', '[Room 离线库]', '[CC BY-SA 3.0]', '[绿邮筒批准]'],
+    footerDisclaimer: '本页无质保承诺。正文版权归 SCP 基金会 Wiki 及各原作者/译者（CC BY-SA 3.0），本客户端仅做呈现与本地缓存；其余分站同属 RedRea1ity。绿皮邮筒瞳图源自 RoboHash / 萌娘共享非商业玩梗；RAISA 与 ACS 徽记源自 SCP Wiki。',
+    reactPrompt: '绿邮筒顶沉表态'
   },
 
   alison: {
@@ -580,18 +580,18 @@ export const BOARD_SKIN = {
     repo: 'https://github.com/RedRea1ity/alison-vs-kiseki',
     api: 'https://api.github.com/repos/RedRea1ity/alison-vs-kiseki',
     url: 'https://redrea1ity.github.io/alison-vs-kiseki/',
-    title: '/alison/ - 台面下综合匿名版 (轨言轨语 × SCP-2565 渐进式收容失效)',
-    h1: '/alison/ - ALISON vs KISEKI 双主线',
-    footer: '/alison/ · ALISON vs KISEKI 双主线分站（轨 2 : 艾 1，副推其他三坑）',
-    boardTag: '[/alison/ 2565-K STICKY]',
-    dlTitle: '置顶收容物分发串 · 轨线 EXE/APK & 艾线 APK（链接免疫同化）',
-    umbrella: '[2565-K NOTICE] 本站是 <code>/alison/</code> 独立分站，<strong>轨 2 : 艾 1</strong>，双主线互不串台。页面已搭载 <strong>SCP-2565 艾莉森·埃卡尔特渐进式收容失效</strong>——阅读越久艾莉森越多，<span class="spoiler" tabindex="0">但所有下载与仓库链接已打上锚点绝对免疫同化</span>。其余三板在 <a href="https://redrea1ity.github.io/ProjectFerry/#index">/index/ 自取</a>。',
+    title: '/alison/ - 轨言轨语 × SCP-2565（轨 2 : 艾 1）',
+    h1: '/alison/ - ALISON vs KISEKI',
+    footer: '/alison/ · 轨言轨语 × SCP-2565 分站（轨 2 : 艾 1）',
+    boardTag: '[/alison/ 2565-K 置顶]',
+    dlTitle: '/alison/ 轨×艾 — 置顶双线串（轨 EXE/APK & 艾 APK，链接免疫）',
+    umbrella: '[2565-K 公告] 本站是 <code>/alison/</code> 独立分板，<strong>轨 2 : 艾 1</strong>，双主线互不串台。页面已搭载 <strong>SCP-2565 艾莉森·埃卡尔特渐进式收容失效</strong>——阅读越久艾莉森越多，<span class="spoiler" tabindex="0">但所有下载与仓库链接已打上锚点绝对免疫同化</span>。其余三板在 <a href="https://redrea1ity.github.io/ProjectFerry/#index">/index/ 自取</a>。',
     motto: '台面上不过两套工具。 <span class="motto-sub">· 那个人在台面下，而且艾莉森正在扩散。</span> <span class="spoiler" tabindex="0">（没有那个必要，看来演员们都到齐了呢）</span>',
     bannerNotice: `<div class="breach-hud" id="alison-breach-hud" role="region" aria-label="SCP-2565 艾莉森·埃卡尔特渐进式收容失效监视器">
   <div class="breach-head">
     <img id="breach-acs-icon" class="acs-badge" src="./boards/scp/acs-euclid.svg" width="38" height="38" alt="SCP-2565 异常等级图标">
     <div class="breach-copy">
-      <strong>SCP-2565 CONTAINMENT MONITOR // 艾莉森·埃卡尔特渐进式收容失效</strong>
+      <strong>SCP-2565 收容监视器 // 艾莉森·埃卡尔特渐进式收容失效</strong>
       <span id="breach-status">阶段 0/4 [EUCLID] · 语义完整 100% · 向下滚动或互动将逐步触发自动提喻同化（所有超链接与下载按钮免疫）</span>
     </div>
     <span class="breach-pct" id="breach-pct">同化率 0%</span>
@@ -601,11 +601,11 @@ export const BOARD_SKIN = {
     <button type="button" class="win-btn win-btn-sm" id="breach-step">[＋ 加速失效 +25%]</button>
     <button type="button" class="win-btn win-btn-sm" id="breach-reset">[A级记忆删除 / 重置收容]</button>
     <button type="button" class="win-btn win-btn-sm" id="breach-lock" aria-pressed="false">[锁定当前阶段]</button>
-    <span class="breach-safe-tag">[HREF / DOWNLOAD / CODE 免疫同化]</span>
+    <span class="breach-safe-tag">[链接 / 下载按钮 / 代码免疫同化]</span>
   </div>
 </div>`,
     subNav: {
-      label: '/alison/ 子板：',
+      label: '/alison/ 子板:',
       links: [
         { href: '#downloads', board: 'kiseki', title: '轨言轨语 EXE / APK 下载', label: '/kiseki/' },
         { href: '#downloads', board: 'alison_apk', title: '艾莉森模因污染 APK', label: '/2565/' },
@@ -624,24 +624,24 @@ export const BOARD_SKIN = {
       }
     },
     stats: [
-      '[RATIO: 轨 2 : 艾 1]',
-      '[LEXICON: 25,000+ 离线词条]',
-      '[AI: AUTO / TIDEVERSE]',
+      '[比例: 轨 2 : 艾 1]',
+      '[词库: 25,000+ 离线词条]',
+      '[AI: 自动路由 / 中转站]',
       '[SCP-2565: 渐进失效中]',
-      '[HOTKEY: 错开双开互殴]',
-      '[LINKS: 100% 免疫同化]'
+      '[热键: 错开双开互殴]',
+      '[链接: 100% 免疫同化]'
     ],
     rules: [
-      { cls: 'rule-alert', html: '[!] <strong>KISEKI PROTOCOL 1 (No Need)</strong>：没有那个必要——轨迹表情包占 2 席、基金会 SCP-2565 占 1 席；<code>kiseki-v*</code> 与 <code>alison-v*</code> 双分支各自独立发版互不串台。' },
-      { cls: 'rule-warn', html: '[!] <strong>SCP-2565 PROTOCOL 2 (Link Immunity)</strong>：页面开启了渐进式艾莉森·埃卡尔特语义同化，越往下看或者点 <code>:alison_breach:</code> 浓度越高；<strong>所有链接、版本号与下载按钮严格豁免</strong>，不会让你点到假 URL。' },
-      { cls: 'rule-info', html: '[i] <strong>DUAL-TRACK PROTOCOL 3 (Amnestic Reset)</strong>：觉得眼睛被满屏艾莉森·埃卡尔特糊花了？随时在顶部监视条点 <code>[A级记忆删除 / 重置收容]</code> 即可清空恢复原状。' }
+      { cls: 'rule-alert', html: '[!] <strong>轨线吧规第 1 条（没有那个必要）</strong>：轨迹表情包占 2 席、基金会 SCP-2565 占 1 席；<code>kiseki-v*</code> 与 <code>alison-v*</code> 双分支各自独立发版互不串台。' },
+      { cls: 'rule-warn', html: '[!] <strong>艾线吧规第 2 条（链接绝对免疫）</strong>：页面开启了渐进式艾莉森·埃卡尔特语义同化，越往下看或者点 <code>:alison_breach:</code> 浓度越高；<strong>所有链接、版本号与下载按钮严格豁免</strong>，不会让你点到假 URL。' },
+      { cls: 'rule-info', html: '[i] <strong>双线吧规第 3 条（一键记忆删除）</strong>：觉得眼睛被满屏艾莉森·埃卡尔特糊花了？随时在顶部监视条点 <code>[A级记忆删除 / 重置收容]</code> 即可清空恢复原状。' }
     ],
     toast: '&gt;「原来如此……台面上不过两套工具。至于台面下的艾莉森·埃卡尔特——向下滚动即可观测渐进式收容失效。」',
     guide: `<div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
-                <strong class="ib-subject">双主线群聊对线手法 / HOW TO FIGHT UNDER THE TABLE</strong>
-                <span class="ib-name">Estelle_Bright</span>
+                <strong class="ib-subject">双主线群聊对线手法 / 台面下必看吧规</strong>
+                <span class="ib-name">艾丝蒂尔</span>
                 <span class="ib-poster-id">(ID: BRACER-A)</span>
                 <span class="ib-postno">No.00002</span>
               </div>
@@ -672,9 +672,9 @@ export const BOARD_SKIN = {
     rollcall: `<div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
-                <strong class="ib-subject">台面下双线配置对照表 / DUAL-TRACK MATRIX</strong>
-                <span class="ib-name">Campanella</span>
-                <span class="ib-capcode">!!FOOL-NO.0</span>
+                <strong class="ib-subject">台面下双线配置对照表 / 双端一览</strong>
+                <span class="ib-name">小丑肯帕雷拉</span>
+                <span class="ib-capcode">!!执行者No.0</span>
                 <span class="ib-postno">No.00004</span>
               </div>
               <p class="post-text"><span class="greentext">&gt;&gt;No.00003</span>
@@ -682,33 +682,33 @@ export const BOARD_SKIN = {
 <span class="greentext">&gt;[轨线] Android：kiseki-lang-v1.3.0.apk (提妲像素图标，导力暗金面板)</span>
 <span class="greentext">&gt;[艾线] Android：alison-eckhart-v1.1.1.apk (SCP 暗绿收容面板 + 浓度滑块)</span>
 <span class="greentext">&gt;[艾线] PC 托盘：alison_pc/run_tray.py (Alt+Shift+E/C/Z，与轨线双开互殴)</span>
-<span class="greentext">&gt;[互殴协议] 本页面往下读越容易艾莉森·埃卡尔特化——唯独 a[href] 链接永不屈服</span>
-<span class="spoiler" tabindex="0">问就是「现在还不是说的时候」，去 Releases 把两个 APK 都领了</span></p>
+<span class="greentext">&gt;[互殴协议] 本页面往下读越容易艾莉森·埃卡尔特化——唯独超链接永不屈服</span>
+<span class="spoiler" tabindex="0">问就是「现在还不是说的时候」，去发行页把两个 APK 都领了</span></p>
             </div>`,
-    intro: '&gt;be me，台面上不过两套工具，台面下还有那个人，一回头发现同账号还躺着三个没门牌的坑',
-    intro2: '于是双主线对线终端也领了块自己的门牌。<code>kiseki-v*</code> / <code>alison-v*</code> 前缀互不串台，四块板分别直连各自仓库的真实 README 与 Releases，<strong>各讲各的黑话</strong>（<code>&gt;implying 串台</code>）。',
-    lore_head: '[INTERVIEW / 2565-K] 台面上不过两套工具',
-    lore_class: 'CLASS: KETER / 轨 2 : 艾 1',
+    intro: '&gt;台面上不过两套工具，台面下还有那个人，一回头发现同账号还躺着三个没门牌的坑',
+    intro2: '于是双主线对线终端也领了块自己的门牌。<code>kiseki-v*</code> / <code>alison-v*</code> 前缀互不串台，四块友情分板分别直连各自仓库的真实 README 与 Releases，<strong>各讲各的黑话</strong>（<code>&gt;别串台</code>）。',
+    lore_head: '[访谈记录 / 2565-K] 台面上不过两套工具',
+    lore_class: '等级: KETER / 轨 2 : 艾 1',
     lore_lines: [
-      '&gt;be me，台面上不过两套工具，台面下还有那个人',
+      '&gt;台面上不过两套工具，台面下还有那个人',
       '&gt;25,000+ 词库离线跑，报菜名 / 导力暗金面板 / 轨度三档，绝不复读',
       '&gt;SCP-2565 自动提喻语义学异常：同词必传染，浓度滑块拉满就是模因污染',
-      '&gt;mfw 问我真相是什么 —— 现在还不是说的时候 <span class="spoiler" tabindex="0">（看来演员们都到齐了呢）</span>'
+      '&gt;问我真相是什么——现在还不是说的时候 <span class="spoiler" tabindex="0">（看来演员们都到齐了呢）</span>'
     ],
     notebook: '本质是个双主线对线终端：轨线走离线词库 + 可选 OpenAI/Claude/Gemini 自动路由回退，5 大场景自动识别、遮蔽实体、多方报菜名；艾线走 SCP-2565 自动提喻语义学异常，3 档收容等级 + 浓度滑块 + 试毒沙盒。<code>kiseki-v*</code> / <code>alison-v*</code> Release 前缀互不串台，允许群聊双开互殴。注：轨言轨语规则改编自 Vincent-the-gamer/skills（Apache-2.0），SCP-2565 概念 CC BY-SA 3.0。',
     notebookMeta: '&gt;顺带一提，本页自带「艾莉森·埃卡尔特渐进式收容失效」特化程序：随着你浏览页面，正文会逐步爆发语义污染，点击顶部 A 级记忆删除即可恢复——而且链接铁打不动。',
-    archiveChapter: '/alison/catalog :: KISEKI-V* & ALISON-V*',
-    archiveTitle: '双主线发版考古 · 轨言轨语 × 艾莉森序列',
-    archiveIntro: '按发版时间倒序排列（北京时间 UTC+8），黄标=测试预发布，绿标=轨言轨语本体，艾标=艾莉森·埃卡尔特主线。',
+    archiveChapter: '/alison/考古区 :: 双线归档',
+    archiveTitle: '历史坟贴 / 考古区 — kiseki-v* & alison-v*',
+    archiveIntro: '按时间倒序（UTC+8）。黄标=预发布，绿标=轨线 kiseki，艾标=艾线 alison。别拿旧版挖坟。',
     archiveFilters: [
-      { pick: 'all', label: '[全部双线]' },
-      { pick: 'app', label: '[轨言轨语 kiseki]' },
-      { pick: 'alison', label: '[艾莉森 alison]' }
+      { pick: 'all', label: '[全部]' },
+      { pick: 'app', label: '[轨线 kiseki]' },
+      { pick: 'alison', label: '[艾线 alison]' }
     ],
     banner88: { tag: '/a/', title: '轨2:艾1', sub: '2565-K' },
-    badges: ['[/alison/ 2565-K]', '[KISEKI 2 : ALISON 1]', '[25,000+ WORDS]', '[SCP-2565 BREACH]', '[LINKS IMMUNE]', '[APACHE-2.0]'],
-    footerDisclaimer: 'NO WARRANTY. 轨言轨语规则改编自 Vincent-the-gamer/skills（Apache-2.0）；SCP-2565 概念 CC BY-SA 3.0；轨迹角色立绘源自 Falcom / falcom.wiki 非商业玩梗引用；粉红污染邮筒源自 RoboHash / 萌娘共享。本页收容失效程序仅作视觉语义演示，所有下载与仓库链接保持原样不修改。',
-    reactPrompt: '轨×艾表态'
+    badges: ['[/alison/ 2565-K]', '[轨 2 : 艾 1]', '[25,000+ 词库]', '[SCP-2565 同化]', '[链接免疫]', '[Apache-2.0]'],
+    footerDisclaimer: '本页无质保承诺。轨言轨语规则改编自 Vincent-the-gamer/skills（Apache-2.0）；SCP-2565 概念 CC BY-SA 3.0；轨迹角色立绘源自 Falcom / falcom.wiki 非商业玩梗引用；SCP-2565 AE 徽记与 ACS 标识源自 SCP Wiki。本页收容失效程序仅作视觉语义演示，所有下载与仓库链接保持原样不修改。',
+    reactPrompt: '轨×艾顶沉表态'
   },
 
   bzzip: {
@@ -716,24 +716,24 @@ export const BOARD_SKIN = {
     repo: 'https://github.com/RedRea1ity/bzzip',
     api: 'https://api.github.com/repos/RedRea1ity/bzzip',
     url: 'https://redrea1ity.github.io/bzzip/',
-    title: '/bzzip/ - SCP-3045 收容档案匿名版 (TEMPEST CERTIFIED)',
+    title: '/bzzip/ - SCP-3045 异常压缩器（TEMPEST / 仅源码）',
     h1: '/bzzip/ - SCP-3045 bzzip.exe',
-    footer: '/bzzip/ · SCP-3045 收容档案分站（主推源码，副推其他三坑）',
-    boardTag: '[/bzzip/ 3045 SAFE]',
-    dlTitle: '置顶收容档案 · 仅源码领用（严禁对蜜蜂媒体测试）',
-    umbrella: '[SCP-3045 DOSSIER] 本站是 <code>/bzzip/</code> 独立分站，Item # SCP-3045，Object Class <strong>Safe</strong>；<strong>严禁用于任何直接提及蜜蜂的媒体文件</strong>。本分部与 <code>/scipnet/</code> 同属基金会宇宙；其余板在 <a href="https://redrea1ity.github.io/ProjectFerry/#index">/index/ 自取</a>。',
-    motto: '一个挺好用的压缩软件。 <span class="motto-sub">· 反复迭代十次，压到长而无物。</span> <span class="spoiler" tabindex="0">（测试后连外设一并销毁，设施须 TEMPEST 认证，LURK MOAR）</span>',
+    footer: '/bzzip/ · SCP-3045 收容分站（TEMPEST / 仅源码）',
+    boardTag: '[/bzzip/ 3045 Safe]',
+    dlTitle: '/bzzip/ SCP-3045 — 置顶收容串（仅源码 / 严禁蜜蜂媒体）',
+    umbrella: '[SCP-3045 档案] 本站是 <code>/bzzip/</code> 独立分板，项目编号 SCP-3045，项目等级 <strong>Safe</strong>；<strong>严禁用于任何直接提及蜜蜂的媒体文件</strong>。本分部与 <code>/scipnet/</code> 同属基金会宇宙；其余友情分板在 <a href="https://redrea1ity.github.io/ProjectFerry/#index">/index/ 自取</a>。',
+    motto: '一个挺好用的压缩软件。 <span class="motto-sub">· 反复迭代十次，压到长而无物。</span> <span class="spoiler" tabindex="0">（测试后连外设一并销毁，设施须 TEMPEST 认证，伸手党先看吧规）</span>',
     bannerNotice: `<div class="raisa-bar is-tempest" role="region" aria-label="SCP-3045 特殊收容措施横幅">
   <img class="raisa-emblem" src="./boards/scp/raisa-logo.svg" width="44" height="44" alt="SCP 基金会 RAISA 徽记">
   <div class="raisa-copy">
-    <strong>ITEM # SCP-3045 // ANOMALOUS ARCHIVER "bzzip.exe" (SOURCE ONLY)</strong>
-    <span>OBJECT CLASS: <b>SAFE</b> // FACILITY: TEMPEST CERTIFIED // 严禁用于任何直接提及蜜蜂的媒体文件</span>
+    <strong>项目编号 SCP-3045 // 异常压缩应用 "bzzip.exe"（仅源码）</strong>
+    <span>项目等级：<b>SAFE</b> // 设施要求：TEMPEST 认证 // 严禁用于任何直接提及蜜蜂的媒体文件</span>
   </div>
   <img class="acs-badge" src="./boards/scp/acs-safe.svg" width="36" height="36" alt="Safe 等级">
   <img class="acs-badge" src="./boards/scp/acs-notice.svg" width="36" height="36" alt="Caution 警告">
 </div>`,
     subNav: {
-      label: '/bzzip/ 子板：',
+      label: '/bzzip/ 子板:',
       links: [
         { href: '#downloads', board: 'source', title: '源码仓库领用（无公开发行）', label: '/source/' },
         { href: '#guide', board: 'iter10', title: '迭代 10 次压到 0 B', label: '/iter-10/' },
@@ -750,23 +750,23 @@ export const BOARD_SKIN = {
       }
     },
     stats: [
-      '[ITEM #: SCP-3045]',
-      '[CLASS: SAFE (NON-HARMLESS)]',
-      '[ITERATIONS: 10 -> 0 BYTES]',
-      '[UI: 7-ZIP MIMIC / PYSIDE6]',
-      '[TRIGGER: BEE / HONEY]',
-      '[RELEASE: 仅源码无成品]'
+      '[编号: SCP-3045]',
+      '[等级: Safe (并非无害)]',
+      '[迭代: 10 次 → 0 B]',
+      '[界面: 高仿 7-Zip / PySide6]',
+      '[雷区: 蜜蜂 / bee / honey]',
+      '[发行: 仅源码无成品]'
     ],
     rules: [
-      { cls: 'rule-alert', html: '[!] <strong>SPECIAL CONTAINMENT 1 (No Bees)</strong>：严禁用于任何直接提及蜜蜂的媒体文件；测试完建议连键盘鼠标一并销毁。<span class="spoiler" tabindex="0">真有头铁拿它压重要文件的，压缩后只剩「长而无物」，绿邮筒都不敢帮你恢复</span>。' },
-      { cls: 'rule-warn', html: '[!] <strong>SPECIAL CONTAINMENT 2 (Real Damage)</strong>：GUI 里的「实验性压缩算法 / 智能内容预检」会<strong>真的按概率损坏或抽空文件副本</strong>；整蛊完请及时坦白。' },
-      { cls: 'rule-info', html: '[i] <strong>FOUNDATION NOTE 3 (/scipnet/ Sibling)</strong>：与 <code>/scipnet/</code> 同属 SCP 基金会宇宙；本分部刻意不挂 Release 附件，讨论请直奔下方 Issues 匿名版。' }
+      { cls: 'rule-alert', html: '[!] <strong>特殊收容吧规第 1 条（严禁蜜蜂）</strong>：严禁用于任何直接提及蜜蜂的媒体文件；测试完建议连键盘鼠标一并销毁。<span class="spoiler" tabindex="0">真有头铁拿它压重要文件的，压缩后只剩「长而无物」，绿邮筒都不敢帮你恢复</span>。' },
+      { cls: 'rule-warn', html: '[!] <strong>特殊收容吧规第 2 条（真会毁文件）</strong>：GUI 里的「实验性压缩算法 / 智能内容预检」会<strong>真的按概率损坏或抽空文件副本</strong>；整蛊完请及时坦白。' },
+      { cls: 'rule-info', html: '[i] <strong>基金会吧规第 3 条（同源分板）</strong>：与 <code>/scipnet/</code> 同属 SCP 基金会宇宙；本分部刻意不挂 Release 成品，讨论请直奔下方水楼。' }
     ],
-    toast: '&gt;【TEST LOG 3045.1】第 1 次正常，第 5 次简化，第 10 次几乎不再有数据。点蜂蜜绿邮筒看实验记录。',
+    toast: '&gt;【测试日志 3045.1】第 1 次正常，第 5 次简化，第 10 次几乎不再有数据。点蜂蜜绿邮筒看实验记录。',
     guide: `<div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
-                <strong class="ib-subject">实验使用规程 / SCP-3045 TESTING PROTOCOL</strong>
+                <strong class="ib-subject">实验使用规程 / 测试前先看吧规</strong>
                 <span class="ib-name">Dr_████████</span>
                 <span class="ib-poster-id">(ID: SITE-19)</span>
                 <span class="ib-postno">No.00002</span>
@@ -798,8 +798,8 @@ export const BOARD_SKIN = {
     rollcall: `<div class="reply-gutter" aria-hidden="true">&gt;&gt;</div>
             <div class="reply-card">
               <div class="ib-post-head">
-                <strong class="ib-subject">附录 3045.1 实测报告 / EXPERIMENT MANIFEST</strong>
-                <span class="ib-name">D-Class_Tester</span>
+                <strong class="ib-subject">附录 3045.1 实测报告 / 实验记录一览</strong>
+                <span class="ib-name">D级测试员</span>
                 <span class="ib-capcode">!!TEMPEST</span>
                 <span class="ib-postno">No.00004</span>
               </div>
@@ -811,35 +811,35 @@ export const BOARD_SKIN = {
 <span class="greentext">&gt;蜂类样本 test_bee.mp4：日志狂刷蜜蜂冷笑话 + 归档当场损坏</span>
 <span class="spoiler" tabindex="0">测试结论：是一个挺好用的压缩软件，就是有点费论文与外设</span></p>
             </div>`,
-    intro: '&gt;be me，收容柜里躺着一个 bzzip.exe 和一张 TEMPEST 认证纸，一回头发现同账号还躺着三个没门牌的坑',
-    intro2: '于是异常压缩应用也领了块自己的门牌。本分部<strong>暂无公开发行物</strong>，只领源码；四块板分别直连各自仓库的真实 README 与 Releases，<strong>各讲各的黑话</strong>（<code>&gt;implying 串台</code>）。',
-    lore_head: '[TEST LOG / 3045.1] 一个挺好用的压缩软件',
-    lore_class: 'CLASS: SAFE / TEMPEST CERTIFIED',
+    intro: '&gt;收容柜里躺着一个 bzzip.exe 和一张 TEMPEST 认证纸，一回头发现同账号还躺着三个没门牌的坑',
+    intro2: '于是异常压缩应用也领了块自己的门牌。本分部<strong>暂无公开发行物</strong>，只领源码；四块友情分板分别直连各自仓库的真实 README 与 Releases，<strong>各讲各的黑话</strong>（<code>&gt;别串台</code>）。',
+    lore_head: '[测试日志 / 3045.1] 一个挺好用的压缩软件',
+    lore_class: '等级: SAFE / TEMPEST 认证',
     lore_lines: [
-      '&gt;be me，D 级人员，收容柜里躺着一个 bzzip.exe 和一张 TEMPEST 认证纸',
+      '&gt;D 级人员日常：收容柜里躺着一个 bzzip.exe 和一张 TEMPEST 认证纸',
       '&gt;第 1 次：正常。第 5 次：内容简化。第 10 次：文件几乎没有数据了',
       '&gt;「智能内容预检」其实是 bee / honey 检测，命中就按概率损坏压缩包',
-      '&gt;mfw 想拿毕业论文试水 —— <span class="spoiler" tabindex="0">测试后连外设一并销毁，别问，问就是收容失效</span>'
+      '&gt;千万别拿毕业论文试水—— <span class="spoiler" tabindex="0">测试后连外设一并销毁，别问，问就是收容失效</span>'
     ],
     notebook: '本质是个全程本地执行、不联网的异常压缩应用：通过生成「简化」副本压缩纯文本 / 富文本 / MOV / AVI / MP4，反复迭代后产物几乎为空，再压只会复现同一份最终文件。7-Zip 风格界面 + 10 个模块依赖注入，话痨助手在日志面板里跟你聊蜜蜂。注：本分部<strong>暂无公开发行物</strong>，只领源码自己挨整；异常触发会真的破坏文件内容。',
     notebookMeta: '&gt;顺带一提，本分部的绿邮筒统统被泡进了蜂蜜罐里——压一次扁一截，第 10 次直接压成 0 字节幽灵。',
-    archiveChapter: '/bzzip/catalog :: SCP-3045 :: NO BINARIES',
-    archiveTitle: 'SCP-3045 收容库 · 公开发行状态（仅源码）',
-    archiveIntro: '遵循基金会收容规程，本仓库暂未公开二进制安装包的 Release；如需审阅或本地测试请从仓库克隆 Python 源码。',
+    archiveChapter: '/bzzip/考古区 :: 无成品',
+    archiveTitle: '历史坟贴 / 考古区 — SCP-3045（仅源码）',
+    archiveIntro: '遵循收容规程，本仓库不发二进制 Releases；本地测试请直接 clone Python 源码。',
     archiveFilters: null,
     banner88: { tag: '/z/', title: '3045档', sub: 'TEMPEST' },
-    badges: ['[/bzzip/ 3045]', '[CLASS: SAFE]', '[TEMPEST]', '[ITER 10 -> 0B]', '[SOURCE ONLY]', '[HONEY POSTBOX]'],
-    footerDisclaimer: 'NO WARRANTY. 与 /scipnet/ 同属 SCP 基金会宇宙；SCP-3045 原设遵循 CC BY-SA 3.0（scp-wiki.wikidot.com/scp-3045）。蜂蜜绿邮筒源自 RoboHash / 萌娘共享非商业玩梗；蜜蜂/蜂蜜/包裹图标源自 Twemoji CC BY 4.0。请勿用于重要生产文件。',
-    reactPrompt: '蜂蜜绿邮筒表态'
+    badges: ['[/bzzip/ 3045]', '[等级: Safe]', '[TEMPEST]', '[10次→0B]', '[仅源码]', '[蜂蜜绿邮筒]'],
+    footerDisclaimer: '本页无质保承诺。与 /scipnet/ 同属 SCP 基金会宇宙；SCP-3045 原设遵循 CC BY-SA 3.0（scp-wiki.wikidot.com/scp-3045）。蜂蜜绿邮筒源自 RoboHash / 萌娘共享非商业玩梗；蜜蜂/蜂蜜/包裹图标源自 Twemoji CC BY 4.0。请勿用于重要生产文件。',
+    reactPrompt: '蜂蜜绿邮筒顶沉表态'
   }
 };
 
 export const ARCHIVE_META = {
   ferry: {
-    chapter: '/ferry/catalog :: ARCHIVE :: BUMP LIMIT',
-    title: '历代版本黑历史 · 赛博考古档案',
-    intro: '按入库时间倒序排列（北京时间 UTC+8），黄标=早期测试随时炸膛，蓝框=MC 桥接。回报 Bug 前先核对是不是老掉牙旧版。',
-    empty: '这条线上还没有公开发行。',
+    chapter: '/ferry/考古区 :: 历史版本',
+    title: '历史坟贴 / 考古区 — 历代构建归档',
+    intro: '按时间倒序（UTC+8）。黄标=Alpha 随时炸膛，蓝框=MC 桥接。报 Bug 前先看是不是旧版。',
+    empty: '这条线目前还没有历史归档（别挖坟）。',
     filters: [
       { pick: 'all', label: '[全部]' },
       { pick: 'app', label: '[桌面本体]' },

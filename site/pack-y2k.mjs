@@ -87,7 +87,7 @@ export function buildPage({ snapshot, board = 'ferry' }) {
     reactPacks[k] = {
       votes: v.votes || null,
       reacts: v.reacts || [],
-      hint: BOARD_SKIN[k]?.reactPrompt || '马西猫表态'
+      hint: BOARD_SKIN[k]?.reactPrompt || '马西猫顶沉表态'
     };
     for (const [ek, file] of Object.entries(v.emotes || {})) {
       emoteItems.push(`<img data-emote="${k}:${ek}" src="./${file}" width="96" height="96" alt="">`);
@@ -137,7 +137,7 @@ function applyBoardSkin(html, site, board) {
   const blotterTag = { scipnet: '/raisa/', alison: '/alison/', bzzip: '/bzzip/' }[board] || `/${board}/`;
   let out = html
     .replace('<body id="top">', () => `<body id="top" data-home-board="${board}" data-site="${site.repo}">`)
-    .replace('■ /index/ 大字报 · BLOTTER', () => `■ ${blotterTag} 大字报 · BLOTTER`)
+    .replace('■ /index/ 吧务公告', () => `■ ${blotterTag} 吧务公告`)
     .replace(/<title>.*?<\/title>/, () => `<title>${site.title}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${site.description}">`)
     .replace('<h1 id="title">/ferry/ - 摆渡计划</h1>', () => `<h1 id="title">${site.h1}</h1>`)
@@ -149,10 +149,10 @@ function applyBoardSkin(html, site, board) {
   if (skin.umbrella) out = out.replace(/<p class="board-umbrella">.*?<\/p>/s, () => `<p class="board-umbrella">${skin.umbrella}</p>`);
   if (skin.motto) out = out.replace(/<p class="motto">.*?<\/p>/s, () => `<p class="motto">${skin.motto}</p>`);
   if (skin.dlTitle) out = out.replace(/<h2 id="dl-title">.*?<\/h2>/, () => `<h2 id="dl-title">${skin.dlTitle}</h2>`);
-  if (skin.footer) out = out.replace('<strong>/index/ · RedRea1ity 地下综合发布所（主推 /ferry/ 摆渡计划）</strong>', () => `<strong>${skin.footer}</strong>`);
-  if (skin.boardTag) out = out.replace('<span>[/f/ FERRY STICKY]</span>', () => `<span>${skin.boardTag}</span>`);
-  if (skin.intro) out = out.replace(/<p class="greentext">&gt;be me，本来只想给一万个生肉发船票[^\n]*<\/p>/, () => `<p class="greentext">${skin.intro}</p>`);
-  if (skin.intro2) out = out.replace(/<p>于是单板发布所就地扩建成.*?<\/p>/s, () => `<p>${skin.intro2}</p>`);
+  if (skin.footer) out = out.replace('<strong>/index/ · 红现实匿名贴吧总站（置顶精品：/ferry/）</strong>', () => `<strong>${skin.footer}</strong>`);
+  if (skin.boardTag) out = out.replace('<span>[/ferry/ 置顶精品]</span>', () => `<span>${skin.boardTag}</span>`);
+  if (skin.intro) out = replaceBlock(out, 'index-intro', `<p class="greentext">${skin.intro}</p>`);
+  if (skin.intro2) out = replaceBlock(out, 'index-intro2', `<p>${skin.intro2}</p>`);
 
   if (skin.subNav) {
     const subHtml = `<div class="board-sub">\n` +
@@ -199,7 +199,7 @@ function applyBoardSkin(html, site, board) {
       `          <div class="dashes"></div>\n        </div>`);
   }
   if (skin.archiveIntro) {
-    out = replaceBlock(out, 'archive-intro', `<p>${skin.archiveIntro}</p>`);
+    out = replaceBlock(out, 'archive-intro', `<p id="archive-intro-text">${skin.archiveIntro}</p>`);
   }
   if (skin.archiveFilters === null) {
     out = replaceBlock(out, 'archive-filters', `<div id="filters" class="filters" hidden role="group" aria-label="筛选版本"></div>`);
@@ -228,16 +228,16 @@ function applyBoardSkin(html, site, board) {
   // Rewrite board-owned chrome links WITHOUT clobbering the #ferry-index cross-link card!
   out = out
     .replace(
-      '<a href="https://github.com/RedRea1ity/ProjectFerry" target="_blank" rel="noopener">[Repo ↗]</a>',
-      () => `<a href="${site.repo}" target="_blank" rel="noopener">[Repo ↗]</a>`
+      '<a href="https://github.com/RedRea1ity/ProjectFerry" target="_blank" rel="noopener">[仓库 ↗]</a>',
+      () => `<a href="${site.repo}" target="_blank" rel="noopener">[仓库 ↗]</a>`
     )
     .replace(
       '<a class="doclink" href="https://github.com/RedRea1ity/ProjectFerry#readme"',
       () => `<a class="doclink" href="${site.repo}#readme"`
     )
     .replace(
-      '<a id="archive-all-link" href="https://github.com/RedRea1ity/ProjectFerry/releases" target="_blank" rel="noopener">[去 GitHub Releases 看全部发版 ↗]</a>',
-      () => `<a id="archive-all-link" href="${site.repo}/releases" target="_blank" rel="noopener">[去 GitHub Releases 看全部发版 ↗]</a>`
+      '<a id="archive-all-link" href="https://github.com/RedRea1ity/ProjectFerry/releases" target="_blank" rel="noopener">[查看全部历史版本 ↗]</a>',
+      () => `<a id="archive-all-link" href="${site.repo}/releases" target="_blank" rel="noopener">[查看全部历史版本 ↗]</a>`
     )
     .replace(
       'href="https://github.com/RedRea1ity/ProjectFerry/issues/new"',
@@ -253,12 +253,12 @@ function applyBoardSkin(html, site, board) {
   // In #index table & #ferry-index cross-link card, point /ferry/ anchors to the main ProjectFerry Pages site.
   out = out
     .replace(
-      '<td><span class="tbl-badge badge-pin">STICKY ★</span></td>\n                <td><a href="#downloads">[提货]</a>',
-      () => `<td><span class="tbl-badge badge-pin">MAIN HUB ★</span></td>\n                <td><a href="${ferryUrl}#downloads" target="_blank" rel="noopener">[发布页 ↗]</a>`
+      '<td><span class="tbl-badge badge-pin">置顶精品 ★</span></td>\n                <td><a href="#downloads">[直达下载]</a>',
+      () => `<td><span class="tbl-badge badge-pin">主站入口 ★</span></td>\n                <td><a href="${ferryUrl}#downloads" target="_blank" rel="noopener">[去主站 ↗]</a>`
     )
     .replace(
-      '<a class="repo-dl" href="#downloads">↑ 回置顶发车串提货</a>',
-      () => `<a class="repo-dl" href="${ferryUrl}#downloads" target="_blank" rel="noopener">↗ 去 /ferry/ 主站提货</a>`
+      '<a class="repo-dl" href="#downloads">↑ 直达 /ferry/ 置顶精品串</a>',
+      () => `<a class="repo-dl" href="${ferryUrl}#downloads" target="_blank" rel="noopener">↗ 前往 /ferry/ 置顶精品串</a>`
     );
 
   for (const [key, target] of Object.entries(site.nav)) {
@@ -279,7 +279,6 @@ function applyBoardVisuals(html, site, board) {
   const label = { scipnet: 'RAISA', alison: 'KISEKI', bzzip: 'SCP-3045' }[board];
   const keys = v.stickerKeys || ['smug', 'panic', 'shill'];
 
-  const deckFile = v.audioFile || `theme-${board}.wav`;
   const bonusFile = v.bonusFile || `bonus-${board}.wav`;
   const bonusLabel = v.bonusLabel || v.audioLabel;
   let out = html
@@ -306,15 +305,15 @@ function applyBoardVisuals(html, site, board) {
       `<div class="notebook-media">\n` +
       `                <figure class="ib-thumb ib-thumb-sm" data-expandable>\n` +
       `                  <figcaption class="ib-fileline">\n` +
-      `                    File: <a href="#notebook" class="thumb-toggle">${base(v.shot1)}</a> (920×555) <span class="thumb-state">[点击放大]</span>\n` +
+      `                    附图: <a href="#notebook" class="thumb-toggle">${base(v.shot1)}</a> (920×555) <span class="thumb-state">[展开大图]</span>\n` +
       `                  </figcaption>\n` +
-      `                  <button type="button" class="thumb-btn" aria-label="放大或缩小项目梗图">\n` +
+      `                  <button type="button" class="thumb-btn" aria-label="展开或收起大图">\n` +
       `                    <img width="920" height="555" loading="lazy" src="./${v.shot1}" alt="${site.h1} 匿名版梗图板">\n` +
       `                  </button>\n` +
       `                </figure>\n` +
       `                <figure class="ib-thumb ib-thumb-sm" data-expandable>\n` +
       `                  <figcaption class="ib-fileline">\n` +
-      `                    File: <a href="#notebook" class="thumb-toggle">${base(v.shot2)}</a> (1024×1024) <span class="thumb-state">[点击放大]</span>\n` +
+      `                    附图: <a href="#notebook" class="thumb-toggle">${base(v.shot2)}</a> (1024×1024) <span class="thumb-state">[展开大图]</span>\n` +
       `                  </figcaption>\n` +
       `                  <button type="button" class="thumb-btn" aria-label="放大或缩小项目贴纸墙">\n` +
       `                    <img width="1024" height="1024" loading="lazy" src="./${v.shot2}" alt="${site.h1} 项目贴纸墙">\n` +
@@ -325,31 +324,27 @@ function applyBoardVisuals(html, site, board) {
     .replace('alt="第一张表情包：戴护目镜的角色指向屏幕"', () => `alt="${site.h1} 隐藏表情包 1"`)
     .replace('src="./bonus-phone.webp"', () => `src="./${v.bonus2}"`)
     .replace('alt="第二张表情包：戴贝雷帽的角色坐在水里举起手机，下方配着一行吐槽"', () => `alt="${site.h1} 隐藏表情包 2"`)
-    .replace('<small aria-hidden="true">FERRY // BGM_BOX</small>', () => `<small aria-hidden="true">${label} // BGM_BOX</small>`)
-    .replace('<option value="./media/jelly-bass.mp3">FREE STUFF — JELLY BASS</option>', () =>
-      `<option value="./media/${deckFile}">${v.audioLabel}</option>`)
-    .replace('src="./media/jelly-bass.mp3"', () => `src="./media/${deckFile}"`)
     .replace('<label for="bonus-audio">揽佬 SKAI ISYOURGOD · 戒色</label>', () => `<label for="bonus-audio">${bonusLabel}</label>`)
     .replace('src="./media/bonus-jiese.mp3"', () => `src="./media/${bonusFile}"`)
-    .replace('[SPOILER] /secret/ - 隐藏发癫彩蛋', () => `[SPOILER] /secret/ - ${site.h1.split(' - ')[0]} 隐藏彩蛋`);
+    .replace('[剧透] /secret/ - 隐藏发癫彩蛋', () => `[剧透] /secret/ - ${site.h1.split(' - ')[0]} 隐藏彩蛋`);
 
   const devlog = {
-    scipnet: ['RAISA 终端值周日志 / SHIFT LOG', 'RAISA_Terminal', '!!LEVEL-3'],
-    alison: ['双主线对线记录 / INTERVIEW 2565-K', 'Anonymous', '!!2565-K'],
-    bzzip: ['异常压缩测试日志 / TEST LOG 3045.1', 'D-Class_Tester', '!!TEMPEST']
+    scipnet: ['RAISA 终端值周日志 / 值班手记', 'RAISA_Terminal', '!!3级权限'],
+    alison: ['双主线对线记录 / 访谈 2565-K', '无名氏', '!!2565-K'],
+    bzzip: ['异常压缩测试日志 / 附录 3045.1', 'D级测试员', '!!TEMPEST']
   }[board];
   out = out
-    .replace('作者发癫自白 / SCHIZO DEVLOG', () => devlog[0])
+    .replace('串主碎碎念 / 造轮子手记', () => devlog[0])
     .replace('<span class="ib-name">Charon</span>', () => `<span class="ib-name">${devlog[1]}</span>`)
     .replace('<span class="ib-capcode">!!L10N-BOT</span>', () => `<span class="ib-capcode">${devlog[2]}</span>`);
 
   const boardNotes = {
-    index: { emote: 'up', text: '>/index/ 全仓库总目录在 ProjectFerry 主站；四块分站各讲各的黑话，别串台。' },
-    ferry: { emote: 'up', text: '>/ferry/ 主站是 ProjectFerry 摆渡计划，欢迎回去围观卡戎马西猫。' },
+    index: { emote: 'up', text: '>/index/ 全仓库友情分板目录在 ProjectFerry 主站；四块分站各讲各的黑话，别串台。' },
+    ferry: { emote: 'up', text: '>/ferry/ 主站是 ProjectFerry 摆渡计划，欢迎回去围观蓝毛眼镜娘与马西猫。' },
     scipnet: { emote: 'up', text: '>/raisa/ 基金会终端：13 语言站 x 17 分部解耦，正文严格不镜像。' },
     alison: { emote: 'down', text: '>/alison/ 双主线对撞：轨迹表情包占 2 席、SCP-2565 占 1 席。没有那个必要。' },
     bzzip: { emote: 'r1', text: '>/bzzip/ SCP-3045 严禁用于任何直接提及蜜蜂的媒体文件，迭代 10 次变 0 字节。' },
-    bbs: { emote: 'up', text: `>/bbs/ 匿名版已绑定 ${site.repo} Issues，可随时切换四分部对线（no samefagging）。` },
+    bbs: { emote: 'up', text: `>/bbs/ 匿名水楼已绑定 ${site.repo} Issues，可随时切换四分板对线（切板不换饼干，严禁自演）。` },
     ...(skin.subNav?.notes || {})
   };
 
@@ -360,7 +355,7 @@ function applyBoardVisuals(html, site, board) {
     .replace(/const VOTE_DEF = \{[\s\S]*?\n  \};/, () => `const VOTE_DEF = ${JSON.stringify(v.votes, null, 2)};`)
     .replace(/const REACT_DEFS = \[[\s\S]*?\n  \];/, () => `const REACT_DEFS = ${JSON.stringify(v.reacts, null, 2)};`)
     .replace("const REACT_KEY = 'ferry-marsey-reacts-v1';", () => `const REACT_KEY = '${v.reactKey}';`)
-    .replace("const REACT_HINT = '马西猫表态';", () => `const REACT_HINT = '${skin.reactPrompt || '表情表态'}';`);
+    .replace("const REACT_HINT = '马西猫顶沉表态';", () => `const REACT_HINT = '${skin.reactPrompt || '表情表态'}';`);
 
   return out;
 }
@@ -372,11 +367,8 @@ export function writeSite(dest, page, board = 'ferry') {
   fs.mkdirSync(mediaDir, { recursive: true });
   const v = BOARD_SITES[board]?.visuals;
   const tracks = board === 'ferry'
-    ? [['media/jelly-bass.mp3', 'jelly-bass.mp3'], ['media/bonus-jiese.mp3', 'bonus-jiese.mp3']]
-    : [
-        [v?.audioSrc || `boards/${board}/theme.wav`, v?.audioFile || `theme-${board}.wav`],
-        [v?.bonusSrc || `boards/${board}/bonus.wav`, v?.bonusFile || `bonus-${board}.wav`]
-      ];
+    ? [['media/bonus-jiese.mp3', 'bonus-jiese.mp3']]
+    : [[v?.bonusSrc || `boards/${board}/bonus.wav`, v?.bonusFile || `bonus-${board}.wav`]];
   const expected = new Map();
   for (const [srcRel, outName] of tracks) expected.set(outName, srcRel);
   for (const existing of fs.readdirSync(mediaDir)) {

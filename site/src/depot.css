@@ -1,77 +1,15 @@
 :root,
-html[data-theme="tomorrow"],
-html[data-theme="wpl"] {
-  --bg: #1d1f21;
-  --bg-alt: #232629;
-  --post-bg: #282a2e;
-  --post-alt: #2f3238;
-  --post-border: #3d4149;
-  --ink: #c5c8c6;
-  --muted: #969896;
-  --crimson: #cc6666;
-  --subject: #e06c75;
-  --name: #8abeb7;
-  --greentext: #b5bd68;
-  --quotelink: #cc6666;
-  --link: #81a2be;
-  --link-hover: #cc6666;
-  --warn-bg: #2b2516;
-  --warn-border: #de935f;
-  --warn-fg: #f0c674;
-  --capcode: #e03e3e;
-  --bar-bg: #16181a;
-  --btn-bg: #32363c;
-  --btn-hi: #424750;
-  --btn-ink: #e0e3e6;
-  --well-bg: #181a1c;
-  --lcd-bg: #070e09;
-  --lcd-fg: #52ff78;
-  --scanline: rgba(0, 0, 0, 0.22);
-  font-family: "MS PGothic", Tahoma, "Microsoft YaHei", "SimSun", sans-serif;
-  color: var(--ink);
-  background: var(--bg);
-  font-synthesis: none;
-  color-scheme: dark;
-}
-
-html[data-theme="yotsuba"] {
-  --bg: #ffffee;
-  --bg-alt: #f7eed6;
-  --post-bg: #f0e0d6;
-  --post-alt: #e6d0c4;
-  --post-border: #d9bfb7;
-  --ink: #800000;
-  --muted: #6b4e45;
-  --crimson: #800000;
-  --subject: #cc1105;
-  --name: #117743;
-  --greentext: #789922;
-  --quotelink: #dd0000;
-  --link: #0000ee;
-  --link-hover: #dd0000;
-  --warn-bg: #fff3b0;
-  --warn-border: #a66a00;
-  --warn-fg: #6b2400;
-  --capcode: #ff0000;
-  --bar-bg: #f0e0d6;
-  --btn-bg: #ede1d8;
-  --btn-hi: #e3cfc2;
-  --btn-ink: #800000;
-  --well-bg: #ffffee;
-  --lcd-bg: #1a120e;
-  --lcd-fg: #99ff77;
-  --scanline: rgba(128, 0, 0, 0.05);
-  color-scheme: light;
-}
-
 html[data-theme="yotsuba-b"] {
   --bg: #eef2ff;
-  --bg-alt: #dfe5f7;
+  --bg-top: #d1d5ee;
+  --box-bg: #ffffff;
+  --boxbar-bg: #9988ee;
+  --boxbar-fg: #000000;
   --post-bg: #d6daf0;
-  --post-alt: #c7cde8;
+  --post-alt: #ccd2eb;
   --post-border: #b7c5d9;
   --ink: #000000;
-  --muted: #455069;
+  --muted: #555e75;
   --crimson: #af0a0f;
   --subject: #0f0c5d;
   --name: #117743;
@@ -79,24 +17,98 @@ html[data-theme="yotsuba-b"] {
   --quotelink: #dd0000;
   --link: #34345c;
   --link-hover: #dd0000;
-  --warn-bg: #fff5c4;
-  --warn-border: #9a6d00;
-  --warn-fg: #5c3200;
+  --warn-bg: #fff8dc;
+  --warn-border: #c5a35a;
+  --warn-fg: #6b4400;
   --capcode: #ff0000;
   --bar-bg: #d6daf0;
-  --btn-bg: #e2e6f5;
-  --btn-hi: #cfd6ef;
-  --btn-ink: #0f0c5d;
-  --well-bg: #f7f9ff;
-  --lcd-bg: #0c1324;
-  --lcd-fg: #70f0ff;
-  --scanline: rgba(15, 12, 93, 0.05);
+  --btn-bg: #e6eaf8;
+  --btn-hi: #d6daf0;
+  --btn-ink: #34345c;
+  --well-bg: #ffffff;
+  --lcd-bg: #eef2ff;
+  --lcd-fg: #0f0c5d;
+  --scanline: rgba(15, 12, 93, 0.04);
+  font-family: arial, helvetica, "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-synthesis: none;
   color-scheme: light;
+}
+
+html[data-theme="yotsuba"] {
+  --bg: #ffffee;
+  --bg-top: #fed6af;
+  --box-bg: #ffffff;
+  --boxbar-bg: #eeaa88;
+  --boxbar-fg: #800000;
+  --post-bg: #f0e0d6;
+  --post-alt: #e8d4c8;
+  --post-border: #d9bfb7;
+  --ink: #800000;
+  --muted: #70554c;
+  --crimson: #800000;
+  --subject: #cc1105;
+  --name: #117743;
+  --greentext: #789922;
+  --quotelink: #dd0000;
+  --link: #0000ee;
+  --link-hover: #dd0000;
+  --warn-bg: #fff6cc;
+  --warn-border: #c29248;
+  --warn-fg: #6b2400;
+  --capcode: #ff0000;
+  --bar-bg: #f0e0d6;
+  --btn-bg: #f4eae2;
+  --btn-hi: #ebd8cc;
+  --btn-ink: #800000;
+  --well-bg: #ffffff;
+  --lcd-bg: #ffffee;
+  --lcd-fg: #800000;
+  --scanline: rgba(128, 0, 0, 0.04);
+  color-scheme: light;
+}
+
+html[data-theme="tomorrow"],
+html[data-theme="wpl"] {
+  --bg: #1d1f21;
+  --bg-top: #17191b;
+  --box-bg: #222528;
+  --boxbar-bg: #2f333a;
+  --boxbar-fg: #e0e3e6;
+  --post-bg: #282a2e;
+  --post-alt: #303338;
+  --post-border: #3a3e45;
+  --ink: #c5c8c6;
+  --muted: #969896;
+  --crimson: #cc6666;
+  --subject: #b294bb;
+  --name: #8abeb7;
+  --greentext: #b5bd68;
+  --quotelink: #cc6666;
+  --link: #81a2be;
+  --link-hover: #cc6666;
+  --warn-bg: #292418;
+  --warn-border: #8c6b3a;
+  --warn-fg: #f0c674;
+  --capcode: #e03e3e;
+  --bar-bg: #24272b;
+  --btn-bg: #2d3035;
+  --btn-hi: #393d44;
+  --btn-ink: #c5c8c6;
+  --well-bg: #1f2225;
+  --lcd-bg: #181a1c;
+  --lcd-fg: #b5bd68;
+  --scanline: rgba(0, 0, 0, 0.18);
+  color-scheme: dark;
 }
 
 html[data-theme="lain"] {
   --bg: #0b0e0b;
-  --bg-alt: #101610;
+  --bg-top: #070a07;
+  --box-bg: #0f140f;
+  --boxbar-bg: #182618;
+  --boxbar-fg: #b8f2b8;
   --post-bg: #131b13;
   --post-alt: #182318;
   --post-border: #2a472a;
@@ -109,18 +121,18 @@ html[data-theme="lain"] {
   --quotelink: #ff99cc;
   --link: #5ce1e6;
   --link-hover: #ff4769;
-  --warn-bg: #2a2208;
-  --warn-border: #d4a017;
+  --warn-bg: #241e09;
+  --warn-border: #8f6f18;
   --warn-fg: #ffe066;
   --capcode: #ff3355;
-  --bar-bg: #080b08;
-  --btn-bg: #182218;
-  --btn-hi: #243524;
+  --bar-bg: #101610;
+  --btn-bg: #162016;
+  --btn-hi: #213121;
   --btn-ink: #b8f2b8;
-  --well-bg: #090d09;
-  --lcd-bg: #040904;
+  --well-bg: #0c100c;
+  --lcd-bg: #060906;
   --lcd-fg: #4dff88;
-  --scanline: rgba(0, 255, 80, 0.06);
+  --scanline: rgba(0, 255, 80, 0.05);
   color-scheme: dark;
 }
 
@@ -131,12 +143,13 @@ html[data-theme="lain"] {
 
 body {
   margin: 0;
-  padding: 0 0 32px;
+  padding: 0 0 28px;
   background-color: var(--bg);
-  background-image: linear-gradient(to bottom, var(--bg-alt) 0, var(--bg) 220px);
+  background-image: linear-gradient(to bottom, var(--bg-top) 0, var(--bg) 110px);
+  background-repeat: no-repeat;
   color: var(--ink);
-  font-size: 13.5px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.48;
 }
 
 .fx-on body::before {
@@ -150,7 +163,7 @@ body {
     transparent 0 3px,
     var(--scanline) 3px 4px
   );
-  opacity: 0.35;
+  opacity: 0.4;
 }
 
 a {
@@ -164,7 +177,7 @@ summary:hover {
 }
 
 :focus-visible {
-  outline: 2px dashed var(--crimson);
+  outline: 1px dotted var(--crimson);
   outline-offset: 2px;
 }
 
@@ -173,189 +186,211 @@ summary:hover {
   top: 6px;
   left: 6px;
   transform: translateY(-220%);
-  background: var(--warn-bg);
-  color: var(--warn-fg);
-  border: 1px solid var(--warn-border);
-  padding: 5px 10px;
+  background: var(--box-bg);
+  color: var(--ink);
+  border: 1px solid var(--post-border);
+  padding: 4px 8px;
   z-index: 100;
   font-size: 12px;
-  font-weight: 700;
 }
 
 .skip:focus {
   transform: none;
 }
 
-/* Top 4chan / 8chan Bracketed Board Nav */
+/* Minimal 4chan Top Board Bar */
 .board-nav {
-  position: sticky;
-  top: 0;
-  z-index: 30;
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 8px 14px;
+  align-items: flex-start;
+  gap: 4px 12px;
   flex-wrap: wrap;
-  padding: 4px 12px;
-  background: var(--bar-bg);
+  padding: 5px 10px 4px;
   border-bottom: 1px solid var(--post-border);
-  font: 12px/1.4 Consolas, "MS PGothic", "Microsoft YaHei", monospace;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
 }
 
-.board-links,
+.board-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.board-primary,
+.board-sub,
 .board-right {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 2px 4px;
+}
+
+.board-sub {
+  font-size: 11px;
+}
+
+.nav-sublabel,
+.nav-brackets {
+  color: var(--muted);
+}
+
+.nav-umbrella {
+  display: none;
 }
 
 .board-nav a {
   text-decoration: none;
-  padding: 1px 4px;
+  padding: 0 2px;
 }
 
 .board-nav a:hover {
-  background: var(--crimson);
-  color: #ffffff;
-}
-
-.nav-brackets {
-  color: var(--muted);
-  font-weight: 700;
+  text-decoration: underline;
 }
 
 .theme-picker {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   margin-left: 6px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 11px;
 }
 
 .theme-picker select {
-  background: var(--well-bg);
+  background: var(--box-bg);
   color: var(--ink);
   border: 1px solid var(--post-border);
-  padding: 2px 5px;
-  font: 11.5px Consolas, "Microsoft YaHei", monospace;
+  padding: 1px 4px;
+  font-size: 11px;
   cursor: pointer;
 }
 
-/* Main Imageboard Container */
+/* Main Centered Container (Classic 4chan Frontpage / Thread Width) */
 .wrap {
-  max-width: 1160px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 12px 14px 0;
+  padding: 14px 14px 0;
 }
 
-/* Board Header */
+/* Minimalist Board Header */
 .board-header {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--post-border);
+  gap: 6px;
+  padding-bottom: 10px;
+}
+
+.board-title-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.board-title-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.board-title-block h1 {
+  margin: 0;
+  font: 700 26px/1.15 Tahoma, "Microsoft YaHei", sans-serif;
+  color: var(--crimson);
+  letter-spacing: -0.01em;
 }
 
 .board-kicker {
   margin: 0;
-  font: 700 11px/1.2 Consolas, monospace;
-  letter-spacing: 0.08em;
-  color: var(--crimson);
-}
-
-.board-title-block h1 {
-  margin: 2px 0 4px;
-  font: 900 clamp(26px, 4.4vw, 40px)/1.1 Tahoma, "Microsoft YaHei", "SimHei", sans-serif;
-  color: var(--crimson);
-  letter-spacing: -0.02em;
+  font: 10.5px/1.2 Consolas, monospace;
+  color: var(--muted);
 }
 
 .motto {
-  margin: 0;
-  font-size: 13px;
+  margin: 2px 0 0;
+  font-size: 12.5px;
   color: var(--ink);
 }
 
 .motto-sub {
   color: var(--muted);
-  font-family: Consolas, "Microsoft YaHei", monospace;
+  font-size: 11.5px;
+}
+
+.board-umbrella {
+  max-width: 720px;
+  margin: 2px auto 0;
+  color: var(--muted);
   font-size: 12px;
+  line-height: 1.5;
+}
+
+.board-umbrella strong {
+  color: var(--ink);
 }
 
 /* 4chan Black-Bar Spoiler */
 .spoiler {
   background: #000000;
   color: #000000;
-  padding: 0 4px;
+  padding: 0 3px;
   cursor: help;
-  border: 1px dotted #333333;
 }
 
 .spoiler:hover,
 .spoiler:focus,
 .spoiler.is-revealed {
-  color: #ffde7a;
+  color: #ffffff;
 }
 
+/* Quiet Inline Meta Line */
 .chaos-stats {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 6px 10px;
-  padding: 4px 10px;
-  background: var(--well-bg);
-  border: 1px dashed var(--post-border);
-  font: 700 11px/1.3 Consolas, "Microsoft YaHei", monospace;
-  color: var(--crimson);
+  gap: 4px 10px;
+  font: 11px/1.3 Consolas, "Microsoft YaHei", monospace;
+  color: var(--muted);
 }
 
-/* Charon-Marsey Sticker Strip */
+/* Compact Inline Sticker Quip Triggers */
 .marsey-strip {
   display: flex;
   justify-content: center;
-  align-items: stretch;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   margin-top: 2px;
 }
 
 .marsey-card {
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-width: 112px;
-  padding: 6px 10px;
-  background: var(--post-bg);
+  gap: 5px;
+  padding: 2px 7px 2px 4px;
+  background: transparent;
   border: 1px solid var(--post-border);
   color: var(--ink);
   cursor: pointer;
-  font: 11.5px Consolas, "Microsoft YaHei", monospace;
+  font: 11px/1.2 Consolas, "Microsoft YaHei", monospace;
 }
 
 .marsey-card:hover {
-  background: var(--post-alt);
-  border-color: var(--crimson);
-}
-
-.fx-on .marsey-card:nth-child(odd):hover img {
-  transform: translateY(-2px) rotate(-4deg);
-}
-
-.fx-on .marsey-card:nth-child(even):hover img {
-  transform: translateY(-2px) rotate(4deg);
+  background: var(--post-bg);
+  border-color: var(--link);
 }
 
 .marsey-card img {
-  width: 68px;
-  height: 68px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
-  transition: transform 0.12s steps(3, end);
+  flex: none;
 }
 
 .marsey-card span {
@@ -365,251 +400,236 @@ summary:hover {
 
 .marsey-card small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10.5px;
 }
 
-/* Shared Raw Imageboard Buttons */
+/* Flat Minimal Imageboard Buttons */
 .ib-btn,
 .win-btn,
 .filters button,
-.footlinks button {
+.footlinks button,
+.bbs-board-btn,
+.repo-btn,
+.repo-dl {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 4px 9px;
+  gap: 4px;
+  padding: 2px 7px;
   background: var(--btn-bg);
   color: var(--btn-ink);
   border: 1px solid var(--post-border);
-  font: 700 12px/1.25 Consolas, "Microsoft YaHei", monospace;
+  font: 11.5px/1.35 arial, "Microsoft YaHei", sans-serif;
   text-decoration: none;
   cursor: pointer;
 }
 
 .win-btn-sm {
-  padding: 3px 7px;
-  font-size: 11.5px;
+  padding: 2px 6px;
+  font-size: 11px;
 }
 
 .ib-btn:hover,
 .win-btn:hover,
 .filters button:hover,
-.footlinks button:hover {
+.footlinks button:hover,
+.bbs-board-btn:hover,
+.repo-btn:hover,
+.repo-dl:hover {
   background: var(--btn-hi);
+  color: var(--link-hover);
+  border-color: var(--link-hover);
+}
+
+.win-btn-primary,
+.bbs-board-btn[aria-pressed="true"],
+.filters button[aria-pressed="true"],
+#view-toggle[aria-pressed="true"] {
+  background: var(--boxbar-bg);
+  border-color: var(--post-border);
+  color: var(--boxbar-fg);
+  font-weight: 700;
+}
+
+.repo-dl {
+  font-weight: 700;
   color: var(--crimson);
-  border-color: var(--crimson);
 }
 
-.win-btn-primary {
-  background: var(--crimson);
-  border-color: var(--crimson);
-  color: #ffffff;
-}
-
-.win-btn-primary:hover {
-  background: var(--subject);
-  color: #ffffff;
-}
-
-/* Blotter + Board Rules + Toast */
+/* Frontpage Box: Blotter + Rules (Classic 4chan Frontpage Box) */
 .blotter-bar {
-  margin-top: 10px;
+  margin-top: 6px;
   border: 1px solid var(--post-border);
-  background: var(--post-bg);
+  background: var(--box-bg);
 }
 
 .strip {
   display: flex;
-  align-items: stretch;
+  flex-direction: column;
   border-bottom: 1px solid var(--post-border);
 }
 
 .strip-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  flex: none;
-  padding: 5px 10px;
-  background: var(--crimson);
-  color: #ffffff;
-  font: 700 11.5px/1 Consolas, monospace;
+  display: block;
+  padding: 3px 8px;
+  background: var(--boxbar-bg);
+  color: var(--boxbar-fg);
+  font: 700 12px/1.35 arial, "Microsoft YaHei", sans-serif;
 }
 
 .strip-label i {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  background: #ffffff;
+  display: none;
 }
 
 .ticker {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  background: var(--lcd-bg);
-  color: var(--lcd-fg);
+  padding: 5px 8px;
+  background: var(--box-bg);
+  color: var(--ink);
 }
 
 .ticker-track {
-  display: flex;
-  align-items: center;
-  width: max-content;
-  white-space: nowrap;
-  padding: 5px 0;
-  will-change: transform;
-  animation: ticker-scroll var(--ticker-dur, 32s) linear infinite;
-}
-
-.ticker:hover .ticker-track,
-.ticker:focus-within .ticker-track {
-  animation-play-state: paused;
+  display: block;
 }
 
 .ticker-group {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .ticker-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--lcd-fg);
+  display: block;
+  color: var(--ink);
   text-decoration: none;
-  font: 12px/1.3 Consolas, "Microsoft YaHei", monospace;
-  padding: 1px 5px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
-.ticker-item:hover,
-.ticker-item:focus-visible {
-  background: var(--crimson);
-  color: #ffffff;
+.ticker-item:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
 }
 
 .ticker-date {
-  opacity: 0.78;
+  color: var(--muted);
+  font-family: Consolas, monospace;
+  font-size: 11px;
 }
 
 .ticker-item b {
-  color: #ffffff;
+  color: var(--link);
 }
 
 .ticker-qual {
-  color: var(--greentext);
-}
-
-.ticker-item.is-warn b,
-.ticker-item.is-warn .ticker-qual {
-  color: var(--warn-fg);
-}
-
-.ticker-sep {
-  color: var(--crimson);
-  margin: 0 14px;
+  color: var(--muted);
   font-size: 11px;
-  font-weight: 700;
 }
 
-@keyframes ticker-scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+.ticker-item.is-warn .ticker-qual {
+  color: var(--crimson);
 }
 
 .board-rules {
-  padding: 7px 10px;
-  font-size: 12.5px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .board-rules p {
   margin: 2px 0;
 }
 
-.rule-alert {
-  color: var(--ink);
-}
-
 .rule-alert strong {
   color: var(--crimson);
 }
 
-.rule-warn {
+.rule-warn,
+.rule-info {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
-.rule-warn code {
-  padding: 0 4px;
-  background: var(--well-bg);
+.rule-warn code,
+.rule-info code,
+.repo-points code {
+  padding: 0 3px;
+  background: var(--bg);
   border: 1px solid var(--post-border);
   font-family: Consolas, monospace;
+  font-size: 11px;
 }
 
 .board-toast {
-  margin: 6px 0 0 !important;
-  padding: 4px 8px;
-  background: var(--well-bg);
-  border-left: 3px solid var(--greentext);
+  margin: 5px 0 0 !important;
+  padding-top: 5px;
+  border-top: 1px solid var(--post-border);
   color: var(--greentext);
-  font: 12px/1.45 Consolas, "Microsoft YaHei", monospace;
+  font: 11.5px/1.45 Consolas, "Microsoft YaHei", monospace;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .toast-icon {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   object-fit: contain;
-  vertical-align: middle;
 }
 
-/* Section Dividers */
+.ib-hr {
+  border: 0;
+  border-top: 1px solid var(--post-border);
+  margin: 14px 0;
+}
+
+/* Classic 4chan Boxbar Section Header */
 .section-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 18px 0 10px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid var(--post-border);
-}
-
-.chapter {
-  padding: 2px 7px;
-  background: var(--crimson);
-  color: #ffffff;
-  font: 700 11px/1.3 Consolas, monospace;
-  white-space: nowrap;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+  padding: 4px 8px;
+  background: var(--boxbar-bg);
+  border: 1px solid var(--post-border);
+  color: var(--boxbar-fg);
 }
 
 .section-bar h2 {
+  order: 1;
   margin: 0;
-  font: 700 16px/1.2 Tahoma, "Microsoft YaHei", sans-serif;
-  color: var(--subject);
+  font: 700 13.5px/1.3 arial, "Microsoft YaHei", sans-serif;
+  color: var(--boxbar-fg);
+}
+
+.chapter {
+  order: 2;
+  font: 11px/1.2 Consolas, monospace;
+  color: var(--boxbar-fg);
+  opacity: 0.78;
 }
 
 .dashes {
-  flex: 1;
-  height: 1px;
-  background: var(--post-border);
+  display: none;
 }
 
-/* Sticky OP Thread & Download Post */
+/* Authentic 4chan Thread: Transparent OP + Right/Bottom-Bordered Replies */
 .thread-section {
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .ib-op {
-  padding: 12px;
-  background: var(--post-bg);
-  border: 1px solid var(--post-border);
+  padding: 2px 0 6px;
+  background: transparent;
+  border: 0;
 }
 
 .op-grid {
   display: grid;
-  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -620,24 +640,24 @@ summary:hover {
 
 .ib-post-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: 4px 7px;
   font-size: 12.5px;
-  margin-bottom: 8px;
+  margin-bottom: 5px;
 }
 
 .ib-pin {
-  padding: 1px 5px;
-  background: var(--crimson);
-  color: #ffffff;
-  font: 700 11px/1.2 Consolas, monospace;
+  color: var(--crimson);
+  font-weight: 700;
+  font-size: 11.5px;
 }
 
 .ib-subject {
+  margin: 0;
   color: var(--subject);
   font-weight: 700;
-  font-size: 14.5px;
+  font-size: 13.5px;
 }
 
 .ib-name {
@@ -657,22 +677,34 @@ summary:hover {
   color: var(--muted);
 }
 
-.stamp {
-  padding: 1px 6px;
+.stamp,
+.repo-stamp {
+  padding: 0 4px;
   border: 1px solid var(--post-border);
-  background: var(--well-bg);
-  color: var(--ink);
-  font: 700 11px Consolas, "Microsoft YaHei", monospace;
+  background: var(--box-bg);
+  color: var(--muted);
+  font: 10.5px/1.35 Consolas, "Microsoft YaHei", monospace;
+  white-space: nowrap;
 }
 
-.stamp-warn {
+.stamp-warn,
+.repo-stamp.stamp-primary {
   background: var(--warn-bg);
   border-color: var(--warn-border);
   color: var(--warn-fg);
 }
 
+.repo-stamp.stamp-keter {
+  color: var(--crimson);
+  border-color: var(--crimson);
+}
+
+.repo-stamp s {
+  opacity: 0.7;
+}
+
 .ib-quote {
-  margin: 6px 0 10px;
+  margin: 4px 0 8px;
 }
 
 .ib-quote p {
@@ -693,37 +725,37 @@ summary:hover {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 10px 0;
+  margin: 8px 0;
 }
 
 .mainbtn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 15px;
-  background: var(--crimson);
-  color: #ffffff;
-  border: 1px solid var(--crimson);
-  font: 700 13.5px/1.2 Tahoma, "Microsoft YaHei", sans-serif;
+  gap: 5px;
+  padding: 5px 11px;
+  background: var(--btn-bg);
+  color: var(--crimson);
+  border: 1px solid var(--post-border);
+  font: 700 13px/1.25 arial, "Microsoft YaHei", sans-serif;
   text-decoration: none;
 }
 
 .mainbtn:hover {
-  background: var(--subject);
-  color: #ffffff;
+  background: var(--btn-hi);
+  border-color: var(--crimson);
 }
 
 .stable {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--muted);
 }
 
-/* File Metadata Card */
+/* Compact File Metadata Slip */
 .slip {
-  margin-top: 10px;
-  background: var(--well-bg);
+  margin-top: 8px;
+  background: var(--box-bg);
   border: 1px solid var(--post-border);
-  font: 12px/1.5 Consolas, "Microsoft YaHei", monospace;
+  font: 11.5px/1.45 Consolas, "Microsoft YaHei", monospace;
 }
 
 .sliptop {
@@ -732,8 +764,8 @@ summary:hover {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 4px 8px;
-  background: var(--post-alt);
+  padding: 3px 8px;
+  background: var(--post-bg);
   border-bottom: 1px solid var(--post-border);
   font-weight: 700;
 }
@@ -745,20 +777,19 @@ summary:hover {
 
 .slip dl {
   margin: 0;
-  padding: 6px 8px;
+  padding: 5px 8px;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
+  gap: 3px 16px;
 }
 
 .slip dl div {
   display: inline-flex;
-  gap: 6px;
+  gap: 5px;
 }
 
 .slip dt {
   color: var(--muted);
-  font-weight: 700;
 }
 
 .slip dd {
@@ -768,8 +799,8 @@ summary:hover {
 .slip details,
 .slip > small {
   display: block;
-  padding: 5px 8px 7px;
-  border-top: 1px dashed var(--post-border);
+  padding: 4px 8px 6px;
+  border-top: 1px solid var(--post-border);
 }
 
 .slip summary,
@@ -777,82 +808,75 @@ summary:hover {
   cursor: pointer;
   color: var(--link);
   font-weight: 700;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
 .slip code {
   display: block;
-  margin-top: 5px;
-  padding: 5px 7px;
+  margin-top: 4px;
+  padding: 4px 6px;
   background: var(--bg);
   border: 1px solid var(--post-border);
   overflow-wrap: anywhere;
   font-size: 11px;
 }
 
-/* Indented Imageboard Replies (No.00002 & No.00003) */
+/* Authentic 4chan Replies: >> Gutter + Compact Right/Bottom-Bordered Box */
 .op-replies {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   margin-top: 8px;
 }
 
 .ib-reply {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  align-items: start;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
 }
 
 .reply-gutter {
-  padding-top: 8px;
-  font: 700 12px Consolas, monospace;
+  padding-top: 5px;
+  font: 12px Consolas, monospace;
   color: var(--muted);
   user-select: none;
+  flex: none;
 }
 
 .reply-card {
-  padding: 10px 12px;
+  display: inline-block;
+  max-width: 100%;
+  padding: 7px 12px;
   background: var(--post-bg);
-  border: 1px solid var(--post-border);
+  border-right: 1px solid var(--post-border);
+  border-bottom: 1px solid var(--post-border);
 }
 
 .tracks {
   list-style: none;
-  margin: 0;
+  margin: 4px 0 0;
   padding: 0;
 }
 
 .tracks li {
   display: flex;
-  gap: 10px;
-  padding: 6px 0;
-  border-top: 1px dashed var(--post-border);
-}
-
-.tracks li:first-child {
-  border-top: 0;
-  padding-top: 0;
+  gap: 7px;
+  padding: 4px 0;
 }
 
 .tracks li > b {
   flex: none;
-  width: 24px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  background: var(--crimson);
-  color: #ffffff;
-  font: 700 11px/1 Consolas, monospace;
+  font: 700 11.5px/1.5 Consolas, monospace;
+  color: var(--muted);
 }
 
 .tracks strong {
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--subject);
 }
 
 .tracks p {
-  margin: 2px 0 0;
+  margin: 1px 0 0;
   font-size: 12.5px;
   color: var(--ink);
 }
@@ -860,336 +884,71 @@ summary:hover {
 .notebook-media {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin: 6px 0 8px;
+  gap: 10px;
+  margin: 5px 0 7px;
 }
 
 .notebook-copy {
-  margin: 4px 0 6px;
-  font-size: 13px;
+  margin: 5px 0;
+  font-size: 12.5px;
 }
 
 .charon-lore {
-  margin: 8px 0 10px;
-  padding: 8px 10px;
-  background: var(--well-bg);
-  border: 1px dashed var(--crimson);
+  margin: 6px 0 8px;
+  padding: 2px 0 2px 8px;
+  border-left: 2px solid var(--post-border);
   font-size: 12.5px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .charon-lore-head {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 5px;
-  padding-bottom: 4px;
-  border-bottom: 1px dashed var(--post-border);
+  margin-bottom: 3px;
 }
 
 .charon-lore-head strong {
   color: var(--subject);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .charon-lore-head span {
-  padding: 1px 5px;
-  background: var(--post-bg);
-  border: 1px solid var(--post-border);
   color: var(--muted);
-  font: 700 10.5px Consolas, monospace;
+  font: 11px Consolas, monospace;
 }
 
 .charon-lore p {
-  margin: 2px 0;
-}
-
-.friend-links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  margin-top: 14px;
-  padding: 7px 10px;
-  background: var(--post-bg);
-  border: 1px solid var(--post-border);
-  border-left: 3px solid var(--crimson);
-  font: 12.5px/1.4 Consolas, "Microsoft YaHei", monospace;
-}
-
-.friend-tag {
-  padding: 1px 6px;
-  background: var(--crimson);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 11px;
-}
-
-.friend-desc {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.friend-url {
-  color: var(--link);
-  overflow-wrap: anywhere;
+  margin: 1px 0;
 }
 
 .band {
-  margin-top: 14px;
+  margin-top: 6px;
 }
 
-/* Raw Imageboard Footer */
-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 6px;
-  margin-top: 18px;
-  padding-top: 10px;
-  border-top: 2px solid var(--post-border);
-}
-
-.status-cell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
-  background: var(--post-bg);
-  border: 1px solid var(--post-border);
-  font-size: 12px;
-}
-
-.status-brand {
-  flex: 1 1 280px;
-}
-
-.banner88 {
-  width: 88px;
-  height: 31px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  background: var(--well-bg);
-  border: 1px solid var(--crimson);
-  color: var(--ink);
-}
-
-.banner88 span {
-  color: var(--crimson);
-  font: 700 13px Consolas, monospace;
-}
-
-.banner88 b {
-  font: 700 11px "Microsoft YaHei", sans-serif;
-}
-
-.banner88 small {
-  display: block;
-  font: 8px Consolas, monospace;
-  color: var(--muted);
-}
-
-footer p {
-  margin: 0;
-  line-height: 1.4;
-}
-
-footer p small {
-  color: var(--muted);
-  font-size: 11.5px;
-}
-
-.micro-badges {
-  gap: 5px;
-  flex-wrap: wrap;
-}
-
-.micro-badges span {
-  padding: 2px 5px;
-  background: var(--well-bg);
-  border: 1px solid var(--crimson);
-  color: var(--ink);
-  font: 700 10px/1.2 Consolas, monospace;
-}
-
-.hit-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font: 11px Consolas, monospace;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.hit-sep {
-  color: var(--post-border);
-}
-
-.hit-lcd {
-  padding: 2px 6px;
-  background: var(--lcd-bg);
-  color: var(--lcd-fg);
-  border: 1px solid var(--post-border);
-  font: 700 12.5px/1.15 Consolas, monospace;
-  letter-spacing: 1px;
-  font-variant-numeric: tabular-nums;
-}
-
-.footlinks {
-  gap: 6px;
-}
-
-.byline strong {
-  color: var(--crimson);
-}
-
-/* FX-gated subtle LED blink */
-.fx-on .strip-label i {
-  animation: led-blink 1.2s steps(2, end) infinite;
-}
-
-@keyframes led-blink {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0.25; }
-}
-
-@media (max-width: 780px) {
-  .op-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 560px) {
-  .wrap {
-    padding: 8px 8px 0;
-  }
-  .board-nav {
-    padding: 4px 8px;
-  }
-  .ib-reply {
-    grid-template-columns: 14px minmax(0, 1fr);
-  }
-  .marsey-card {
-    min-width: 94px;
-    padding: 5px 6px;
-  }
-  .marsey-card img {
-    width: 56px;
-    height: 56px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fx-on body::before {
-    display: none;
-  }
-}
-
-/* ============================================================
-   /index/ All-Board Release Dock — adds a second nav row and the
-   four repository cards. Everything below uses the theme vars so
-   tomorrow / yotsuba / yotsuba-b / lain all stay readable.
-   ============================================================ */
-.board-links {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-}
-
-.board-primary,
-.board-sub {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 3px 4px;
-}
-
-.board-sub {
-  font-size: 11px;
-  opacity: 0.92;
-}
-
-.nav-sublabel {
-  color: var(--muted);
-}
-
-.nav-umbrella {
-  margin-left: 6px;
-  color: var(--muted);
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-.board-umbrella {
-  max-width: 880px;
-  margin: 7px auto 0;
-  padding: 5px 9px;
-  background: var(--post-alt);
-  border: 1px dashed var(--post-border);
-  color: var(--muted);
-  font: 12.5px/1.55 Consolas, "Microsoft YaHei", monospace;
-  text-align: center;
-}
-
-.board-umbrella strong {
-  color: var(--ink);
-}
-
-.board-umbrella a {
-  color: var(--link);
-}
-
-.rule-info {
-  color: var(--muted);
-  font-size: 12px;
-  border-left: 3px solid var(--link);
-  padding-left: 8px;
-}
-
+/* Boards Index (4chan Frontpage Table + Clean OP Posts) */
 .repo-intro {
-  padding: 8px 12px;
-  background: var(--post-bg);
-  border: 1px solid var(--post-border);
-  border-left: 3px solid var(--greentext);
-  font-size: 13px;
-  line-height: 1.65;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
 .repo-intro p {
-  margin: 4px 0;
-}
-
-.repo-intro strong {
-  color: var(--ink);
-}
-
-.repo-legend {
-  font: 700 11.5px/1.5 Consolas, "Microsoft YaHei", monospace;
-  color: var(--crimson);
-}
-
-.ib-hr {
-  border: 0;
-  border-top: 1px solid var(--post-border);
-  margin: 14px 0;
-}
-
-.board-dir-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 10px;
-  background: var(--well-bg);
-  font: 12px/1.45 Consolas, "Microsoft YaHei", monospace;
+  margin: 2px 0;
 }
 
 .table-scroll {
   width: 100%;
   overflow-x: auto;
+}
+
+.board-dir-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--box-bg);
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .board-dir-table th,
@@ -1201,46 +960,30 @@ footer p small {
 }
 
 .board-dir-table thead th {
-  background: var(--bar-bg);
+  background: var(--post-bg);
   color: var(--subject);
   font-weight: 700;
 }
 
-.board-dir-table tbody tr {
-  background: var(--post-bg);
-}
-
-.board-dir-table tbody tr:nth-child(even) {
-  background: var(--post-alt);
-}
-
-.board-dir-table tbody tr.row-sticky {
-  border-left: 3px solid var(--warn-border);
+.board-dir-table tbody tr:hover {
+  background: var(--bg);
 }
 
 .tbl-badge {
-  display: inline-block;
-  padding: 1px 5px;
-  border: 1px solid var(--post-border);
-  background: var(--well-bg);
-  font: 700 10.5px/1.2 Consolas, monospace;
-  color: var(--ink);
+  font: 700 10.5px Consolas, monospace;
+  color: var(--muted);
 }
 
 .tbl-badge.badge-pin {
-  background: var(--warn-bg);
-  border-color: var(--warn-border);
-  color: var(--warn-fg);
+  color: var(--name);
 }
 
 .tbl-badge.badge-keter {
-  background: var(--crimson);
-  border-color: var(--crimson);
-  color: #ffffff;
+  color: var(--crimson);
 }
 
 .tbl-jump {
-  padding: 0 4px;
+  padding: 0;
   background: transparent;
   border: 0;
   color: var(--link);
@@ -1253,45 +996,34 @@ footer p small {
   color: var(--link-hover);
 }
 
+/* Clean Stacked Repo Posts (No Heavy 3px Accent Stripes) */
 .repo-grid {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
 .repo-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  background: var(--post-bg);
-  border: 1px solid var(--post-border);
-  border-left: 3px solid var(--crimson);
-}
-
-.repo-card.is-primary {
-  border-left-color: var(--warn-border);
-}
-
-.repo-card.is-warn {
-  border-left-color: var(--capcode);
+  gap: 5px;
+  padding: 12px 0;
+  border-top: 1px solid var(--post-border);
+  background: transparent;
 }
 
 .repo-fileline {
-  font: 11.5px/1.35 Consolas, "Microsoft YaHei", monospace;
+  font: 11px/1.3 Consolas, "Microsoft YaHei", monospace;
   color: var(--muted);
-  padding-bottom: 4px;
-  border-bottom: 1px dashed var(--post-border);
 }
 
 .repo-fileline strong {
   color: var(--link);
+  font-weight: 400;
 }
 
 .repo-file-tag {
-  color: var(--crimson);
-  font-weight: 700;
+  color: var(--muted);
 }
 
 .repo-op-split {
@@ -1304,54 +1036,27 @@ footer p small {
 .repo-media-col {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .repo-body-col {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
   min-width: 0;
-}
-
-.repo-stamps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.repo-stamp {
-  padding: 1px 5px;
-  background: var(--post-alt);
-  border: 1px solid var(--post-border);
-  color: var(--muted);
-  font: 700 10.5px/1.3 Consolas, "Microsoft YaHei", monospace;
-  white-space: nowrap;
-}
-
-.repo-stamp.stamp-primary {
-  background: var(--warn-bg);
-  border-color: var(--warn-border);
-  color: var(--warn-fg);
-}
-
-.repo-stamp.stamp-keter {
-  background: var(--crimson);
-  border-color: var(--crimson);
-  color: #ffffff;
 }
 
 .repo-sticker {
   flex: none;
-  width: 96px;
-  height: 96px;
+  width: 80px;
+  height: 80px;
   object-fit: contain;
-  background: var(--well-bg);
+  background: var(--box-bg);
   border: 1px solid var(--post-border);
 }
 
 .repo-sticker.sticker-marsey {
-  padding: 4px;
+  padding: 3px;
 }
 
 .repo-sticker-row {
@@ -1367,85 +1072,41 @@ footer p small {
 }
 
 .repo-sticker.sticker-meme {
-  width: 96px;
-  height: 96px;
-  padding: 0;
+  width: 80px;
+  height: 80px;
   object-fit: cover;
   background: #080808;
-  border-color: #3a3a3a;
 }
 
 .repo-sticker.sticker-meme.sticker-main {
-  width: 112px;
-  height: 112px;
-  background: #080808;
-  opacity: 1;
+  width: 88px;
+  height: 88px;
 }
 
 .repo-sticker.sticker-meme.sticker-sub {
-  width: 54px;
-  height: 54px;
-  background: #080808;
-  opacity: 1;
-}
-
-.repo-sticker.sticker-meme.sticker-scp {
-  background: #080808;
-  border-color: #3a3a3a;
-}
-
-.repo-sticker.sticker-meme.sticker-bee {
-  border-color: var(--warn-border);
-}
-
-.repo-title {
-  margin: 0;
-  color: var(--subject);
-  font: 700 15px/1.3 Tahoma, "Microsoft YaHei", sans-serif;
-}
-
-@media (max-width: 640px) {
-  .repo-op-split {
-    grid-template-columns: 1fr;
-  }
-  .repo-media-col {
-    flex-direction: row;
-  }
-  .repo-sticker-row {
-    flex-direction: row;
-    align-items: flex-start;
-  }
+  width: 42px;
+  height: 42px;
 }
 
 .repo-quote {
   margin: 0;
-  font: 12.5px/1.5 Consolas, "Microsoft YaHei", monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
 .repo-points {
   margin: 0;
   padding-left: 18px;
   font-size: 12.5px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .repo-points li {
-  margin: 3px 0;
-}
-
-.repo-points code {
-  padding: 0 3px;
-  background: var(--well-bg);
-  border: 1px solid var(--post-border);
-  font-family: Consolas, monospace;
-  font-size: 11.5px;
+  margin: 2px 0;
 }
 
 .repo-latest {
   margin: 0;
-  padding: 3px 6px;
-  background: var(--well-bg);
-  border: 1px dashed var(--post-border);
   color: var(--muted);
   font: 11.5px/1.4 Consolas, "Microsoft YaHei", monospace;
 }
@@ -1454,39 +1115,14 @@ footer p small {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  margin-top: auto;
-}
-
-.repo-btn,
-.repo-dl {
-  display: inline-block;
-  padding: 4px 7px;
-  background: var(--btn-bg);
-  border: 1px solid var(--post-border);
-  color: var(--btn-ink);
-  font: 12px/1.4 Consolas, "Microsoft YaHei", monospace;
-  text-decoration: none;
-}
-
-.repo-btn:hover,
-.repo-dl:hover {
-  background: var(--btn-hi);
-  border-color: var(--link-hover);
-  color: var(--link-hover);
-}
-
-.repo-dl {
-  background: var(--warn-bg);
-  border-color: var(--warn-border);
-  color: var(--warn-fg);
-  font-weight: 700;
+  margin-top: 2px;
 }
 
 .repo-note {
   margin: 0;
   color: var(--muted);
   font-size: 11.5px;
-  line-height: 1.55;
+  line-height: 1.45;
 }
 
 .repo-note strong {
@@ -1494,53 +1130,80 @@ footer p small {
 }
 
 .repo-footnote {
-  margin: 10px 0 0;
-  padding: 6px 10px;
-  background: var(--post-alt);
-  border: 1px solid var(--post-border);
+  margin: 4px 0 0;
   color: var(--muted);
-  font: 12px/1.5 Consolas, "Microsoft YaHei", monospace;
+  font-size: 11.5px;
 }
 
+/* Quiet Per-Board Callouts (SCiPNET / Alison / bzzip) */
+.dossier-head,
+.kiseki-head,
+.dossier-warn,
+.bee-warn,
+.dossier-quote,
+.kiseki-quote {
+  margin: 0;
+  padding: 4px 8px;
+  background: var(--box-bg);
+  border: 1px solid var(--post-border);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.dossier-head strong,
+.kiseki-head strong {
+  color: var(--subject);
+}
+
+.bee-warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-fg);
+}
+
+.redact {
+  display: inline-block;
+  padding: 0 3px;
+  background: var(--ink);
+  color: var(--box-bg);
+  font-weight: 700;
+}
+
+.repo-points b[class^="tag-"] {
+  display: inline-block;
+  margin-right: 4px;
+  font: 700 11px Consolas, "Microsoft YaHei", monospace;
+  color: var(--subject);
+}
+
+b.tag-alison {
+  color: var(--name);
+}
+
+b.tag-both {
+  color: var(--muted);
+}
+
+/* Board Switcher Strip (Archive & BBS) */
 .bbs-boards,
 .archive-boards {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 5px 8px;
-  padding: 6px 10px;
-  background: var(--post-alt);
+  gap: 5px 6px;
+  padding: 5px 8px;
+  background: var(--post-bg);
   border-bottom: 1px solid var(--post-border);
-  font: 12px/1.5 Consolas, "Microsoft YaHei", monospace;
+  font-size: 11.5px;
 }
 
 .archive-boards {
   border: 1px solid var(--post-border);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .bbs-boards-label {
   color: var(--muted);
-  font-weight: 700;
-}
-
-.bbs-board-btn {
-  padding: 2px 7px;
-  background: var(--btn-bg);
-  border: 1px solid var(--post-border);
-  color: var(--btn-ink);
-  font: 12px/1.4 Consolas, "Microsoft YaHei", monospace;
-  cursor: pointer;
-}
-
-.bbs-board-btn:hover {
-  background: var(--btn-hi);
-}
-
-.bbs-board-btn[aria-pressed="true"] {
-  background: var(--crimson);
-  border-color: var(--crimson);
-  color: #ffffff;
   font-weight: 700;
 }
 
@@ -1549,192 +1212,99 @@ footer p small {
   color: var(--muted);
 }
 
-.status-cell.byline a {
-  color: var(--link);
+/* Friend Links & Minimal 4chan Footer */
+.friend-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--post-border);
+  font-size: 11.5px;
+  color: var(--muted);
 }
 
-@media (max-width: 560px) {
-  .repo-grid {
-    grid-template-columns: 1fr;
-  }
-  .repo-sticker {
-    width: 44px;
-    height: 44px;
-  }
-  .nav-umbrella {
-    display: none;
-  }
-  .board-sub {
-    font-size: 10.5px;
-  }
-}
-
-/* ============================================================
-   Per-board voices — each branch speaks its own jargon.
-   Foundation dossier (SCiPNET / SCP-3045), kiseki table-talk
-   (SCP-2565-CN-KISEKI), bee hazard tape.
-   ============================================================ */
-.repo-card.is-dossier,
-.repo-card.is-bee {
-  border-left-color: var(--link);
-}
-.repo-card.is-kiseki {
-  border-left-color: var(--warn-border);
-}
-
-.dossier-head {
-  padding: 6px 8px;
-  background: var(--well-bg);
-  border: 1px solid var(--post-border);
-  border-left: 3px solid var(--link);
-  color: var(--ink);
-  font: 11.5px/1.65 Consolas, "Microsoft YaHei", monospace;
-}
-.dossier-head strong {
-  color: var(--subject);
-}
-
-.redact {
-  display: inline-block;
-  padding: 0 4px;
-  background: var(--ink);
-  color: var(--post-bg);
+.friend-tag {
   font-weight: 700;
-  letter-spacing: 1px;
+  color: var(--ink);
 }
 
-.dossier-quote,
-.kiseki-quote {
+footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--post-border);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.status-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.banner88 {
+  display: none;
+}
+
+footer p {
   margin: 0;
-  padding: 5px 8px;
-  background: var(--post-alt);
-  border-left: 3px solid var(--muted);
-  color: var(--ink);
-  font: 12px/1.6 Consolas, "Microsoft YaHei", monospace;
+  max-width: 760px;
+  line-height: 1.45;
 }
-.dossier-quote {
-  border-left-color: var(--link);
-}
-.kiseki-quote {
-  border-left-color: var(--warn-border);
-}
-.kiseki-quote strong {
-  color: var(--subject);
-}
-.dossier-quote .redact,
-.kiseki-quote .redact {
+
+footer p small {
+  color: var(--muted);
   font-size: 11px;
 }
 
-.dossier-warn,
-.bee-warn {
-  padding: 5px 8px;
-  border: 1px solid var(--post-border);
+.micro-badges {
+  display: none;
+}
+
+.hit-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 11px Consolas, monospace;
+}
+
+.hit-lcd {
+  font-weight: 700;
   color: var(--ink);
-  font: 700 11.5px/1.55 Consolas, "Microsoft YaHei", monospace;
-}
-.dossier-warn {
-  border-left: 3px solid var(--crimson);
-  background: var(--post-alt);
-}
-.bee-warn {
-  border-left: 3px solid var(--warn-border);
-  background: var(--warn-bg);
-  color: var(--warn-fg);
-}
-.bee-warn strong {
-  text-decoration: underline;
 }
 
-.kiseki-head {
-  padding: 5px 8px;
-  background: var(--warn-bg);
-  border: 1px solid var(--warn-border);
-  color: var(--warn-fg);
-  font: 700 11.5px/1.5 Consolas, "Microsoft YaHei", monospace;
-  text-align: center;
-}
-.kiseki-head strong {
-  color: var(--subject);
+.byline strong {
+  color: var(--ink);
 }
 
-.dossier-stamp,
-.kiseki-stamp {
-  padding: 4px 7px;
-  border: 1px dashed var(--post-border);
-  color: var(--muted);
-  font: 700 10.5px/1.5 Consolas, "Microsoft YaHei", monospace;
-}
-.dossier-stamp {
-  border-left: 3px solid var(--link);
-}
-.kiseki-stamp {
-  border-left: 3px solid var(--warn-border);
-}
-
-.repo-points b[class^="tag-"] {
-  display: inline-block;
-  margin-right: 3px;
-  padding: 0 4px;
-  border: 1px solid var(--post-border);
-  font: 700 10.5px/1.5 Consolas, "Microsoft YaHei", monospace;
-  white-space: nowrap;
-}
-b.tag-kiseki {
-  background: var(--warn-bg);
-  border-color: var(--warn-border);
-  color: var(--warn-fg);
-}
-b.tag-alison {
-  background: var(--well-bg);
-  border-color: var(--name);
-  color: var(--name);
-}
-b.tag-both {
-  background: var(--post-alt);
-  color: var(--muted);
-}
-.repo-stamp s {
-  opacity: 0.72;
-}
-
-@media (max-width: 560px) {
-  .dossier-head, .kiseki-head { font-size: 11px; }
-  .repo-sticker.sticker-meme               { width: 76px; height: 76px; }
-  .repo-sticker.sticker-meme.sticker-main { width: 88px; height: 88px; }
-  .repo-sticker.sticker-meme.sticker-sub  { width: 52px; height: 52px; }
-}
-
-/* ============================================================
-   RAISA Classification Header (/scipnet/, /bzzip/) &
-   SCP-2565 Progressive Breach HUD (/alison/)
-   ============================================================ */
+/* Sub-Site RAISA Bar & SCP-2565 Breach HUD (Compact) */
 .raisa-bar,
 .breach-hud {
   width: 100%;
-  max-width: 880px;
+  max-width: 720px;
   margin: 4px auto 0;
-  padding: 7px 10px;
-  background: var(--well-bg);
+  padding: 6px 8px;
+  background: var(--box-bg);
   border: 1px solid var(--post-border);
-  border-left: 4px solid var(--name);
   text-align: left;
+  font-size: 11.5px;
 }
 
 .raisa-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-}
-
-.raisa-bar.is-tempest {
-  border-left-color: var(--warn-border);
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--well-bg) 0 14px,
-    var(--warn-bg) 14px 16px
-  );
 }
 
 .raisa-emblem,
@@ -1742,26 +1312,23 @@ b.tag-both {
   flex: none;
   display: block;
   object-fit: contain;
-  background: #e9ece6;
+  background: #f0f2f0;
   border: 1px solid var(--post-border);
-  padding: 3px;
+  padding: 2px;
 }
 
 .raisa-copy,
 .breach-copy {
   flex: 1;
-  min-width: 210px;
+  min-width: 200px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  font: 11.5px/1.4 Consolas, "Microsoft YaHei", monospace;
+  gap: 1px;
 }
 
 .raisa-copy strong,
 .breach-copy strong {
   color: var(--subject);
-  font-size: 12px;
-  letter-spacing: 0.02em;
 }
 
 .raisa-copy span,
@@ -1769,52 +1336,47 @@ b.tag-both {
   color: var(--muted);
 }
 
-.raisa-copy b {
-  color: var(--greentext);
-}
-
 .breach-hud {
-  border-left-color: var(--crimson);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .breach-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .breach-pct {
   flex: none;
-  padding: 3px 8px;
-  background: var(--lcd-bg);
-  color: var(--lcd-fg);
+  padding: 2px 6px;
+  background: var(--post-bg);
   border: 1px solid var(--post-border);
-  font: 700 12px/1.2 Consolas, "Microsoft YaHei", monospace;
+  font: 700 11.5px Consolas, monospace;
+  color: var(--crimson);
 }
 
 .breach-meter {
   width: 100%;
-  height: 8px;
-  background: var(--post-bg);
+  height: 6px;
+  background: var(--bg);
   border: 1px solid var(--post-border);
   overflow: hidden;
 }
 
 .breach-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--name) 0%, var(--warn-border) 55%, var(--crimson) 100%);
-  transition: width 0.25s steps(5, end);
+  background: var(--crimson);
+  transition: width 0.25s linear;
 }
 
 .breach-controls {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
 }
 
 .breach-controls button[aria-pressed="true"] {
@@ -1825,37 +1387,44 @@ b.tag-both {
 
 .breach-safe-tag {
   margin-left: auto;
-  padding: 2px 6px;
-  background: var(--post-alt);
-  border: 1px dashed var(--name);
   color: var(--name);
-  font: 700 10.5px/1.3 Consolas, "Microsoft YaHei", monospace;
+  font: 700 10.5px Consolas, monospace;
 }
 
-/* Progressive visual escalation on /alison/ while links remain clear & intact */
-html[data-breach="2"] .breach-hud {
-  border-left-color: #e06c75;
-}
 html[data-breach="3"] .breach-hud,
 html[data-breach="4"] .breach-hud {
-  border-color: #ff4785;
-  border-left-width: 5px;
+  border-color: var(--crimson);
 }
-html[data-breach="3"] .breach-pct,
-html[data-breach="4"] .breach-pct {
-  color: #ff8fc8;
-  border-color: #ff4785;
-}
-html[data-breach="4"] body {
-  box-shadow: inset 0 0 0 3px rgba(255, 71, 133, 0.35);
-}
-html[data-breach="4"] .ib-op,
+
 html[data-breach="4"] .reply-card {
   border-color: #b95384;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 720px) {
+  .op-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .wrap {
+    padding: 10px 8px 0;
+  }
+  .repo-op-split {
+    grid-template-columns: 1fr;
+  }
+  .repo-media-col,
+  .repo-sticker-row {
+    flex-direction: row;
+    align-items: flex-start;
+  }
   .breach-safe-tag {
     margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-on body::before {
+    display: none;
   }
 }

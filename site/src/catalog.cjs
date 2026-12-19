@@ -131,7 +131,7 @@ const FerryCatalog = (() => {
   }
 
   function broadcast(list, notes = {}, labels = {}) {
-    const recent = (Array.isArray(list) ? list : []).slice(0, 6);
+    const recent = (Array.isArray(list) ? list : []).slice(0, 3);
     const items = recent.length
       ? recent.map(r => {
           const badge = versionBadge(r, labels);
@@ -140,16 +140,16 @@ const FerryCatalog = (() => {
           const rawDesc = annotation[r.tag] || notes[r.tag]?.[0] || r.summary || '';
           const shortDesc = clip(rawDesc.replace(/^⚠️?\s*(?:稳定性警示(?:[（(][^）)]*[）)])?[：:]\s*)?/, ''), 42);
           return `<a class="ticker-item${warn ? ' is-warn' : ''}" href="${tagLink(r.tag)}"><span class="ticker-date">[${day}]</span> <b>${esc(r.tag)}</b><span class="ticker-qual">[${esc(badge)}]</span>${shortDesc ? ` &gt; ${esc(shortDesc)}` : ''}</a>`;
-        }).join('<span class="ticker-sep" aria-hidden="true">///</span>')
+        }).join('')
       : ((headConfig?.tickerFallback && headConfig.tickerFallback.length)
           ? headConfig.tickerFallback
           : [{ tag: 'ARCHIVE', badge: '仅源码', text: '暂无公开发行记录，请前往 GitHub Releases 或下方 Issues 查看', warn: false }]
         ).map(entry => {
           const href = entry.href ? esc(entry.href) : `${repo}#readme`;
           return `<a class="ticker-item${entry.warn ? ' is-warn' : ''}" href="${href}" target="_blank" rel="noopener"><b>${esc(entry.tag)}</b>${entry.badge ? `<span class="ticker-qual">[${esc(entry.badge)}]</span>` : ''}${entry.text ? ` &gt; ${esc(entry.text)}` : ''}</a>`;
-        }).join('<span class="ticker-sep" aria-hidden="true">///</span>');
+        }).join('');
 
-    return `<div class="ticker-group">${items}<span class="ticker-sep" aria-hidden="true">///</span></div><div class="ticker-group" aria-hidden="true">${items}<span class="ticker-sep">///</span></div>`;
+    return `<div class="ticker-group">${items}</div>`;
   }
 
   let headConfig = null;
@@ -176,7 +176,7 @@ const FerryCatalog = (() => {
         `  <a class="ib-btn" href="${esc(repo)}#readme" target="_blank" rel="noopener">[翻看测试日志 / README ↗]</a>`,
         `</div>`,
         `<aside class="slip">`,
-        `  <div class="sliptop"><span>FILE: ${esc(cfg.empty || '仅源码')}</span> <small>${esc(cfg.sourceEnv || 'Python / 本地运行')}</small></div>`,
+        `  <div class="sliptop"><span>附件: ${esc(cfg.empty || '仅源码')}</span> <small>${esc(cfg.sourceEnv || 'Python / 本地运行')}</small></div>`,
         `  <dl>`,
         `    <div><dt>形式</dt><dd>${esc(cfg.sourceForm || '源码自取（未配发 EXE）')}</dd></div>`,
         `    <div><dt>运行</dt><dd>${esc(cfg.sourceEnv || 'Python / PySide6')}</dd></div>`,
@@ -202,20 +202,20 @@ const FerryCatalog = (() => {
     const warn = r.pre && (/不稳定|实验|alpha/i.test(badge) || /alpha/i.test(r.tag));
     return [
       `<div class="ib-post-head">`,
-      `  <span class="ib-pin">[置顶发车]</span>`,
-      `  <strong class="ib-subject">${esc(cfg.subject || '摆渡计划 · Windows 双轨汉化黑作坊')}</strong>`,
+      `  <span class="ib-pin">[置顶精品]</span>`,
+      `  <strong class="ib-subject">${esc(cfg.subject || '摆渡计划 · Windows 双轨汉化工作台')}</strong>`,
       `  <span class="ib-name">RedRea1ity</span>`,
-      `  <span class="ib-capcode">## 站长 / Janny</span>`,
+      `  <span class="ib-capcode">## 吧主</span>`,
       `  <time class="ib-time" datetime="${esc(r.at)}">${date(r.at)} UTC+8</time>`,
       `  <span class="ib-postno">No.${esc(r.tag)}</span>`,
       `  <span class="stamp${warn ? ' stamp-warn' : ''}">${r.pre ? '预发布 · ' : ''}${esc(badge)}</span>`,
       `</div>`,
       `<div class="ib-quote">`,
       ...(cfg.green || [
-        '&gt;be me，电脑里躺着一万个没人汉化的奇异搞笑生肉老游戏',
+        '&gt;硬盘角落躺着一万个没人汉化的奇异搞笑生肉老游戏',
         '&gt;通用游戏 × Minecraft 模组双轨汉化，不买 API 也能零额度导出双语表手翻回录',
-        '&gt;别人熬夜翻的字一个都不敢碰；没人翻的我拿 AI 顶两天班，正主回来我自己滚（自我削除谢谢喵）',
-        '&gt;mfw 点完检测先留原档，真炸了还能原地读档而不是在 /ferry/ 赛博哭丧'
+        '&gt;别人熬夜翻的字一个都不敢碰；没人翻的我拿 AI 顶两天班，正主回来自动撤回',
+        '&gt;动手前先留原档，真炸了还能原地读档而不是跑来 /ferry/ 水楼哭丧'
       ]).map(line => `  <p class="greentext">${line}</p>`),
       `</div>`,
       `<div class="actions">`,
@@ -226,7 +226,7 @@ const FerryCatalog = (() => {
       `  ${stable && stable.tag !== r.tag ? `<span class="stable">不敢上实验贼船？ <a href="${tagLink(stable.tag)}">&gt;&gt; 退守最近正式版 ${esc(stable.tag)}</a></span>` : ''}`,
       `</div>`,
       `<aside class="slip">`,
-      `  <div class="sliptop"><span>FILE: ${a ? esc(a.name) : (cfg.empty || '未附 Windows EXE')}</span> <small>${a ? size(a.size) : '—'} · ${date(r.at)} UTC+8</small></div>`,
+      `  <div class="sliptop"><span>附件: ${a ? esc(a.name) : (cfg.empty || '未附 Windows EXE')}</span> <small>${a ? size(a.size) : '—'} · ${date(r.at)} UTC+8</small></div>`,
       `  <dl>`,
       `    <div><dt>文件</dt><dd>${a ? esc(a.name) : (cfg.empty || '未附 Windows EXE')}</dd></div>`,
       `    <div><dt>容量</dt><dd>${a ? size(a.size) : '—'}</dd></div>`,

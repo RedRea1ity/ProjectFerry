@@ -45,8 +45,8 @@
   const button = document.querySelector('#fx-switch');
   if (!button) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let off = false;
-  try { off = localStorage.getItem('ferry-fx') === 'off'; } catch {}
+  let off = true;
+  try { off = localStorage.getItem('ferry-fx') !== 'on'; } catch {}
   function sync() {
     const on = !off && !motion.matches;
     document.documentElement.classList.toggle('fx-on', on);
@@ -137,14 +137,14 @@
   const themeSelect = $('#theme-select');
   function applyTheme(theme) {
     const mapped = theme === 'wpl' ? 'tomorrow' : theme;
-    const next = THEME_COLORS[mapped] ? mapped : 'tomorrow';
+    const next = THEME_COLORS[mapped] ? mapped : 'yotsuba-b';
     document.documentElement.dataset.theme = next;
     if (themeSelect) themeSelect.value = next;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', THEME_COLORS[next]);
     try { localStorage.setItem('ferry-theme', next); } catch {}
   }
-  applyTheme(document.documentElement.dataset.theme || 'tomorrow');
+  applyTheme(document.documentElement.dataset.theme || 'yotsuba-b');
   themeSelect?.addEventListener('change', () => applyTheme(themeSelect.value));
 
   // --- Tap-to-Reveal 4chan Black-Bar Spoilers on Mobile ---
@@ -156,36 +156,41 @@
   const toastEl = $('#board-toast');
   const QUIPS = {
     smug: [
-      '>be me，导出 ferry_tl.tsv 自己手翻完标题画面，零额度一键重打包成功。kino. 别来抢 OP 沙发。',
-      '>别人熬夜翻的字一个都不敢碰；正主回来自己滚（自我削除谢谢喵）。',
-      '>24×24 点阵新字直接给你现渲写进 KNJ_ALL.KNJ 了，这把稳了。'
+      '>导出 ferry_tl.tsv 手翻标题画面，零额度一次重打包通过，稳了。',
+      '>原版人工汉化一个字不碰；正主补坑后再扫一遍自动撤回，地道。',
+      '>24×24 点阵新字现渲写进 KNJ_ALL.KNJ，没有缺字口口，好评。'
     ],
     panic: [
-      '>没备份原游戏目录直接按写回，结果 1997 年老光盘镜像当场冒烟…… IT\'S SO OVER',
-      '>把 {LV_FN} 和控制码一起喂给机翻？恭喜，女主从头到尾都叫「□□」了。',
-      '>正在塞班/黑莓古董二进制里打捞 Shift-JIS 乱码，谁把我的 3.5 寸软盘拔了？！'
+      '>没备份原盘直接原地写回，1997 年老光盘镜像当场暴毙……彻底寄了。',
+      '>把 {LV_FN} 和控制码一起扔进机翻，女主全程叫「□□」，这串沉了吧。',
+      '>在塞班/黑莓古董二进制里捞 Shift-JIS 乱码，谁把我软盘拔了？'
     ],
     shill: [
-      '>/ferry/ 招工：别只当 lurker，拿船票把盘里吃灰生肉拖进来测一遍。',
-      '>Alpha 测试版不保证每台古董实机都肯开机认盘，副本试写完速去 /bbs/ 报信。',
-      '>已经硬塞了 35 种奇异搞笑引擎进去了，作者半夜想起来哪台老古董还会继续塞。'
+      '>/ferry/ 招工：别光潜水，把盘里吃灰的生肉拖进来跑一遍副本。',
+      '>Alpha 试水版不保每台老实机都认盘，测完记得去 /bbs/ 水楼贴日志。',
+      '>已经塞了 35+ 冷门引擎，什么时候翻老硬盘发癫再继续塞。'
+    ],
+    l10n: [
+      '>零额度工作流：导出 ferry_tl.tsv 手翻回录，原档不动。',
+      '>控制码和字库边界先过检再翻全篇，别一上来就莽几万句。',
+      '>双轨隔离：通用游戏 × MC 模组各自走各自的输出目录。'
     ]
   };
   const BOARD_NOTES = {
-    index: { icon: 'shill', text: '>/index/ 全仓库目录已展开：主推在置顶串领船票，另外三块分板按各自 README 排队，别串台。' },
-    scipnet: { icon: 'smug', text: '>【RAISA 档案摘录】/scipnet/ 已归档：13 语言站 × 17 分部解耦，Level 3 权限，访问记录已保存 [数据删除]。' },
-    alison: { icon: 'panic', text: '>【访谈 2565-K】/alison/ 台面下双线对撞：轨迹表情包占 2 席、艾莉森 1 席。没有那个必要。' },
-    bzzip: { icon: 'shill', text: '>【SCP-3045 特殊收容措施】/bzzip/ 与 /scipnet/ 同属基金会；严禁用于任何直接提及蜜蜂的媒体文件。' },
-    ferry: { icon: 'smug', text: '>/ferry/ 置顶：先体检再校对，先留原档再上船，别逼卡戎下水捞人（不备份直接 Sage）。' },
-    app: { icon: 'shill', text: '>/l10n/ 过滤已开：桌面端通用游戏黑作坊——视觉小说、独立游、掌机与复古镜像。' },
-    bridge: { icon: 'smug', text: '>/mc/ 过滤已开：Forge 1.20.1 物品悬浮提示已实机验明正身；聊天栏还在画饼。' },
-    pc98: { icon: 'panic', text: '>/pc98/ 电波区：.hdi/.fdi/.nhd 镜像 + 内置点阵字库修补，务必先复制副本！' },
-    jvav: { icon: 'shill', text: '>/jvav/ 功能机考古：纯标准库重建 .class CONSTANT_Utf8 常量池并同步改写 .jad 字节数。' },
-    symbian: { icon: 'panic', text: '>/symbian/ 停尸房：塞班 S60 与黑莓 .cod/.bar 缺实机验证，能打出包和能开机是两码事。' },
-    saturn: { icon: 'shill', text: '>/saturn/ 考古区：土星/PS1/PS2 .chd + N64 CIC 硬件 CRC 重算，冷门字库直接丢 Thingy .tbl。' },
-    rawbin: { icon: 'panic', text: '>/rawbin/ 盲扫禁区：单文件超过 64MB 或光盘镜像别往 rawbin 里丢，先用 Thingy .tbl 相对搜索。' },
-    kusoge: { icon: 'smug', text: '>/kusoge/ 电波老游收容所：专门拯救汉化组永远不会开坑的那一万部奇异搞笑生肉。' },
-    bbs: { icon: 'smug', text: '>/bbs/ 匿名版可切四个分部对线，挂 GitHub ID 顶着头像发串；别拿换板当换马甲 (no samefagging)。' }
+    index: { icon: 'shill', text: '>/index/ 全部友情分板已列出：/ferry/ 置顶精品，其余三板各讲各的黑话，别串台。' },
+    scipnet: { icon: 'smug', text: '>/scipnet/ RAISA 3级权限：13 语言站 × 17 分部解耦，不镜像正文，访问记录已留存 [数据删除]。' },
+    alison: { icon: 'panic', text: '>/alison/ 台面下双线：轨 2 : 艾 1，越往下翻艾莉森越多。没有那个必要。' },
+    bzzip: { icon: 'shill', text: '>/bzzip/ SCP-3045：严禁用于任何直接提及蜜蜂的媒体文件，迭代 10 次归零。' },
+    ferry: { icon: 'smug', text: '>/ferry/ 置顶精品：先备份原盘再写回，没备份炸档跑来哭丧一律点沉。' },
+    app: { icon: 'shill', text: '>/l10n/ 筛选：桌面端通用游戏拆包回写——VN、独游、掌机与复古镜像。' },
+    bridge: { icon: 'smug', text: '>/mc/ 筛选：Forge 1.20.1 物品悬浮提示已实机验证，不碰原 JAR。' },
+    pc98: { icon: 'panic', text: '>/pc98/ .hdi/.fdi/.nhd 镜像 + 点阵字库修补，务必拿副本测。' },
+    jvav: { icon: 'shill', text: '>/jvav/ J2ME：纯标准库重建 .class CONSTANT_Utf8 并同步改写 .jad。' },
+    symbian: { icon: 'panic', text: '>/symbian/ S60 / BlackBerry .cod/.bar 缺实机验证，能打包≠能开机。' },
+    saturn: { icon: 'shill', text: '>/saturn/ Saturn/PS1/PS2 .chd + N64 CIC CRC 重算，冷门字库丢 Thingy .tbl。' },
+    rawbin: { icon: 'panic', text: '>/rawbin/ 单文件 >64MB 或光盘镜像别直接盲扫，先上 Thingy .tbl。' },
+    kusoge: { icon: 'smug', text: '>/kusoge/ 专渡汉化组永远不会开坑的冷门生肉老游。' },
+    bbs: { icon: 'smug', text: '>/bbs/ 四板共用匿名水楼（GitHub Issues），切板不换饼干（严禁换马甲自演）。' }
   };
   const quipIdx = Object.create(null);
 
@@ -226,26 +231,23 @@
     {
       cls: 'slide-2',
       marsey: 'panic',
-      title: "IT'S SO OVER // 动手前不备份原档的后果",
+      title: '彻底寄了 // 动手前不备份原档的后果',
       sub: '>没复制副本就原地覆写？卡戎马西猫正在把你的存档和软盘一起捞起来'
     },
     {
       cls: 'slide-3',
       marsey: 'shill',
-      title: 'STOP PLAYING RAW KUSOGE // 35+ 邪典引擎上船',
+      title: '别硬啃生肉了 // 35+ 冷门引擎全员上船',
       sub: '>PC-98 · Leaf LVNS3 · 土星/PS1/PS2 · N64 · jvav · 塞班 · 黑莓'
     },
     {
       cls: 'slide-4',
       marsey: 'smug',
-      title: 'ZERO TOKEN LOOP // 零额度双语表手翻回录 · BASED',
+      title: '零额度试水 // 双语表手翻回录 · 稳了',
       sub: '>先导出 ferry_tl.tsv 把标题画面改明白，没缺字没出框再谈全篇'
     }
   ];
-  const BANNER_MS = 4500;
   let slideIdx = 0;
-  let bannerTimer = null;
-  let bannerPaused = false;
 
   function renderBanner() {
     if (!bannerBox || !bannerImg || !bannerSlide) return;
@@ -272,27 +274,11 @@
       frag.append(copy);
       bannerSlide.replaceChildren(frag);
     }
-    if (bannerHint) bannerHint.textContent = `[BANNER ${slideIdx + 1}/${SLIDES.length} · AUTO · CLICK]`;
   }
-  function scheduleBanner() {
-    clearInterval(bannerTimer);
-    bannerTimer = setInterval(() => {
-      if (!bannerPaused && !document.hidden) {
-        slideIdx = (slideIdx + 1) % SLIDES.length;
-        renderBanner();
-      }
-    }, BANNER_MS);
-  }
-  bannerBox?.addEventListener('mouseenter', () => { bannerPaused = true; });
-  bannerBox?.addEventListener('mouseleave', () => { bannerPaused = false; });
-  bannerBox?.addEventListener('focusin', () => { bannerPaused = true; });
-  bannerBox?.addEventListener('focusout', () => { bannerPaused = false; });
   bannerBox?.addEventListener('click', () => {
     slideIdx = (slideIdx + 1) % SLIDES.length;
     renderBanner();
-    scheduleBanner();
   });
-  scheduleBanner();
 
   // --- Click-to-Expand Imageboard Thumbnails ---
   document.querySelectorAll('.ib-thumb[data-expandable]').forEach(fig => {
@@ -300,7 +286,7 @@
     const toggle = e => {
       e.preventDefault();
       const open = fig.classList.toggle('is-expanded');
-      if (state) state.textContent = open ? '[点击收起]' : '[点击放大]';
+      if (state) state.textContent = open ? '[收起大图]' : '[展开大图]';
     };
     fig.querySelector('.thumb-btn')?.addEventListener('click', toggle);
     fig.querySelector('.thumb-toggle')?.addEventListener('click', toggle);
@@ -308,15 +294,15 @@
 
   // --- Local Forum Upvote/Downvote + Meme Reaction Pills ---
   const REACT_KEY = 'ferry-marsey-reacts-v1';
-  const REACT_HINT = '马西猫表态';
+  const REACT_HINT = '马西猫顶沉表态';
   const VOTE_DEF = {
-    up: { emote: 'smug', label: '顶 · 已过河', base: 19 },
-    down: { emote: 'panic', label: '踩 · 炸档红温', base: 4 }
+    up: { emote: 'smug', label: '顶 · 过河', base: 19 },
+    down: { emote: 'panic', label: '沉 · 炸档', base: 4 }
   };
   const REACT_DEFS = [
-    { id: 'ticket', marsey: 'shill', label: '发船票 BASED', base: 14 },
-    { id: 'panic', marsey: 'panic', label: '红温了 OVER', base: 5 },
-    { id: 'smug', marsey: 'smug', label: '已过河 KINO', base: 23 }
+    { id: 'ticket', marsey: 'shill', label: '稳了', base: 14 },
+    { id: 'panic', marsey: 'panic', label: '寄了', base: 5 },
+    { id: 'smug', marsey: 'smug', label: '好评', base: 23 }
   ];
   function readReacts() {
     try { return JSON.parse(localStorage.getItem(REACT_KEY) || '{}'); } catch { return {}; }
@@ -436,7 +422,7 @@
     if (!chainEl) return;
     const catalog = chainEl.classList.toggle('is-catalog');
     viewToggle.setAttribute('aria-pressed', String(catalog));
-    viewToggle.textContent = catalog ? '[切回列表模式]' : '[切换图录 /catalog]';
+    viewToggle.textContent = catalog ? '[切回列表模式]' : '[切换卡片墙]';
   });
 
   document.querySelectorAll('.board-links a[data-board]').forEach(link => {
@@ -757,13 +743,13 @@
       link.rel = 'noopener';
       col.append(link);
     } else {
-      col.append(el('span', 'Anonymous', 'post-author-name'));
+      col.append(el('span', '无名氏', 'post-author-name'));
     }
 
     const badges = el('div', '', 'post-badges');
-    if (opts.isOwner) badges.append(el('span', '## 站长', 'user-badge badge-owner'));
-    if (opts.isOp) badges.append(el('span', 'OP', 'user-badge badge-op'));
-    if (opts.isMe) badges.append(el('span', 'YOU', 'user-badge badge-me'));
+    if (opts.isOwner) badges.append(el('span', '## 吧主', 'user-badge badge-owner'));
+    if (opts.isOp) badges.append(el('span', '串主', 'user-badge badge-op'));
+    if (opts.isMe) badges.append(el('span', '本人', 'user-badge badge-me'));
     if (opts.modeBadge) badges.append(el('span', opts.modeBadge, 'user-badge badge-mode'));
     if (badges.childElementCount) col.append(badges);
 
@@ -846,20 +832,20 @@
           ? '已通过 GitHub Token 鉴权，可直接在下方讨论串发表主题或楼层回复。'
           : '回帖栏与发帖栏已挂载你的 GitHub 头像与用户名；提交时将跳转 GitHub 完成发布。'));
 
-        const writeBtn = el('button', '[写新反馈]', 'win-btn win-btn-sm');
+        const writeBtn = el('button', '[发新帖 / 开新串]', 'win-btn win-btn-sm');
         writeBtn.type = 'button';
         writeBtn.addEventListener('click', () => toggleNewTopic(true));
-        const switchBtn = el('button', '[切换账号…]', 'win-btn win-btn-sm');
+        const switchBtn = el('button', '[换个马甲…]', 'win-btn win-btn-sm');
         switchBtn.type = 'button';
         switchBtn.addEventListener('click', openLoginDialog);
-        const outBtn = el('button', '[退出]', 'win-btn win-btn-sm');
+        const outBtn = el('button', '[摘牌]', 'win-btn win-btn-sm');
         outBtn.type = 'button';
         outBtn.addEventListener('click', clearAuth);
         ops.append(writeBtn, switchBtn, outBtn);
       } else {
-        meta.append(el('strong', 'Anonymous（未绑定 GitHub Tripcode）'));
-        meta.append(el('small', '挂上 GitHub ID 或 Token 后，讨论串与回帖栏将展示你的 GitHub 头像与用户名。'));
-        const loginBtn = el('button', '[绑定 GitHub Tripcode…]', 'win-btn');
+        meta.append(el('strong', '无名氏（未挂饼干）'));
+        meta.append(el('small', '挂上 GitHub ID 或 Token 后，水楼与回帖栏将展示你的 GitHub 头像与用户名。'));
+        const loginBtn = el('button', '[挂牌 / 登录]', 'win-btn');
         loginBtn.id = 'bbs-login-btn';
         loginBtn.type = 'button';
         loginBtn.addEventListener('click', openLoginDialog);
@@ -1106,7 +1092,7 @@
 
     const form = el('form', '', 'post-main');
     const head = el('div', '', 'post-head');
-    head.append(el('strong', `[Reply >>#${topic.number}]`), el('span', 'POST', 'post-floor'));
+    head.append(el('strong', `[回复 >>#${topic.number}]`), el('span', '回帖', 'post-floor'));
 
     const field = el('label', '', 'win-field');
     field.append(el('span', '快速回帖 / 补充反馈（支持 >绿字 与 >>楼层）：'));
@@ -1192,7 +1178,7 @@
     if (repliesBox.dataset.loaded === '1') return;
     repliesBox.dataset.loaded = '1';
     if (!topic.comments) {
-      repliesBox.replaceChildren(el('div', '这串还没人搭理（0 replies），速抢 2F 沙发。', 'replies-note'));
+      repliesBox.replaceChildren(el('div', '这串还没人搭理（0 回复），速抢 2F 沙发。', 'replies-note'));
       return;
     }
     repliesBox.replaceChildren(el('div', `正在接收 ${topic.comments} 条跟帖回复……`, 'replies-note'));
@@ -1256,7 +1242,7 @@
           avatar_url: safeAvatarUrl(t.user.avatar_url)
         } : null;
         by.append(makeAvatar(opUser, 'avatar-sm'));
-        by.append(el('span', `${opUser?.login || 'Anonymous'} · ${C.date(t.created_at)}`, 'sum-user'));
+        by.append(el('span', `${opUser?.login || '无名氏'} · ${C.date(t.created_at)}`, 'sum-user'));
         center.append(by);
 
         const meta = el('small', `${t.state === 'closed' ? '[已结串]' : '[讨论中]'} · ${t.comments} 回复`, 'sum-meta');
@@ -1287,7 +1273,7 @@
       const hintLabel = REACT_PACKS?.[activeBoard]?.hint || REACT_HINT;
       state.textContent = topics.length
         ? `已同步最近更新的 ${Math.min(topics.length, 8)} 串（点开看楼层、>>引用与${hintLabel}）。`
-        : '目前 0 帖，点上方「＋ Start a Thread / 开新串」发第一帖。';
+        : '目前 0 帖，点上方「[发新帖 / 开新串]」抢个沙发。';
     } catch {
       state.textContent = '读不到帖子（网络受限或接口限流）。可直接前往 GitHub Issues 查看。';
     }
@@ -1388,13 +1374,13 @@
       btn.setAttribute('aria-pressed', String(btn.dataset.bbsBoard === activeBoard));
     });
     const title = $('#bbs-board-title');
-    if (title) title.textContent = `BOARD: ${b.label} — 吹水 / 对线 / Bug 求救串 (直连该仓库 Issues)`;
+    if (title) title.textContent = `${b.label} — 吹水 / 报 Bug / 许愿池（GitHub Issues）`;
     const gh = $('#bbs-gh-link');
     if (gh) gh.href = `${b.repo}/issues/new`;
     const all = $('#bbs-all-link');
     if (all) all.href = `${b.repo}/issues?q=is%3Aissue`;
     const composer = $('#new-topic-title');
-    if (composer) composer.placeholder = `例如：【求助】${b.label} 某功能炸了 / 求加某某奇怪引擎（记得带版本号）`;
+    if (composer) composer.placeholder = `例：${b.label} 某版本复现炸档 / 求加冷门格式（带版本号）`;
   }
 
   function setBoard(key) {
@@ -1430,20 +1416,21 @@
   syncBoardChrome();
   if (isOnline) syncBoards();
 
-  // --- Visitor Counter (Vercount JSON API, zero third-party script) ---
+  // --- Shared Visitor Counter across all 4 boards (Vercount JSON API, zero third-party script) ---
   async function loadVisitCounter() {
     const uvEl = $('#visit-uv');
     const pvEl = $('#visit-pv');
     const box = $('#visit-counter');
     if (!uvEl || !pvEl) return;
 
+    const SHARED_COUNTER_URL = 'https://redrea1ity.github.io/ProjectFerry/';
     const CACHE_KEY = 'ferry-visit-cache-v1';
     const SEEN_KEY = 'ferry-uv-seen-v1';
     const fmt = n => String(Math.max(0, Math.floor(Number(n) || 0))).padStart(6, '0');
     const render = (uv, pv) => {
       uvEl.textContent = fmt(uv);
       pvEl.textContent = fmt(pv);
-      if (box) box.title = `累计访客 ${Math.floor(uv).toLocaleString()} 人 · 总访问 ${Math.floor(pv).toLocaleString()} 次`;
+      if (box) box.title = `四站共用统计 · 累计访客 ${Math.floor(uv).toLocaleString()} 人 · 总访问 ${Math.floor(pv).toLocaleString()} 次`;
     };
 
     try {
@@ -1459,7 +1446,7 @@
     try { isNewUv = !localStorage.getItem(SEEN_KEY); } catch {}
 
     const payload = JSON.stringify({
-      url: `${location.origin}${location.pathname}`,
+      url: SHARED_COUNTER_URL,
       isNewUv
     });
     const endpoints = [
